@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>代辦追蹤本 Errand Tracker</title>
+<meta name="description" content="幫人找師傅、約時間、追到修好：每件委託記下說好的範圍和實際結果。Track every errand from request to verified completion: what was agreed vs. what actually happened.">
+<meta property="og:title" content="代辦追蹤本 Errand Tracker">
+<meta property="og:description" content="What was agreed vs. what actually happened — for every errand you handle for someone else.">
+<meta name="theme-color" content="#2a3f6b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="代辦">
+<style>
+/* 版面：上方標題與語言切換，下方四個分頁。每件委託是一張卡，點開是一條由上到下的流程：收件→比價→同意→預約→完成→驗收→付款。 */
+:root{
+  --bg:#f4f1ea; --card:#fffdf8; --ink:#1c2433; --muted:#646c7a; --line:#e2ddd2;
+  --brand:#2a3f6b; --brand-ink:#f4f1ea; --brand-soft:#e3e8f2;
+  --amber:#a8661a; --amber-soft:#f6e7cf; --red:#b3402e; --red-soft:#f7e1dc; --ok:#2e7a4f; --ok-soft:#dff0e5;
+  --font:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,-apple-system,"Segoe UI",sans-serif; color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#12151b; --card:#1a1f28; --ink:#e6e9ef; --muted:#9aa3b2; --line:#2a313d;
+  --brand:#9db4e6; --brand-ink:#10141b; --brand-soft:#1f2838;
+  --amber:#e7a957; --amber-soft:#3a2d18; --red:#ec8a78; --red-soft:#3a201b; --ok:#7fd1a0; --ok-soft:#1c3226; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12151b; --card:#1a1f28; --ink:#e6e9ef; --muted:#9aa3b2; --line:#2a313d;
+  --brand:#9db4e6; --brand-ink:#10141b; --brand-soft:#1f2838;
+  --amber:#e7a957; --amber-soft:#3a2d18; --red:#ec8a78; --red-soft:#3a201b; --ok:#7fd1a0; --ok-soft:#1c3226; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.6;
+  padding:calc(env(safe-area-inset-top,0px) + 8px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 88px) max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:720px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0 4px}
+h1{font-size:22px;margin:0}
+h2{font-size:17px;margin:22px 0 8px}
+.muted{color:var(--muted)} .small{font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.between{justify-content:space-between}
+.grow{flex:1;min-width:0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+.stat b{display:block;font-size:22px;font-variant-numeric:tabular-nums;line-height:1.3}
+.stat span{font-size:12px;color:var(--muted)}
+.chip{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;background:var(--brand-soft);color:var(--brand);white-space:nowrap}
+.chip.warn{background:var(--amber-soft);color:var(--amber)} .chip.bad{background:var(--red-soft);color:var(--red)} .chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.gray{background:transparent;border:1px solid var(--line);color:var(--muted)}
+button,.btn{font:inherit;font-size:15px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 12px;cursor:pointer;min-height:40px;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+button.primary,.btn.primary{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+button.danger{color:var(--red)}
+.lang{font-size:14px;min-height:34px;padding:4px 10px}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.actions button,.actions .btn{font-size:14px;min-height:36px;padding:6px 10px}
+.empty{text-align:center;color:var(--muted);padding:28px 8px}
+.seg{display:flex;gap:6px;margin:8px 0;overflow-x:auto;scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.seg button{flex:none;font-size:14px;min-height:34px;padding:4px 12px;border-radius:999px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.case{cursor:pointer}
+.case .title{font-weight:700;font-size:17px}
+.flags{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);
+  display:grid;grid-template-columns:repeat(4,1fr);padding:4px max(8px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 4px) max(8px,env(safe-area-inset-left,0px))}
+@media (min-width:760px){nav.tabs{left:50%;right:auto;transform:translateX(-50%);width:720px;border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0}}
+nav.tabs button{border:0;background:transparent;flex-direction:column;gap:0;font-size:12px;color:var(--muted);min-height:52px;justify-content:center;border-radius:8px}
+nav.tabs button svg{width:22px;height:22px}
+nav.tabs button[aria-current="page"]{color:var(--brand);font-weight:700}
+dialog{border:0;border-radius:16px;padding:0;width:min(600px,calc(100vw - 20px));max-height:calc(100dvh - 24px);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog form{padding:16px}
+dialog h3{margin:0 0 6px;font-size:19px}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+label.inline{display:flex;gap:8px;align-items:center;font-size:15px;color:var(--ink)}
+label.inline input{width:auto}
+input,select,textarea{font:inherit;font-size:16px;width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+textarea{min-height:72px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dlg-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-wrap:wrap}
+.step{border-left:3px solid var(--line);padding:2px 0 12px 14px;margin-left:6px;position:relative}
+.step::before{content:"";position:absolute;left:-8px;top:6px;width:13px;height:13px;border-radius:50%;background:var(--line)}
+.step.done::before{background:var(--ok)} .step.now::before{background:var(--brand)} .step.bad::before{background:var(--red)}
+.step h4{margin:0;font-size:15px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.step p{margin:4px 0 0;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.step .actions{margin-top:6px}
+.cmp{display:grid;grid-template-columns:auto 1fr 1fr;gap:4px 12px;font-size:14px;background:var(--bg);border-radius:10px;padding:10px;margin-top:6px}
+.cmp b{font-size:12px;color:var(--muted);font-weight:500}
+.photos{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.photos img{width:76px;height:76px;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:zoom-in}
+pre.msg{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;font-size:14px;margin:0}
+.note{font-size:13px;color:var(--muted);border-left:3px solid var(--line);padding-left:10px;margin:10px 0}
+.list-item{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.list-item:first-child{border-top:0}
+.bar{height:10px;border-radius:999px;background:var(--line);overflow:hidden;margin:4px 0 10px}
+.bar i{display:block;height:100%;background:var(--brand)}
+.bar i.bad{background:var(--red)} .bar i.warn{background:var(--amber)}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 76px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60;max-width:90vw}
+#toast.show{opacity:1}
+#lb{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center}
+#lb.on{display:flex} #lb img{max-width:100vw;max-height:100dvh;object-fit:contain}
+.log{font-size:13px}.log div{padding:4px 0;border-top:1px dashed var(--line)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1 id="title"></h1><button class="lang" id="langBtn" aria-label="Language"></button></header>
+  <main id="view"></main>
+</div>
+<nav class="tabs" aria-label="tabs">
+  <button data-tab="cases"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10l1.5 1.5L13 9M9 15h6"/></svg><span data-i="tabCases"></span></button>
+  <button data-tab="pros"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2 .7 3 2.6 3 6"/></svg><span data-i="tabPros"></span></button>
+  <button data-tab="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span data-i="tabStats"></span></button>
+  <button data-tab="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg><span data-i="tabMore"></span></button>
+</nav>
+<dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="lb"><img alt=""></div>
+
+<script>
+"use strict";
+/* ---------- 語言 ---------- */
+const I = {
+zh:{ app:"代辦追蹤本", tabCases:"委託", tabPros:"師傅", tabStats:"統計", tabMore:"更多",
+  newCase:"＋ 新委託", demo:"先看示範資料", all:"全部", active:"進行中", flagged:"有異常", closed:"已結案",
+  intro:"幫家人、朋友或客人找師傅處理事情時，用來記下每一件：問題是什麼、比了哪些報價、對方同意的範圍和上限、實際做了什麼、有沒有修好。",
+  intro2:"資料只存在這支手機的瀏覽器，不會上傳。",
+  stage:["收件","比價","已同意","已預約","待驗收","已結案","未修好"],
+  overNo:"超出上限・未先同意", overYes:"超出上限・已同意", notFixed:"未修好", waitingClient:"等委託人回覆",
+  client:"委託人", area:"地區", cat:"類別", cats:["冷氣","水電","家電","清潔","搬家","修繕","其他"], issue:"問題描述", photos:"照片",
+  addPhotos:"加照片", created:"收件",
+  quotes:"比價", addQuote:"＋ 加報價", pro:"師傅／店家", price:"報價（元）", when:"可到時間", qnote:"備註", choose:"選這家", chosen:"已選",
+  consent:"委託人同意", recordConsent:"記錄同意", scope:"同意做什麼", cap:"金額上限（元）", askOver:"超過上限要先問委託人", via:"怎麼同意的", vias:["LINE","電話","當面","其他"], consentAt:"同意時間",
+  askClient:"傳確認訊息給委託人",
+  booking:"預約", recordBooking:"記錄預約", bookAt:"到府時間",
+  result:"實際完成", recordResult:"記錄完成", did:"實際做了什麼", amount:"實際金額（元）", overApproved:"超出部分事前有問過委託人嗎？", oa:{yes:"有，同意了",no:"沒有",na:"沒有超出"},
+  accept:"委託人驗收", recordAccept:"記錄驗收", fixed:"修好了嗎？", fx:{yes:"修好了",no:"沒修好"}, acceptNote:"委託人怎麼說",
+  payment:"付款", recordPay:"記錄付款", payAmt:"付款金額（元）", method:"方式", methods:["現金","轉帳","LINE Pay／街口","刷卡","其他"], payer:"誰付的",
+  follow:"追蹤", addFollow:"＋ 追蹤紀錄", followNote:"這次追蹤做了什麼",
+  report:"傳完成報告", cmpAgreed:"說好的", cmpActual:"實際的", cmpScope:"內容", cmpMoney:"金額",
+  edit:"修改", del:"刪除", save:"儲存", cancel:"取消", close:"關閉", copy:"複製", sendLine:"用 LINE 傳送",
+  timeline:"經過", proName:"名稱", phone:"電話", proArea:"服務地區", proCats:"服務項目", proNote:"備註（評價、注意事項）", newPro:"＋ 新增師傅", jobs:"件", noPros:"還沒有師傅名單。比價時輸入的名字會自動加進來。",
+  sCases:"委託件數", sClosed:"已結案", sDays:"平均結案天數", sOver:"實收超出上限", sOverNo:"超出且未先同意", sRefix:"第一次沒修好", sStage:"各階段件數",
+  research:"這些數字回答兩個問題：代辦最常卡在哪一步？「說好的」和「實際的」多常對不起來？", exportCsv:"匯出 CSV",
+  install:"加到桌面", installed:"已經從桌面圖示開啟。", installBtn:"加到手機桌面",
+  iosHow:"iPhone：用 Safari 開，按「分享」，選「加入主畫面」。", androidHow:"Android：瀏覽器右上角「⋮」→「加到主畫面」。", pcHow:"電腦：Chrome 或 Edge 網址列右邊的「安裝」圖示；Mac Safari 用「檔案 → 加入 Dock」。",
+  backup:"備份", exportB:"匯出備份（含照片）", importB:"匯入備份", backupNote:"換手機或清除瀏覽資料前，先匯出備份。",
+  wipe:"清除全部資料", log:"操作紀錄", required:"必填",
+  toastSaved:"已儲存", toastCopied:"已複製", toastDemo:"已載入示範資料", confirmDel:"確定刪除？", confirmWipe:"清除這支手機上的全部資料？", confirmDemo:"示範資料會取代目前的資料，確定？",
+  badFile:"這不是代辦追蹤本的備份檔", importQ:n=>`匯入 ${n} 件委託？會取代目前資料。`,
+  msgConsent:(c,q,cs)=>`${c.client} 您好，${c.cat}的事情整理如下：\n問題：${c.issue}\n${q?`師傅：${q.pro}，報價 ${money(q.price)}${q.when?`，可到時間 ${q.when}`:""}\n`:""}要做的：${cs.scope}\n金額上限：${money(cs.cap)}${cs.askOver?"，超過會先問您":""}\n可以的話回我「同意」，我就幫您預約。`,
+  msgReport:(c,q,cs,r,a)=>`${c.client} 您好，${c.cat}的事情處理結果：\n${q?`師傅：${q.pro}\n`:""}實際做了：${r.did}\n金額：${money(r.amount)}${cs&&cs.cap&&r.amount>cs.cap?`（原本上限 ${money(cs.cap)}${r.overApproved==="yes"?"，超出部分已經您同意":""}）`:""}\n${a?`驗收：${a.fixed==="yes"?"已修好":"還沒修好，會繼續追蹤"}`:"麻煩試用後跟我說有沒有修好，謝謝！"}`,
+  logNew:c=>`新委託：${c.client}・${c.cat}`, logQuote:(c,q)=>`加報價：${q.pro} ${money(q.price)}`, logChoose:q=>`選定：${q.pro}`,
+  logConsent:cs=>`委託人同意（${cs.via}）：上限 ${money(cs.cap)}`, logBook:b=>`預約：${b.at.replace("T"," ")}`,
+  logResult:r=>`完成：${money(r.amount)}`, logAccept:a=>`驗收：${a.fixed==="yes"?"修好了":"沒修好"}`, logPay:p=>`付款 ${money(p.amount)}（${p.method}）`, logFollow:"追蹤紀錄",
+},
+en:{ app:"Errand Tracker", tabCases:"Errands", tabPros:"Providers", tabStats:"Stats", tabMore:"More",
+  newCase:"+ New errand", demo:"Try with demo data", all:"All", active:"Active", flagged:"Flagged", closed:"Closed",
+  intro:"When you get something fixed for family, friends or clients, log each errand: what the problem was, which quotes you compared, what the requester agreed to and the spending cap, what was actually done, and whether it was really fixed.",
+  intro2:"Data stays in this phone's browser. Nothing is uploaded.",
+  stage:["Intake","Quoting","Agreed","Booked","Awaiting check","Closed","Not fixed"],
+  overNo:"Over cap · not pre-approved", overYes:"Over cap · approved", notFixed:"Not fixed", waitingClient:"Waiting for requester",
+  client:"Requester", area:"Area", cat:"Category", cats:["Air-con","Plumbing/Electric","Appliance","Cleaning","Moving","Repair","Other"], issue:"Problem", photos:"Photos",
+  addPhotos:"Add photos", created:"Received",
+  quotes:"Quotes", addQuote:"+ Add quote", pro:"Provider", price:"Quote", when:"Available", qnote:"Note", choose:"Choose", chosen:"Chosen",
+  consent:"Requester's approval", recordConsent:"Record approval", scope:"Approved work", cap:"Spending cap", askOver:"Ask the requester before going over the cap", via:"Approved via", vias:["LINE","Phone","In person","Other"], consentAt:"Approved at",
+  askClient:"Send approval request",
+  booking:"Booking", recordBooking:"Record booking", bookAt:"Visit time",
+  result:"Work done", recordResult:"Record result", did:"What was actually done", amount:"Actual amount", overApproved:"Was the overage approved beforehand?", oa:{yes:"Yes, approved",no:"No",na:"No overage"},
+  accept:"Requester check", recordAccept:"Record check", fixed:"Is it fixed?", fx:{yes:"Fixed",no:"Not fixed"}, acceptNote:"Requester's comment",
+  payment:"Payment", recordPay:"Record payment", payAmt:"Amount paid", method:"Method", methods:["Cash","Bank transfer","Mobile pay","Card","Other"], payer:"Paid by",
+  follow:"Follow-up", addFollow:"+ Follow-up", followNote:"What was done in this follow-up",
+  report:"Send completion report", cmpAgreed:"Agreed", cmpActual:"Actual", cmpScope:"Work", cmpMoney:"Amount",
+  edit:"Edit", del:"Delete", save:"Save", cancel:"Cancel", close:"Close", copy:"Copy", sendLine:"Send via LINE",
+  timeline:"History", proName:"Name", phone:"Phone", proArea:"Service area", proCats:"Services", proNote:"Notes", newPro:"+ Add provider", jobs:"jobs", noPros:"No providers yet. Names you enter in quotes are added automatically.",
+  sCases:"Errands", sClosed:"Closed", sDays:"Avg. days to close", sOver:"Final cost over cap", sOverNo:"Over cap without approval", sRefix:"Not fixed first time", sStage:"Errands by stage",
+  research:"These numbers answer two questions: where do errands get stuck, and how often does what was agreed differ from what actually happened?", exportCsv:"Export CSV",
+  install:"Add to home screen", installed:"Already opened from the home-screen icon.", installBtn:"Install app",
+  iosHow:"iPhone: open in Safari, tap Share, then “Add to Home Screen”.", androidHow:"Android: browser menu ⋮ → “Add to Home screen”.", pcHow:"Desktop: use the install icon in the Chrome or Edge address bar; on Mac Safari, File → Add to Dock.",
+  backup:"Backup", exportB:"Export backup (with photos)", importB:"Import backup", backupNote:"Export a backup before switching phones or clearing browser data.",
+  wipe:"Erase all data", log:"Activity log", required:"Required",
+  toastSaved:"Saved", toastCopied:"Copied", toastDemo:"Demo data loaded", confirmDel:"Delete this?", confirmWipe:"Erase all data on this device?", confirmDemo:"Demo data will replace your current data. Continue?",
+  badFile:"This is not an Errand Tracker backup", importQ:n=>`Import ${n} errands? This replaces current data.`,
+  msgConsent:(c,q,cs)=>`Hi ${c.client}, here's the plan for the ${c.cat.toLowerCase()} issue:\nProblem: ${c.issue}\n${q?`Provider: ${q.pro}, quote ${money(q.price)}${q.when?`, available ${q.when}`:""}\n`:""}Work: ${cs.scope}\nSpending cap: ${money(cs.cap)}${cs.askOver?" — I'll check with you before going over":""}\nReply “OK” and I'll book it.`,
+  msgReport:(c,q,cs,r,a)=>`Hi ${c.client}, here's the result for the ${c.cat.toLowerCase()} issue:\n${q?`Provider: ${q.pro}\n`:""}Work done: ${r.did}\nAmount: ${money(r.amount)}${cs&&cs.cap&&r.amount>cs.cap?` (cap was ${money(cs.cap)}${r.overApproved==="yes"?"; you approved the extra":""})`:""}\n${a?`Status: ${a.fixed==="yes"?"fixed":"not fixed yet — I'll keep following up"}`:"Please let me know once you've checked it works. Thanks!"}`,
+  logNew:c=>`New errand: ${c.client} · ${c.cat}`, logQuote:(c,q)=>`Quote added: ${q.pro} ${money(q.price)}`, logChoose:q=>`Chose ${q.pro}`,
+  logConsent:cs=>`Approved (${cs.via}): cap ${money(cs.cap)}`, logBook:b=>`Booked: ${b.at.replace("T"," ")}`,
+  logResult:r=>`Done: ${money(r.amount)}`, logAccept:a=>`Checked: ${a.fixed==="yes"?"fixed":"not fixed"}`, logPay:p=>`Paid ${money(p.amount)} (${p.method})`, logFollow:"Follow-up",
+}};
+const LKEY = "errand-lang";
+let L = (() => { try{ const s = localStorage.getItem(LKEY); if (s === "zh" || s === "en") return s; }catch(e){}
+  try{ const q = new URLSearchParams(location.search).get("lang"); if (q === "en" || q === "zh") return q; }catch(e){}
+  return /^zh/i.test(navigator.language || "") ? "zh" : "en"; })();
+const t = k => I[L][k];
+
+/* ---------- 資料 ---------- */
+const KEY = "errand-tracker-v1";
+const blank = () => ({ cases:[], pros:[], log:[] });
+let S = load();
+function load(){ try{ const r = JSON.parse(localStorage.getItem(KEY)); if (r && Array.isArray(r.cases)) return Object.assign(blank(), r); }catch(e){} return blank(); }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ toast("Storage failed — export a backup"); } }
+function log(msg){ S.log.unshift({ t:new Date().toISOString(), msg }); S.log = S.log.slice(0, 500); }
+function clog(c, msg){ (c.timeline = c.timeline || []).push({ t:new Date().toISOString(), msg }); log(`${c.client}・${msg}`); }
+
+/* 照片存在 IndexedDB（localStorage 放不下） */
+const PDB = { db:null,
+  open(){ return this.db ? Promise.resolve(this.db) : new Promise((res, rej) => { const r = indexedDB.open("errand-photos", 1); r.onupgradeneeded = () => r.result.createObjectStore("p"); r.onsuccess = () => { this.db = r.result; res(this.db); }; r.onerror = () => rej(r.error); }); },
+  async put(id, blob){ const db = await this.open(); return new Promise((res, rej) => { const tx = db.transaction("p", "readwrite"); tx.objectStore("p").put(blob, id); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); },
+  async get(id){ const db = await this.open(); return new Promise(res => { const r = db.transaction("p").objectStore("p").get(id); r.onsuccess = () => res(r.result || null); r.onerror = () => res(null); }); },
+  async del(id){ const db = await this.open(); db.transaction("p", "readwrite").objectStore("p").delete(id); },
+  async clear(){ const db = await this.open(); db.transaction("p", "readwrite").objectStore("p").clear(); } };
+const urlCache = new Map();
+async function photoUrl(id){ if (urlCache.has(id)) return urlCache.get(id); const b = await PDB.get(id).catch(() => null); if (!b) return ""; const u = URL.createObjectURL(b); urlCache.set(id, u); return u; }
+function shrink(file){ return new Promise(res => { const img = new Image(); img.onload = () => { const m = 1280, k = Math.min(1, m / Math.max(img.width, img.height)); const c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(img.src); c.toBlob(b => res(b || file), "image/jpeg", .78); }; img.onerror = () => res(file); img.src = URL.createObjectURL(file); }); }
+async function hydratePhotos(root){ for (const im of root.querySelectorAll("img[data-pid]")) im.src = await photoUrl(im.dataset.pid); }
+
+/* ---------- 小工具 ---------- */
+const $ = s => document.querySelector(s);
+const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+const pad = n => String(n).padStart(2, "0");
+const nowLocal = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const num = v => { const n = Math.round(Number(String(v ?? "").replace(/,/g, ""))); return Number.isFinite(n) ? n : 0; };
+const money = n => (L === "zh" ? "$" : "NT$") + Math.round(num(n)).toLocaleString("en-US");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+const fmt = s => s ? s.replace("T", " ").replace(/-/g, "/") : "";
+const days = (a, b) => (new Date(b) - new Date(a)) / 86400000;
+function toast(x){ const el = $("#toast"); el.textContent = x; el.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("show"), 2000); }
+async function copy(x){ try{ await navigator.clipboard.writeText(x); toast(t("toastCopied")); }catch(e){ prompt("", x); } }
+const catLabel = c => { const zi = I.zh.cats.indexOf(c), ei = I.en.cats.indexOf(c); const i = zi >= 0 ? zi : ei; return i >= 0 ? t("cats")[i] : c; };
+const viaLabel = v => { const i = Math.max(I.zh.vias.indexOf(v), I.en.vias.indexOf(v)); return i >= 0 ? t("vias")[i] : v; };
+const methodLabel = v => { const i = Math.max(I.zh.methods.indexOf(v), I.en.methods.indexOf(v)); return i >= 0 ? t("methods")[i] : v; };
+
+/* ---------- 流程判斷 ---------- */
+const chosenQ = c => (c.quotes || []).find(q => q.id === c.chosen) || null;
+function stageOf(c){
+  if (c.accept && c.accept.fixed === "yes") return 5;
+  if (c.accept && c.accept.fixed === "no") return 6;
+  if (c.result) return 4;
+  if (c.booking) return 3;
+  if (c.consent) return 2;
+  if ((c.quotes || []).length) return 1;
+  return 0;
+}
+function flags(c){
+  const f = [];
+  if (c.result && c.consent && num(c.result.amount) > num(c.consent.cap) && num(c.consent.cap) > 0){
+    if (c.result.overApproved === "yes") f.push(["warn", t("overYes")]); else f.push(["bad", t("overNo")]);
+  }
+  if (c.accept && c.accept.fixed === "no") f.push(["bad", t("notFixed")]);
+  return f;
+}
+const stageChip = c => { const s = stageOf(c); return `<span class="chip ${s === 5 ? "ok" : s === 6 ? "bad" : s === 4 ? "warn" : ""}">${t("stage")[s]}</span>`; };
+
+/* ---------- 畫面 ---------- */
+let tab = "cases", filter = "active";
+document.querySelectorAll("nav.tabs button").forEach(b => b.addEventListener("click", () => { tab = b.dataset.tab; render(); scrollTo(0, 0); }));
+$("#langBtn").addEventListener("click", () => { L = L === "zh" ? "en" : "zh"; try{ localStorage.setItem(LKEY, L); }catch(e){} render(); });
+function render(){
+  document.documentElement.lang = L === "zh" ? "zh-Hant" : "en";
+  document.title = t("app");
+  $("#langBtn").textContent = L === "zh" ? "English" : "中文";
+  document.querySelectorAll("[data-i]").forEach(el => el.textContent = t(el.dataset.i));
+  document.querySelectorAll("nav.tabs button").forEach(b => b.setAttribute("aria-current", b.dataset.tab === tab ? "page" : "false"));
+  $("#title").textContent = { cases:t("app"), pros:t("tabPros"), stats:t("tabStats"), more:t("tabMore") }[tab];
+  $("#view").innerHTML = ({ cases:viewCases, pros:viewPros, stats:viewStats, more:viewMore })[tab]();
+  hydratePhotos($("#view"));
+}
+function viewCases(){
+  if (!S.cases.length) return `<div class="card"><p>${t("intro")}</p><p class="small muted">${t("intro2")}</p>
+    <div class="actions"><button class="primary" data-act="new">${t("newCase")}</button><button data-act="demo">${t("demo")}</button></div></div>`;
+  const groups = { all:c => true, active:c => stageOf(c) < 5 || stageOf(c) === 6, flagged:c => flags(c).length > 0, closed:c => stageOf(c) === 5 };
+  const list = S.cases.filter(groups[filter]).sort((a, b) => (b.updated || b.created).localeCompare(a.updated || a.created));
+  const cnt = k => S.cases.filter(groups[k]).length;
+  return `<div class="row between"><div class="seg">${["active", "flagged", "closed", "all"].map(k => `<button data-act="filter" data-f="${k}" aria-pressed="${filter === k}">${t(k)} ${cnt(k)}</button>`).join("")}</div>
+    <button class="primary" data-act="new">${t("newCase")}</button></div>` +
+    (list.length ? list.map(c => { const q = chosenQ(c), f = flags(c);
+      return `<div class="card case" data-act="open" data-id="${c.id}"><div class="row between"><span class="title">${esc(c.client)}・${esc(catLabel(c.cat))}</span>${stageChip(c)}</div>
+        <div class="small muted">${esc(c.area)}${c.area ? "・" : ""}${fmt(c.created).slice(0, 10)}${q ? `・${esc(q.pro)}` : ""}</div>
+        <div class="small" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c.issue)}</div>
+        ${f.length ? `<div class="flags">${f.map(([k, x]) => `<span class="chip ${k}">${x}</span>`).join("")}</div>` : ""}</div>`; }).join("")
+      : `<div class="empty">—</div>`);
+}
+function viewPros(){
+  const jobs = name => S.cases.filter(c => chosenQ(c) && chosenQ(c).pro === name).length;
+  return `<div class="actions"><button class="primary" data-act="pro-new">${t("newPro")}</button></div>` +
+    (S.pros.length ? `<div class="card">${S.pros.slice().sort((a, b) => jobs(b.name) - jobs(a.name)).map(p => `<div class="list-item" data-act="pro" data-id="${p.id}" style="cursor:pointer"><div class="grow"><b>${esc(p.name)}</b> <span class="small muted">${esc(p.area)}</span><br><span class="small">${esc(p.cats)}${p.note ? `・${esc(p.note)}` : ""}</span></div><div class="small muted" style="white-space:nowrap">${jobs(p.name)} ${t("jobs")}</div></div>`).join("")}</div>`
+    : `<div class="empty">${t("noPros")}</div>`);
+}
+function viewStats(){
+  const n = S.cases.length, closed = S.cases.filter(c => stageOf(c) === 5);
+  const withRes = S.cases.filter(c => c.result && c.consent && num(c.consent.cap) > 0);
+  const over = withRes.filter(c => num(c.result.amount) > num(c.consent.cap));
+  const overNo = over.filter(c => c.result.overApproved !== "yes");
+  const accepted = S.cases.filter(c => c.accept);
+  const refix = S.cases.filter(c => (c.followups || []).length || (c.accept && c.accept.fixed === "no") || c.everNotFixed);
+  const avg = closed.length ? (closed.reduce((s, c) => s + days(c.created, c.accept.at || c.created), 0) / closed.length).toFixed(1) : "—";
+  const pct = (a, b) => b ? Math.round(a / b * 100) + "%" : "—";
+  const bar = (a, b, cls = "") => `<div class="bar"><i class="${cls}" style="width:${b ? Math.round(a / b * 100) : 0}%"></i></div>`;
+  const st = [0, 1, 2, 3, 4, 5, 6].map(i => [i, S.cases.filter(c => stageOf(c) === i).length]);
+  return `<div class="stats"><div class="stat"><b>${n}</b><span>${t("sCases")}</span></div><div class="stat"><b>${closed.length}</b><span>${t("sClosed")}</span></div><div class="stat"><b>${avg}</b><span>${t("sDays")}</span></div></div>
+    <div class="card"><div class="row between"><span>${t("sOver")}</span><b>${pct(over.length, withRes.length)} <span class="small muted">(${over.length}/${withRes.length})</span></b></div>${bar(over.length, withRes.length, "warn")}
+    <div class="row between" style="margin-top:12px"><span>${t("sOverNo")}</span><b>${pct(overNo.length, withRes.length)} <span class="small muted">(${overNo.length}/${withRes.length})</span></b></div>${bar(overNo.length, withRes.length, "bad")}
+    <div class="row between" style="margin-top:12px"><span>${t("sRefix")}</span><b>${pct(refix.length, accepted.length)} <span class="small muted">(${refix.length}/${accepted.length})</span></b></div>${bar(refix.length, accepted.length, "bad")}</div>
+    <h2>${t("sStage")}</h2><div class="card">${st.map(([i, k]) => `<div class="row between small"><span>${t("stage")[i]}</span><b>${k}</b></div>${bar(k, n)}`).join("")}</div>
+    <p class="note">${t("research")}</p><div class="actions"><button data-act="csv">${t("exportCsv")}</button></div>`;
+}
+let deferredInstall = null;
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredInstall = e; if (tab === "more") render(); });
+const isStandalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+function viewMore(){
+  const inst = isStandalone() ? `<p class="muted">${t("installed")}</p>` : deferredInstall ? `<button class="primary" data-act="install">${t("installBtn")}</button>`
+    : `<p>${isIOS() ? t("iosHow") : /android/i.test(navigator.userAgent) ? t("androidHow") : t("pcHow")}</p>`;
+  return `<div class="card"><h2 style="margin-top:0">${t("install")}</h2>${inst}</div>
+    <div class="card"><h2 style="margin-top:0">${t("backup")}</h2><p class="note">${t("intro2")} ${t("backupNote")}</p>
+      <div class="actions"><button data-act="export">${t("exportB")}</button><button data-act="import">${t("importB")}</button><button data-act="csv">${t("exportCsv")}</button></div>
+      <input type="file" id="importFile" accept=".json,application/json" hidden></div>
+    <div class="card"><h2 style="margin-top:0">${t("log")}</h2><div class="log">${S.log.slice(0, 60).map(l => `<div><span class="muted">${fmt(l.t.slice(0, 16))}</span>　${esc(l.msg)}</div>`).join("") || "—"}</div></div>
+    <div class="actions"><button data-act="demo">${t("demo")}</button><button class="danger" data-act="wipe">${t("wipe")}</button></div>
+    <p class="small muted" style="text-align:center">${t("app")}・小軟體收藏館 Soft Shelf</p>`;
+}
+
+/* ---------- 對話框 ---------- */
+function form(html, onSave, after){
+  const f = $("#dlgForm");
+  f.innerHTML = html + `<div class="dlg-actions" id="btns"><button type="button" data-x>${t("cancel")}</button><button class="primary" type="submit">${t("save")}</button></div>`;
+  f.onsubmit = async e => { e.preventDefault(); const r = await onSave(new FormData(f)); if (r !== false){ save(); $("#dlg").close(); render(); if (typeof r === "function") r(); } };
+  f.querySelector("[data-x]").onclick = () => $("#dlg").close();
+  if (after) after(f);
+  if (!$("#dlg").open) $("#dlg").showModal();
+}
+const opt = (key, sel) => I.zh[key].map((z, i) => `<option value="${esc(z)}" ${sel === z || sel === I.en[key][i] ? "selected" : ""}>${esc(t(key)[i])}</option>`).join("");
+function touch(c){ c.updated = new Date().toISOString(); }
+function dlgCase(id){
+  const c = id ? S.cases.find(x => x.id === id) : { client:"", area:"", cat:"冷氣", issue:"" };
+  form(`<h3>${id ? t("edit") : t("newCase")}</h3>
+    <div class="two"><div><label>${t("client")} *</label><input name="client" required value="${esc(c.client)}"></div><div><label>${t("area")}</label><input name="area" value="${esc(c.area)}"></div></div>
+    <label>${t("cat")}</label><select name="cat">${opt("cats", c.cat)}</select>
+    <label>${t("issue")} *</label><textarea name="issue" required>${esc(c.issue)}</textarea>
+    ${id ? "" : `<label>${t("photos")}</label><input type="file" name="ph" accept="image/*" multiple>`}`,
+    async fd => {
+      const v = { client:fd.get("client").trim(), area:fd.get("area").trim(), cat:fd.get("cat"), issue:fd.get("issue").trim() };
+      if (!v.client || !v.issue) return false;
+      if (id){ Object.assign(c, v); touch(c); return () => openCase(id); }
+      const nc = { id:uid(), created:nowLocal(), ...v, photos:[], quotes:[], timeline:[], followups:[] };
+      for (const file of fd.getAll("ph")) if (file && file.size){ const pid = uid(); await PDB.put(pid, await shrink(file)); nc.photos.push(pid); }
+      S.cases.push(nc); clog(nc, t("logNew")(nc)); touch(nc); return () => openCase(nc.id);
+    });
+}
+function openCase(id){
+  const c = S.cases.find(x => x.id === id); if (!c) return;
+  const s = stageOf(c), q = chosenQ(c), cs = c.consent, r = c.result, a = c.accept, p = c.payment;
+  const st = i => s > i || (s === 6 && i <= 4) ? "done" : s === i ? "now" : "";
+  const over = r && cs && num(cs.cap) > 0 && num(r.amount) > num(cs.cap);
+  const f = $("#dlgForm");
+  f.innerHTML = `<div class="row between"><h3>${esc(c.client)}・${esc(catLabel(c.cat))}</h3>${stageChip(c)}</div>
+   <div class="small muted">${esc(c.area)}${c.area ? "・" : ""}${t("created")} ${fmt(c.created)}</div>
+   ${flags(c).length ? `<div class="flags">${flags(c).map(([k, x]) => `<span class="chip ${k}">${x}</span>`).join("")}</div>` : ""}
+   <div class="step done" style="margin-top:12px"><h4>${t("issue")}</h4><p>${esc(c.issue)}</p>
+     <div class="photos">${(c.photos || []).map(pid => `<img data-pid="${pid}" alt="">`).join("")}</div>
+     <div class="actions"><button type="button" data-a="edit">${t("edit")}</button><label class="btn" style="cursor:pointer">${t("addPhotos")}<input type="file" accept="image/*" multiple hidden data-a="photo"></label></div></div>
+   <div class="step ${st(1)}"><h4>${t("quotes")}</h4>
+     ${(c.quotes || []).map(x => `<p>${x.id === c.chosen ? "✔ " : ""}<b>${esc(x.pro)}</b>　${money(x.price)}${x.when ? `・${esc(x.when)}` : ""}${x.note ? `\n${esc(x.note)}` : ""}${x.id === c.chosen ? ` <span class="chip ok">${t("chosen")}</span>` : ` <button type="button" data-a="choose" data-q="${x.id}" style="min-height:30px;padding:2px 10px;font-size:13px">${t("choose")}</button>`}</p>`).join("")}
+     <div class="actions"><button type="button" data-a="quote">${t("addQuote")}</button></div></div>
+   <div class="step ${st(2)}"><h4>${t("consent")}</h4>
+     ${cs ? `<p>${esc(cs.scope)}\n${t("cap")}${L === "zh" ? "：" : ": "}${money(cs.cap)}${cs.askOver ? `・${t("askOver")}` : ""}\n${esc(viaLabel(cs.via))}・${fmt(cs.at)}</p>` : ""}
+     <div class="actions"><button type="button" data-a="ask">${t("askClient")}</button><button type="button" ${cs ? "" : 'class="primary"'} data-a="consent">${cs ? t("edit") : t("recordConsent")}</button></div></div>
+   <div class="step ${st(3)}"><h4>${t("booking")}</h4>${c.booking ? `<p>${fmt(c.booking.at)}${q ? `・${esc(q.pro)}` : ""}</p>` : ""}
+     <div class="actions"><button type="button" data-a="book">${c.booking ? t("edit") : t("recordBooking")}</button></div></div>
+   <div class="step ${over && r.overApproved !== "yes" ? "bad" : st(4)}"><h4>${t("result")}</h4>
+     ${r ? `<div class="cmp"><span></span><b>${t("cmpAgreed")}</b><b>${t("cmpActual")}</b>
+        <b>${t("cmpScope")}</b><span>${esc(cs ? cs.scope : "—")}</span><span>${esc(r.did)}</span>
+        <b>${t("cmpMoney")}</b><span>${cs ? money(cs.cap) : "—"}</span><span style="${over ? "color:var(--red);font-weight:700" : ""}">${money(r.amount)}</span></div>
+        ${over ? `<p>${t("overApproved")} <b>${t("oa")[r.overApproved || "no"]}</b></p>` : ""}` : ""}
+     <div class="actions"><button type="button" data-a="result">${r ? t("edit") : t("recordResult")}</button>${r ? `<button type="button" data-a="report">${t("report")}</button>` : ""}</div></div>
+   <div class="step ${s === 6 ? "bad" : s === 5 ? "done" : st(5)}"><h4>${t("accept")}</h4>${a ? `<p><b>${t("fx")[a.fixed]}</b>・${fmt(a.at)}${a.note ? `\n${esc(a.note)}` : ""}</p>` : ""}
+     ${(c.followups || []).map(x => `<p>↻ ${fmt(x.at)}　${esc(x.note)}</p>`).join("")}
+     <div class="actions"><button type="button" data-a="accept">${a ? t("edit") : t("recordAccept")}</button>${a && a.fixed === "no" ? `<button type="button" data-a="follow">${t("addFollow")}</button>` : ""}</div></div>
+   <div class="step ${p ? "done" : ""}"><h4>${t("payment")}</h4>${p ? `<p>${money(p.amount)}・${esc(methodLabel(p.method))}${p.payer ? `・${esc(p.payer)}` : ""}・${fmt(p.at)}</p>` : ""}
+     <div class="actions"><button type="button" data-a="pay">${p ? t("edit") : t("recordPay")}</button></div></div>
+   <h2>${t("timeline")}</h2><div class="log">${(c.timeline || []).slice().reverse().map(x => `<div><span class="muted">${fmt(x.t.slice(0, 16))}</span>　${esc(x.msg)}</div>`).join("")}</div>
+   <div class="dlg-actions"><button type="button" class="danger" data-a="del" style="margin-right:auto">${t("del")}</button><button type="button" data-a="close">${t("close")}</button></div>`;
+  f.onsubmit = e => e.preventDefault();
+  f.querySelectorAll("[data-a]").forEach(el => {
+    const a_ = el.dataset.a;
+    if (a_ === "photo"){ el.onchange = async () => { for (const file of el.files){ const pid = uid(); await PDB.put(pid, await shrink(file)); c.photos.push(pid); } touch(c); save(); openCase(id); }; return; }
+    el.onclick = () => ({
+      edit:() => dlgCase(id), quote:() => dlgQuote(c), choose:() => { c.chosen = el.dataset.q; clog(c, t("logChoose")(chosenQ(c))); touch(c); save(); openCase(id); render(); },
+      consent:() => dlgConsent(c), ask:() => dlgText(t("askClient"), t("msgConsent")(withCat(c), q, cs || { scope:c.issue, cap:q ? q.price : 0, askOver:true })),
+      book:() => dlgBook(c), result:() => dlgResult(c), report:() => dlgText(t("report"), t("msgReport")(withCat(c), q, cs, r, a)),
+      accept:() => dlgAccept(c), follow:() => dlgFollow(c), pay:() => dlgPay(c),
+      del:async () => { if (!confirm(t("confirmDel"))) return; for (const pid of c.photos || []) await PDB.del(pid).catch(() => {}); S.cases = S.cases.filter(x => x.id !== id); log(`${t("del")}：${c.client}`); save(); $("#dlg").close(); render(); },
+      close:() => $("#dlg").close() })[a_]();
+  });
+  hydratePhotos(f);
+  f.querySelectorAll(".photos img").forEach(im => im.onclick = () => { $("#lb img").src = im.src; $("#lb").classList.add("on"); });
+  if (!$("#dlg").open) $("#dlg").showModal();
+}
+const withCat = c => ({ ...c, cat:catLabel(c.cat) });
+function ensurePro(name){ if (name && !S.pros.some(p => p.name === name)) S.pros.push({ id:uid(), name, phone:"", area:"", cats:"", note:"" }); }
+function dlgQuote(c){
+  form(`<h3>${t("addQuote")}</h3>
+    <label>${t("pro")} *</label><input name="pro" required list="prolist"><datalist id="prolist">${S.pros.map(p => `<option value="${esc(p.name)}">`).join("")}</datalist>
+    <div class="two"><div><label>${t("price")} *</label><input name="price" inputmode="numeric" required></div><div><label>${t("when")}</label><input name="when"></div></div>
+    <label>${t("qnote")}</label><input name="note">`,
+    fd => { const q = { id:uid(), pro:fd.get("pro").trim(), price:num(fd.get("price")), when:fd.get("when").trim(), note:fd.get("note").trim() };
+      if (!q.pro) return false; c.quotes.push(q); if (!c.chosen) c.chosen = q.id; ensurePro(q.pro); clog(c, t("logQuote")(c, q)); touch(c); return () => openCase(c.id); });
+}
+function dlgConsent(c){
+  const q = chosenQ(c), cs = c.consent || { scope:"", cap:q ? q.price : "", askOver:true, via:"LINE", at:nowLocal() };
+  form(`<h3>${t("consent")}</h3>
+    <label>${t("scope")} *</label><textarea name="scope" required placeholder="${L === "zh" ? "例：清洗冷氣、檢查冷媒，需要補冷媒再說" : "e.g. Clean the unit and check refrigerant"}">${esc(cs.scope)}</textarea>
+    <div class="two"><div><label>${t("cap")} *</label><input name="cap" inputmode="numeric" required value="${cs.cap}"></div><div><label>${t("via")}</label><select name="via">${opt("vias", cs.via)}</select></div></div>
+    <label class="inline"><input type="checkbox" name="askOver" ${cs.askOver ? "checked" : ""}>${t("askOver")}</label>
+    <label>${t("consentAt")}</label><input type="datetime-local" name="at" value="${cs.at}">`,
+    fd => { c.consent = { scope:fd.get("scope").trim(), cap:num(fd.get("cap")), askOver:!!fd.get("askOver"), via:fd.get("via"), at:fd.get("at") || nowLocal() };
+      if (!c.consent.scope) return false; clog(c, t("logConsent")({ ...c.consent, via:viaLabel(c.consent.via) })); touch(c); return () => openCase(c.id); });
+}
+function dlgBook(c){
+  form(`<h3>${t("booking")}</h3><label>${t("bookAt")}</label><input type="datetime-local" name="at" required value="${c.booking ? c.booking.at : nowLocal()}">`,
+    fd => { c.booking = { at:fd.get("at") }; clog(c, t("logBook")(c.booking)); touch(c); return () => openCase(c.id); });
+}
+function dlgResult(c){
+  const r = c.result || { did:"", amount:chosenQ(c) ? chosenQ(c).price : "", overApproved:"na", at:nowLocal() };
+  form(`<h3>${t("result")}</h3>
+    ${c.consent ? `<p class="note">${t("cmpAgreed")}${L === "zh" ? "：" : ": "}${esc(c.consent.scope)}・${t("cap")} ${money(c.consent.cap)}</p>` : ""}
+    <label>${t("did")} *</label><textarea name="did" required>${esc(r.did)}</textarea>
+    <label>${t("amount")} *</label><input name="amount" inputmode="numeric" required value="${r.amount}">
+    <div id="oaBox"><label>${t("overApproved")}</label><select name="oa">${["yes", "no"].map(k => `<option value="${k}" ${r.overApproved === k ? "selected" : ""}>${t("oa")[k]}</option>`).join("")}</select></div>`,
+    fd => { const amount = num(fd.get("amount")), over = c.consent && num(c.consent.cap) > 0 && amount > num(c.consent.cap);
+      c.result = { did:fd.get("did").trim(), amount, overApproved:over ? fd.get("oa") : "na", at:r.at || nowLocal() };
+      if (!c.result.did) return false; clog(c, t("logResult")(c.result) + (over ? `・${t(c.result.overApproved === "yes" ? "overYes" : "overNo")}` : "")); touch(c); return () => openCase(c.id); },
+    f => { const box = f.querySelector("#oaBox"), upd = () => { box.style.display = c.consent && num(c.consent.cap) > 0 && num(f.amount.value) > num(c.consent.cap) ? "" : "none"; }; f.amount.oninput = upd; upd(); });
+}
+function dlgAccept(c){
+  const a = c.accept || { fixed:"yes", note:"", at:nowLocal() };
+  form(`<h3>${t("accept")}</h3><label>${t("fixed")}</label><select name="fixed">${["yes", "no"].map(k => `<option value="${k}" ${a.fixed === k ? "selected" : ""}>${t("fx")[k]}</option>`).join("")}</select>
+    <label>${t("acceptNote")}</label><input name="note" value="${esc(a.note)}"><label>${t("consentAt")}</label><input type="datetime-local" name="at" value="${a.at}">`,
+    fd => { c.accept = { fixed:fd.get("fixed"), note:fd.get("note").trim(), at:fd.get("at") || nowLocal() }; if (c.accept.fixed === "no") c.everNotFixed = true; clog(c, t("logAccept")(c.accept)); touch(c); return () => openCase(c.id); });
+}
+function dlgFollow(c){
+  form(`<h3>${t("follow")}</h3><label>${t("followNote")}</label><textarea name="note" required></textarea>`,
+    fd => { const n = fd.get("note").trim(); if (!n) return false; (c.followups = c.followups || []).push({ at:nowLocal(), note:n }); c.everNotFixed = true; clog(c, t("logFollow")); touch(c); return () => openCase(c.id); });
+}
+function dlgPay(c){
+  const p = c.payment || { amount:c.result ? c.result.amount : "", method:"現金", payer:c.client, at:nowLocal() };
+  form(`<h3>${t("payment")}</h3><div class="two"><div><label>${t("payAmt")}</label><input name="amount" inputmode="numeric" value="${p.amount}"></div><div><label>${t("method")}</label><select name="method">${opt("methods", p.method)}</select></div></div>
+    <label>${t("payer")}</label><input name="payer" value="${esc(p.payer)}">`,
+    fd => { c.payment = { amount:num(fd.get("amount")), method:fd.get("method"), payer:fd.get("payer").trim(), at:nowLocal() }; clog(c, t("logPay")({ ...c.payment, method:methodLabel(c.payment.method) })); touch(c); return () => openCase(c.id); });
+}
+function dlgText(title, text){
+  const f = $("#dlgForm"), back = f.innerHTML;
+  f.innerHTML = `<h3>${title}</h3><pre class="msg">${esc(text)}</pre><div class="dlg-actions"><button type="button" data-x>${t("close")}</button><button type="button" data-c>${t("copy")}</button><a class="btn primary" target="_blank" rel="noopener" href="https://line.me/R/share?text=${encodeURIComponent(text)}">${t("sendLine")}</a></div>`;
+  f.querySelector("[data-x]").onclick = () => $("#dlg").close();
+  f.querySelector("[data-c]").onclick = () => copy(text);
+}
+function dlgPro(id){
+  const p = id ? S.pros.find(x => x.id === id) : { name:"", phone:"", area:"", cats:"", note:"" };
+  form(`<h3>${id ? t("edit") : t("newPro")}</h3><div class="two"><div><label>${t("proName")} *</label><input name="name" required value="${esc(p.name)}"></div><div><label>${t("phone")}</label><input name="phone" inputmode="tel" value="${esc(p.phone)}"></div></div>
+    <div class="two"><div><label>${t("proArea")}</label><input name="area" value="${esc(p.area)}"></div><div><label>${t("proCats")}</label><input name="cats" value="${esc(p.cats)}"></div></div>
+    <label>${t("proNote")}</label><input name="note" value="${esc(p.note)}">`,
+    fd => { const v = { name:fd.get("name").trim(), phone:fd.get("phone").trim(), area:fd.get("area").trim(), cats:fd.get("cats").trim(), note:fd.get("note").trim() };
+      if (!v.name) return false; if (id) Object.assign(p, v); else S.pros.push({ id:uid(), ...v }); },
+    f => { if (id){ const d = document.createElement("button"); d.type = "button"; d.className = "danger"; d.textContent = t("del"); d.style.marginRight = "auto"; d.onclick = () => { if (confirm(t("confirmDel"))){ S.pros = S.pros.filter(x => x.id !== id); save(); $("#dlg").close(); render(); } }; f.querySelector("#btns").prepend(d); } });
+}
+
+/* ---------- 事件 ---------- */
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]"); if (!el || el.closest("dialog")) return;
+  const a = el.dataset.act;
+  if (a === "new") dlgCase();
+  else if (a === "open") openCase(el.dataset.id);
+  else if (a === "filter"){ filter = el.dataset.f; render(); }
+  else if (a === "pro-new") dlgPro();
+  else if (a === "pro") dlgPro(el.dataset.id);
+  else if (a === "install"){ deferredInstall.prompt(); deferredInstall.userChoice.finally(() => { deferredInstall = null; render(); }); }
+  else if (a === "export") exportJSON();
+  else if (a === "import") $("#importFile").click();
+  else if (a === "csv") exportCSV();
+  else if (a === "demo"){ if (!S.cases.length || confirm(t("confirmDemo"))){ PDB.clear().catch(() => {}); S = demo(); save(); tab = "cases"; filter = "all"; render(); toast(t("toastDemo")); } }
+  else if (a === "wipe"){ if (confirm(t("confirmWipe"))){ PDB.clear().catch(() => {}); S = blank(); save(); render(); } }
+});
+$("#lb").onclick = () => $("#lb").classList.remove("on");
+document.addEventListener("change", e => {
+  if (e.target.id !== "importFile" || !e.target.files[0]) return;
+  const rd = new FileReader();
+  rd.onload = async () => { try{ const d = JSON.parse(rd.result); if (!Array.isArray(d.cases)) throw 0;
+      if (!confirm(t("importQ")(d.cases.length))) return;
+      await PDB.clear().catch(() => {});
+      for (const [pid, data] of Object.entries(d.photoData || {})){ const b = await (await fetch(data)).blob(); await PDB.put(pid, b); }
+      delete d.photoData; S = Object.assign(blank(), d); save(); urlCache.clear(); render(); toast(t("toastSaved"));
+    }catch(err){ toast(t("badFile")); } e.target.value = ""; };
+  rd.readAsText(e.target.files[0]);
+});
+function download(name, text, type){ const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+async function exportJSON(){
+  const photoData = {};
+  for (const c of S.cases) for (const pid of c.photos || []){ const b = await PDB.get(pid).catch(() => null); if (b) photoData[pid] = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(b); }); }
+  download(`errand-backup-${nowLocal().slice(0, 10)}.json`, JSON.stringify({ ...S, photoData }), "application/json");
+}
+function exportCSV(){
+  const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const rows = [["id","created","client","area","category","issue","stage","quotes","chosen_provider","quote","approved_scope","cap","ask_before_over","approved_via","approved_at","booked_at","work_done","actual_amount","over_cap","overage_approved","fixed","checked_at","followups","paid","paid_method","days_to_close"]];
+  for (const c of S.cases){ const ch = chosenQ(c), cs = c.consent || {}, r = c.result || {}, a = c.accept || {}, p = c.payment || {};
+    const over = c.result && cs.cap ? num(r.amount) > num(cs.cap) : "";
+    rows.push([c.id, c.created, c.client, c.area, c.cat, c.issue, I.en.stage[stageOf(c)], (c.quotes || []).length, ch ? ch.pro : "", ch ? ch.price : "", cs.scope, cs.cap, cs.askOver, cs.via, cs.at, c.booking ? c.booking.at : "", r.did, r.amount, over, r.overApproved, a.fixed, a.at, (c.followups || []).length, p.amount, p.method, a.fixed === "yes" && a.at ? days(c.created, a.at).toFixed(1) : ""]); }
+  download(`errands-${nowLocal().slice(0, 10)}.csv`, "﻿" + rows.map(r => r.map(q).join(",")).join("\r\n"), "text/csv");
+}
+
+/* ---------- 示範資料 ---------- */
+function demo(){
+  const d = blank(), ago = (dd, h = 10) => { const x = new Date(); x.setDate(x.getDate() - dd); return `${x.getFullYear()}-${pad(x.getMonth()+1)}-${pad(x.getDate())}T${pad(h)}:00`; };
+  const zh = L === "zh";
+  const P = zh ? ["王師傅冷氣", "阿明水電", "好家清潔"] : ["Wang Air-con", "Ming Plumbing", "HomeClean"];
+  d.pros = [{ id:uid(), name:P[0], phone:"", area:zh ? "苓雅、前鎮" : "Lingya, Qianzhen", cats:zh ? "冷氣清洗、維修" : "Air-con cleaning, repair", note:zh ? "準時，會先報價" : "On time, quotes upfront" },
+            { id:uid(), name:P[1], phone:"", area:zh ? "三民" : "Sanmin", cats:zh ? "水電" : "Plumbing, electric", note:"" },
+            { id:uid(), name:P[2], phone:"", area:zh ? "全高雄" : "All Kaohsiung", cats:zh ? "居家清潔" : "Cleaning", note:"" }];
+  const mk = o => { const c = { id:uid(), photos:[], quotes:[], timeline:[], followups:[], ...o }; c.timeline.push({ t:new Date(c.created).toISOString(), msg:t("logNew")(c) }); d.cases.push(c); return c; };
+  const q = (c, pro, price, when) => { const x = { id:uid(), pro, price, when, note:"" }; c.quotes.push(x); return x; };
+  // 1 結案，超出上限且未先同意
+  const a = mk({ client:zh ? "陳媽媽" : "Mrs. Chen", area:zh ? "苓雅區" : "Lingya", cat:"冷氣", issue:zh ? "客廳冷氣不冷，有異音" : "Living-room AC not cooling, rattling noise", created:ago(12) });
+  const a1 = q(a, P[0], 1800, zh ? "隔天下午" : "next afternoon"); q(a, zh ? "大同維修站" : "Brand service center", 2500, zh ? "三天後" : "in 3 days"); a.chosen = a1.id;
+  a.consent = { scope:zh ? "清洗冷氣、檢查冷媒" : "Clean unit, check refrigerant", cap:2000, askOver:true, via:"LINE", at:ago(11, 20) };
+  a.booking = { at:ago(10, 14) };
+  a.result = { did:zh ? "清洗＋補冷媒＋換電容" : "Cleaned, refilled refrigerant, replaced capacitor", amount:3600, overApproved:"no", at:ago(10, 16) };
+  a.accept = { fixed:"yes", note:zh ? "會冷了，但不知道要多付錢" : "Cooling now, but didn't expect the extra cost", at:ago(9, 19) };
+  a.payment = { amount:3600, method:"現金", payer:a.client, at:ago(10, 16) };
+  // 2 未修好，追蹤中
+  const b = mk({ client:zh ? "林先生" : "Mr. Lin", area:zh ? "三民區" : "Sanmin", cat:"水電", issue:zh ? "浴室熱水器點不著" : "Bathroom water heater won't ignite", created:ago(6) });
+  const b1 = q(b, P[1], 800, zh ? "當天晚上" : "same evening"); b.chosen = b1.id;
+  b.consent = { scope:zh ? "檢查熱水器、換電池或點火器" : "Inspect heater, replace battery or igniter", cap:1500, askOver:true, via:"電話", at:ago(6, 12) };
+  b.booking = { at:ago(5, 19) };
+  b.result = { did:zh ? "換點火器" : "Replaced igniter", amount:1200, overApproved:"na", at:ago(5, 20) };
+  b.accept = { fixed:"no", note:zh ? "隔天又點不著" : "Failed again the next day", at:ago(4, 9) }; b.everNotFixed = true;
+  b.followups.push({ at:ago(3, 10), note:zh ? "師傅說可能是水壓，約週末再看" : "Provider suspects water pressure; revisit on the weekend" });
+  // 3 同意了等預約
+  const c3 = mk({ client:zh ? "黃小姐" : "Ms. Huang", area:zh ? "前鎮區" : "Qianzhen", cat:"清潔", issue:zh ? "退租前要全室清潔" : "Full clean before moving out", created:ago(2) });
+  const c1 = q(c3, P[2], 3200, zh ? "週六上午" : "Saturday morning"); q(c3, zh ? "朋友介紹的阿姨" : "Friend's referral", 2500, zh ? "週日" : "Sunday"); c3.chosen = c1.id;
+  c3.consent = { scope:zh ? "7 坪套房全室清潔含冷氣濾網" : "Whole studio incl. AC filter", cap:3200, askOver:true, via:"LINE", at:ago(1, 21) };
+  // 4 剛收件
+  mk({ client:zh ? "李伯伯" : "Mr. Lee", area:zh ? "鳳山區" : "Fengshan", cat:"家電", issue:zh ? "洗衣機脫水時跳很大聲" : "Washing machine shakes loudly on spin", created:ago(0, 9) });
+  for (const c of d.cases) c.updated = new Date().toISOString();
+  d.log = [{ t:new Date().toISOString(), msg:t("toastDemo") }];
+  return d;
+}
+
+render();
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "name": "代辦追蹤本",
+  "short_name": "代辦",
+  "description": "幫人找師傅、約時間、追到修好：每件委託記下說好的範圍和實際結果。",
+  "lang": "zh-Hant",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f1ea",
+  "theme_color": "#2a3f6b",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
