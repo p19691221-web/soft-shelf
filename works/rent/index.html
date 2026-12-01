@@ -286,6 +286,7 @@ function viewMore(){
     : /android/i.test(navigator.userAgent) ? `<p>Android：按瀏覽器右上角「⋮」，選「加到主畫面」或「安裝應用程式」。</p>`
     : `<p>電腦：Chrome 或 Edge 網址列右邊有「安裝」圖示，按下去就會變成桌面上的獨立視窗；Mac 的 Safari 可用「檔案 → 加入 Dock」。</p>`;
   return `<div class="card"><h2 style="margin-top:0">加到桌面（手機／電腦）</h2>${inst}<p class="small muted">加到桌面後，點圖示會像 App 一樣獨立開啟，沒網路也能看。手機和電腦的資料不會自動同步，要用「匯出備份／匯入備份」搬。</p></div>
+  <div class="card"><h2 style="margin-top:0">住宿聯合看板</h2><p class="small">出租套房、雅房、民宿、旅館飯店一起刊登，滿房時互相轉介。空房可從「招租分享」直接投稿。</p><div class="actions"><a class="btn primary" href="board.html">打開聯合看板</a></div></div>
   <div class="card"><h2 style="margin-top:0">設定</h2><form id="setForm">
     <label>房東／代管署名（出現在提醒和收據最後）</label><input name="owner" value="${esc(S.settings.owner)}" placeholder="例：王房東 0912-xxx-xxx">
     <div class="two"><div><label>預設每度電費（元）</label><input name="elec" inputmode="decimal" value="${S.settings.elec}"></div>
@@ -529,6 +530,14 @@ function dlgAd(id){
     });
   const save_ = $("#dlgForm").querySelector('button[type="submit"]'); save_.textContent = "產生招租文";
 }
+function boardPostUrl(r, a){
+  const e = r.elecRate ?? S.settings.elec;
+  const q = new URLSearchParams({ template:"lodging.yml", title:`[刊登] ${a.area}　${a.title || "獨立套房"}`,
+    name:`${a.title || "獨立套房"}`, area:a.area, price:`月租 ${money(r.rent)}${num(r.mgmt) ? `＋管理費 ${money(r.mgmt)}` : ""}・押金 ${money(r.deposit)}${e ? `・電費每度 ${e} 元` : ""}`,
+    desc:[a.size ? `坪數 ${a.size} 坪` : "", a.floor, a.feats ? `設備：${a.feats}` : "", a.near ? `生活機能：${a.near}` : "", a.rules, `可入住：${a.from ? a.from.replace(/-/g, "/") : "即可"}`].filter(Boolean).join("\n"),
+    contact:a.contact || S.settings.owner || "" });
+  return "https://github.com/p19691221-web/soft-shelf/issues/new?" + q.toString();
+}
 function dlgAdShare(id){
   const r = roomById(id), a = r.ad, text = adText(r, a), canvas = adCanvas(r, a);
   const url = canvas.toDataURL("image/png");
@@ -539,8 +548,9 @@ function dlgAdShare(id){
     <div class="dlg-actions"><button type="button" data-close>關閉</button><button type="button" data-copy>複製文字</button><button type="button" data-img>下載圖卡</button>
     ${navigator.canShare ? `<button type="button" data-share>分享圖文</button>` : ""}
     <a class="btn" target="_blank" rel="noopener" href="https://www.threads.net/intent/post?text=${encodeURIComponent(text)}">發到脆</a>
-    <a class="btn primary" target="_blank" rel="noopener" href="https://line.me/R/share?text=${encodeURIComponent(text)}">用 LINE 傳</a></div>
-    <p class="note">「發到脆」「用 LINE 傳」只帶文字；圖卡請先下載再附上，或用「分享圖文」一起送出。</p>`;
+    <a class="btn primary" target="_blank" rel="noopener" href="https://line.me/R/share?text=${encodeURIComponent(text)}">用 LINE 傳</a>
+    <a class="btn" target="_blank" rel="noopener" href="${boardPostUrl(r, a)}">投到聯合看板</a></div>
+    <p class="note">「投到聯合看板」會開 GitHub 刊登表單（需要 GitHub 帳號），類型請選「出租套房」或「雅房」，審核後出現在<a href="board.html" target="_blank">住宿聯合看板</a>。<br>「發到脆」「用 LINE 傳」只帶文字；圖卡請先下載再附上，或用「分享圖文」一起送出。</p>`;
   f.onsubmit = e => e.preventDefault();
   f.querySelector("[data-close]").onclick = () => $("#dlg").close();
   f.querySelector("[data-copy]").onclick = () => copy(text);

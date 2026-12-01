@@ -1,0 +1,85 @@
+name: 聯合看板刊登（套房・民宿・飯店）
+description: 出租套房、雅房、民宿、旅館飯店一起刊登，互相曝光、滿房時互相轉介
+title: "[刊登] "
+labels: ["lodging"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        審核通過後會出現在「聯合看板」，這則 issue 底下就是留言區。
+        **請不要填門牌號碼、身分證字號或個人帳戶**。民宿、旅館請填合法登記證號，未登記的日租套房不刊登。
+  - type: dropdown
+    id: type
+    attributes:
+      label: 類型
+      options:
+        - 出租套房
+        - 雅房
+        - 民宿
+        - 旅館飯店
+    validations:
+      required: true
+  - type: input
+    id: name
+    attributes:
+      label: 名稱
+      placeholder: 例如：文化中心旁獨立套房、海邊小民宿
+    validations:
+      required: true
+  - type: input
+    id: area
+    attributes:
+      label: 區域
+      description: 只寫到區或地標
+      placeholder: 例如：高雄苓雅區・近捷運文化中心站
+    validations:
+      required: true
+  - type: input
+    id: price
+    attributes:
+      label: 價格
+      placeholder: 例如：月租 7,000＋管理費 300／每晚 2,400 起
+    validations:
+      required: true
+  - type: textarea
+    id: desc
+    attributes:
+      label: 介紹
+      description: 坪數、設備、生活機能、可入住日、規定
+    validations:
+      required: true
+  - type: input
+    id: contact
+    attributes:
+      label: 聯絡方式
+      placeholder: 例如：LINE ID、電話
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: 網址
+      description: 訂房頁、粉專或介紹頁（選填），以 https:// 開頭
+      placeholder: https://
+  - type: input
+    id: license
+    attributes:
+      label: 登記證號
+      description: 民宿、旅館必填；出租套房、雅房可留空
+  - type: dropdown
+    id: refer
+    attributes:
+      label: 互相轉介
+      description: 自己客滿或客人需求不合時，願不願意把客人介紹給看板上的其他業主？
+      options:
+        - 願意
+        - 不參加
+    validations:
+      required: true
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: 確認
+      options:
+        - label: 資料由我本人或受託管理人提供，民宿／旅館為合法登記
+          required: true

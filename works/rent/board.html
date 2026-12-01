@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>住宿聯合看板</title>
+<meta name="description" content="出租套房、雅房、民宿、旅館飯店一起刊登，互相曝光、滿房時互相轉介。">
+<meta property="og:title" content="住宿聯合看板">
+<meta property="og:description" content="套房、民宿、飯店一起刊登，互相轉介。">
+<meta name="theme-color" content="#1f4d3f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+/* 版面：上方類型分頁與區域搜尋，下方一張張刊登卡；卡片標出類型、價格、是否願意互相轉介。 */
+:root{
+  --bg:#f6f1e7; --card:#fffdf8; --ink:#1d2a25; --muted:#66736d; --line:#e3dccd;
+  --brand:#1f4d3f; --brand-ink:#f6f1e7; --brand-soft:#e2ece6; --amber:#b8741a; --amber-soft:#f8ead2;
+  --t1:#1f4d3f; --t2:#5b6b2f; --t3:#9a4f2a; --t4:#3d4f7a;
+  --font:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#121714; --card:#1a211d; --ink:#e7ece8; --muted:#9aa8a1; --line:#2b3530;
+  --brand:#7cc4a5; --brand-ink:#0f1512; --brand-soft:#1f2e27; --amber:#e7a957; --amber-soft:#3a2d18;
+  --t1:#7cc4a5; --t2:#b9c97a; --t3:#e9a07c; --t4:#9fb4e6; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121714; --card:#1a211d; --ink:#e7ece8; --muted:#9aa8a1; --line:#2b3530;
+  --brand:#7cc4a5; --brand-ink:#0f1512; --brand-soft:#1f2e27; --amber:#e7a957; --amber-soft:#3a2d18;
+  --t1:#7cc4a5; --t2:#b9c97a; --t3:#e9a07c; --t4:#9fb4e6; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.6;
+  padding:calc(env(safe-area-inset-top,0px) + 8px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 32px) max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:820px;margin:0 auto}
+header{padding:20px 0 6px}
+h1{margin:0;font-size:28px;letter-spacing:.02em}
+.sub{color:var(--muted);margin:4px 0 0}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line);display:grid;gap:8px}
+.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;font:inherit;font-size:15px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px;cursor:pointer}
+.tabs button small{color:var(--muted);margin-left:4px}
+.tabs button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs button[aria-pressed="true"] small{color:inherit;opacity:.7}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+input[type=search]{flex:1;min-width:0;font:inherit;font-size:16px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+label.chk{font-size:14px;color:var(--muted);display:flex;gap:6px;align-items:center;white-space:nowrap}
+.btn{font:inherit;font-size:15px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 12px;text-decoration:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;white-space:nowrap}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.type{font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;color:var(--bg)}
+.ty-出租套房{background:var(--t1)} .ty-雅房{background:var(--t2)} .ty-民宿{background:var(--t3)} .ty-旅館飯店{background:var(--t4)}
+.refer{font-size:12px;padding:1px 8px;border-radius:999px;background:var(--amber-soft);color:var(--amber)}
+h2{font-size:18px;margin:2px 0 0;line-height:1.4}
+.area{color:var(--muted);font-size:14px}
+.price{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.desc{font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.meta{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+.acts .btn{font-size:14px;min-height:36px;padding:6px 10px}
+.empty{text-align:center;color:var(--muted);padding:36px 8px}
+.note{font-size:13px;color:var(--muted);border-left:3px solid var(--line);padding-left:10px;margin:14px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>住宿聯合看板</h1>
+    <p class="sub">出租套房、雅房、民宿、旅館飯店一起刊登。自己客滿時，把客人介紹給看板上願意互相轉介的業主。</p>
+  </header>
+  <div class="bar">
+    <div class="tabs" id="tabs"></div>
+    <div class="row">
+      <input type="search" id="q" placeholder="搜尋區域、名稱，例如：苓雅、文化中心" aria-label="搜尋">
+      <label class="chk"><input type="checkbox" id="onlyRefer">只看願意轉介</label>
+    </div>
+    <div class="row"><a class="btn primary" id="post" target="_blank" rel="noopener">＋ 我要刊登</a><a class="btn" href="./">回收租本</a><span class="meta" id="status"></span></div>
+  </div>
+  <div class="grid" id="list"></div>
+  <p class="note">看板上的資料由業主自行提供，經人工上架。看房、訂房前請自行確認：民宿與旅館的登記證號可在交通部觀光署「旅宿網」查詢；未登記的日租套房不刊登。不要在留言公開門牌或個人帳戶。</p>
+</div>
+<script>
+"use strict";
+const OWNER = "p19691221-web", REPO = "soft-shelf", LABEL = "lodging-listed";
+const API = `https://api.github.com/repos/${OWNER}/${REPO}`;
+const TYPES = ["出租套房", "雅房", "民宿", "旅館飯店"];
+const KEY = "lodging-board-v1";
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+const safeUrl = u => { try{ const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : null; }catch{ return null; } };
+const ago = iso => { const t = Date.parse(iso); if (!t) return ""; const s = (Date.now() - t) / 1000; if (s < 3600) return Math.max(1, Math.floor(s/60)) + " 分鐘前"; if (s < 86400) return Math.floor(s/3600) + " 小時前"; if (s < 86400*30) return Math.floor(s/86400) + " 天前"; return new Date(t).toLocaleDateString("zh-TW"); };
+function parseForm(body){
+  const out = {};
+  for (const p of (body || "").split(/^###\s+/m).slice(1)){ const i = p.indexOf("\n"); const k = p.slice(0, i).trim(); let v = p.slice(i + 1).trim(); if (v === "_No response_") v = ""; out[k] = v; }
+  return out;
+}
+function toItem(is){
+  const f = parseForm(is.body);
+  return { id:is.number, url:is.html_url, at:is.created_at, comments:is.comments,
+    type:TYPES.includes(f["類型"]) ? f["類型"] : "出租套房",
+    name:f["名稱"] || is.title.replace(/^\[刊登\]\s*/, ""), area:f["區域"] || "", price:f["價格"] || "",
+    desc:f["介紹"] || "", contact:f["聯絡方式"] || "", link:safeUrl(f["網址"] || ""), license:f["登記證號"] || "",
+    refer:(f["互相轉介"] || "").startsWith("願意") };
+}
+let items = [], type = "全部";
+try{ const p = new URLSearchParams(location.search).get("type"); if (TYPES.includes(p)) type = p; }catch(e){}
+$("#post").href = `https://github.com/${OWNER}/${REPO}/issues/new?template=lodging.yml`;
+
+async function load(){
+  try{
+    const c = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (c && Date.now() - c.t < 5 * 60 * 1000){ items = c.items; render(); $("#status").textContent = `${items.length} 筆`; return; }
+  }catch(e){}
+  $("#status").textContent = "載入中…";
+  try{
+    const data = [];
+    for (let page = 1; page <= 10; page++){
+      const r = await fetch(`${API}/issues?labels=${encodeURIComponent(LABEL)}&state=open&per_page=100&page=${page}`, { headers:{ Accept:"application/vnd.github+json" } });
+      if (!r.ok) throw new Error(r.status === 403 ? "rate" : "http");
+      const batch = await r.json(); data.push(...batch); if (batch.length < 100) break;
+    }
+    items = data.filter(i => !i.pull_request).map(toItem);
+    try{ localStorage.setItem(KEY, JSON.stringify({ t:Date.now(), items })); }catch(e){}
+    $("#status").textContent = `${items.length} 筆`;
+  }catch(e){
+    $("#status").textContent = e.message === "rate" ? "讀取次數超過上限，請一小時後再試" : "暫時讀不到資料，請稍後再試";
+  }
+  render();
+}
+function render(){
+  const all = ["全部", ...TYPES];
+  $("#tabs").innerHTML = all.map(t => `<button data-t="${t}" aria-pressed="${t === type}">${t}<small>${t === "全部" ? items.length : items.filter(i => i.type === t).length}</small></button>`).join("");
+  const q = $("#q").value.trim().toLowerCase(), only = $("#onlyRefer").checked;
+  const list = items.filter(i => (type === "全部" || i.type === type) && (!only || i.refer) &&
+    (!q || (i.name + " " + i.area + " " + i.desc).toLowerCase().includes(q)));
+  $("#list").innerHTML = list.length ? list.map(i => `<article class="card">
+      <div class="top"><span class="type ty-${i.type}">${i.type}</span>${i.refer ? `<span class="refer">願意互相轉介</span>` : ""}</div>
+      <h2>${esc(i.name)}</h2><div class="area">${esc(i.area)}</div>
+      <div class="price">${esc(i.price)}</div>
+      <div class="desc">${esc(i.desc)}</div>
+      <div class="meta">聯絡：${esc(i.contact)}${i.license ? `<br>登記證號：${esc(i.license)}` : ""}<br>${ago(i.at)}刊登</div>
+      <div class="acts">${i.link ? `<a class="btn" href="${esc(i.link)}" target="_blank" rel="noopener nofollow">介紹頁</a>` : ""}<a class="btn" href="${esc(i.url)}" target="_blank" rel="noopener">留言${i.comments ? ` ${i.comments}` : ""}</a>
+      <a class="btn" target="_blank" rel="noopener" href="https://line.me/R/share?text=${encodeURIComponent(`${i.type}｜${i.name}\n${i.area}\n${i.price}\n${location.href.split("?")[0]}`)}">轉給客人</a></div>
+    </article>`).join("")
+    : `<div class="empty">${items.length ? "沒有符合條件的刊登。" : "看板還沒有刊登。按「我要刊登」放上第一筆。"}</div>`;
+}
+$("#tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; type = b.dataset.t; render(); });
+$("#q").addEventListener("input", render);
+$("#onlyRefer").addEventListener("change", render);
+load();
+</script>
+</body>
+</html>
