@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>包租代管小幫手</title>
+<meta name="description" content="小房東與代管的收租、電費、報修、租約到期，一支手機記清楚。資料只存在自己的手機。">
+<meta property="og:title" content="包租代管小幫手">
+<meta property="og:description" content="收租、電費、報修、租約到期，一支手機記清楚。">
+<meta name="theme-color" content="#1f4d3f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="租管">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+/* 版面：手機優先。上方是目前分頁，下方固定五個分頁鈕；每筆帳單、房間、報修都是一張卡。 */
+:root{
+  --bg:#f6f1e7; --card:#fffdf8; --ink:#1d2a25; --muted:#66736d; --line:#e3dccd;
+  --brand:#1f4d3f; --brand-ink:#f6f1e7; --brand-soft:#e2ece6;
+  --amber:#b8741a; --amber-soft:#f8ead2; --red:#b3402e; --red-soft:#f7e1dc; --ok:#2e7a4f; --ok-soft:#dff0e5;
+  --font:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#121714; --card:#1a211d; --ink:#e7ece8; --muted:#9aa8a1; --line:#2b3530;
+  --brand:#7cc4a5; --brand-ink:#0f1512; --brand-soft:#1f2e27;
+  --amber:#e7a957; --amber-soft:#3a2d18; --red:#ec8a78; --red-soft:#3a201b; --ok:#7fd1a0; --ok-soft:#1c3226; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121714; --card:#1a211d; --ink:#e7ece8; --muted:#9aa8a1; --line:#2b3530;
+  --brand:#7cc4a5; --brand-ink:#0f1512; --brand-soft:#1f2e27;
+  --amber:#e7a957; --amber-soft:#3a2d18; --red:#ec8a78; --red-soft:#3a201b; --ok:#7fd1a0; --ok-soft:#1c3226; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.6;
+  padding:calc(env(safe-area-inset-top,0px) + 8px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 88px) max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:720px;margin:0 auto}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:12px 0 4px}
+h1{font-size:22px;margin:0;letter-spacing:.02em}
+h2{font-size:17px;margin:22px 0 8px}
+.muted{color:var(--muted)} .small{font-size:13px}
+.num{font-variant-numeric:tabular-nums}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.between{justify-content:space-between}
+.grow{flex:1;min-width:0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+.stat b{display:block;font-size:20px;font-variant-numeric:tabular-nums;line-height:1.3}
+.stat span{font-size:12px;color:var(--muted)}
+.chip{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;background:var(--brand-soft);color:var(--brand);white-space:nowrap}
+.chip.warn{background:var(--amber-soft);color:var(--amber)} .chip.bad{background:var(--red-soft);color:var(--red)} .chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.gray{background:transparent;border:1px solid var(--line);color:var(--muted)}
+button,.btn{font:inherit;font-size:15px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 12px;cursor:pointer;min-height:40px;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+button.primary,.btn.primary{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+button.danger{color:var(--red)}
+button.ghost{border-color:transparent;background:transparent;padding:8px}
+button:disabled{opacity:.5}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.actions button{font-size:14px;min-height:36px;padding:6px 10px}
+.list-item{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.list-item:first-child{border-top:0}
+.empty{text-align:center;color:var(--muted);padding:28px 8px}
+.bld{font-size:13px;color:var(--muted);margin:18px 2px 0}
+.monthbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0}
+.monthbar b{font-size:18px}
+.seg{display:flex;gap:6px;margin:8px 0}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);
+  display:grid;grid-template-columns:repeat(5,1fr);padding:4px max(8px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 4px) max(8px,env(safe-area-inset-left,0px))}
+nav.tabs button{border:0;background:transparent;flex-direction:column;gap:0;font-size:12px;color:var(--muted);min-height:52px;justify-content:center;border-radius:8px}
+nav.tabs button svg{width:22px;height:22px}
+nav.tabs button[aria-current="page"]{color:var(--brand);font-weight:700}
+.badge{position:relative}
+.badge[data-n]:not([data-n="0"])::after{content:attr(data-n);position:absolute;top:4px;left:calc(50% + 6px);background:var(--red);color:#fff;font-size:10px;border-radius:999px;padding:0 5px;line-height:16px;font-weight:700}
+dialog{border:0;border-radius:16px;padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 32px);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog form{padding:16px}
+dialog h3{margin:0 0 10px;font-size:18px}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+input,select,textarea{font:inherit;font-size:16px;width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+textarea{min-height:72px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dlg-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-wrap:wrap}
+.calc{background:var(--brand-soft);border-radius:10px;padding:8px 10px;margin-top:10px;font-size:14px}
+pre.msg{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;font-size:14px;margin:0}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 76px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50;max-width:90vw}
+#toast.show{opacity:1}
+.note{font-size:13px;color:var(--muted);border-left:3px solid var(--line);padding-left:10px;margin:10px 0}
+.log{font-size:13px}
+.log div{padding:4px 0;border-top:1px dashed var(--line)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1 id="title">總覽</h1><span class="muted small" id="today"></span></header>
+  <main id="view"></main>
+</div>
+
+<nav class="tabs" aria-label="分頁">
+  <button data-tab="home" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>總覽</button>
+  <button data-tab="rooms"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M8 7h2M14 7h2M8 11h2M14 11h2M10 21v-4h4v4"/></svg>房間</button>
+  <button data-tab="bills" class="badge" id="tab-bills"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9v.01M18 15v.01"/></svg>收租</button>
+  <button data-tab="repairs" class="badge" id="tab-repairs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8V21h3.2l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>報修</button>
+  <button data-tab="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>更多</button>
+</nav>
+
+<dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ---------- 資料 ---------- */
+const KEY = "rent-manager-v1";
+const blank = () => ({ settings:{ elec:5, dueDay:5, owner:"" }, rooms:[], bills:[], repairs:[], log:[] });
+let S = load();
+function load(){
+  try{ const r = JSON.parse(localStorage.getItem(KEY)); if(r && Array.isArray(r.rooms)) return Object.assign(blank(), r); }catch(e){}
+  return blank();
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ toast("這個瀏覽器無法儲存，請到「更多」匯出備份"); } }
+function log(msg){ S.log.unshift({ t:new Date().toISOString(), msg }); S.log = S.log.slice(0, 500); }
+
+/* ---------- 小工具 ---------- */
+const $ = s => document.querySelector(s);
+const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+const pad = n => String(n).padStart(2, "0");
+const ds = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today = () => ds(new Date());
+const thisMonth = () => today().slice(0, 7);
+const num = v => { const n = Math.round(Number(String(v ?? "").replace(/,/g, ""))); return Number.isFinite(n) ? n : 0; };
+const money = n => (n < 0 ? "-" : "") + "$" + Math.abs(Math.round(n)).toLocaleString("en-US");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+const daysUntil = d => Math.round((new Date(d + "T00:00:00") - new Date(today() + "T00:00:00")) / 86400000);
+const addMonth = (ym, k) => { const [y, m] = ym.split("-").map(Number); const d = new Date(y, m - 1 + k, 1); return `${d.getFullYear()}-${pad(d.getMonth()+1)}`; };
+const monthLabel = ym => { const [y, m] = ym.split("-"); return `${y} 年 ${Number(m)} 月`; };
+const roomById = id => S.rooms.find(r => r.id === id);
+const roomName = id => { const r = roomById(id); return r ? (r.bld ? r.bld + " " : "") + r.name : "（已刪除的房間）"; };
+const sortRooms = arr => arr.slice().sort((a, b) => (a.bld||"").localeCompare(b.bld||"", "zh-Hant") || a.name.localeCompare(b.name, "zh-Hant", { numeric:true }));
+function toast(t){ const el = $("#toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("show"), 2200); }
+async function copy(t){ try{ await navigator.clipboard.writeText(t); toast("已複製"); }catch(e){ prompt("請手動複製：", t); } }
+
+/* ---------- 帳單 ---------- */
+function dueOf(month, day){ const [y, m] = month.split("-").map(Number); return `${month}-${pad(Math.min(day, new Date(y, m, 0).getDate()))}`; }
+function billTotal(b){ return num(b.rent) + num(b.mgmt) + num(b.elecAmt) + num(b.other); }
+function billStatus(b){
+  const t = billTotal(b), p = num(b.paid);
+  if (t > 0 && p >= t) return { k:"paid", label:"已收齊", cls:"ok" };
+  if (p > 0) return { k:"partial", label:`部分 ${money(p)}`, cls:"warn" };
+  if (today() > b.due) return { k:"late", label:`逾期 ${-daysUntil(b.due)} 天`, cls:"bad" };
+  return { k:"open", label:`${b.due.slice(5).replace("-", "/")} 到期`, cls:"gray" };
+}
+function makeBills(month){
+  let n = 0;
+  for (const r of S.rooms){
+    if (!r.tenant) continue;
+    if (r.tenant.start && r.tenant.start.slice(0, 7) > month) continue;
+    if (S.bills.some(b => b.roomId === r.id && b.month === month)) continue;
+    S.bills.push({ id:uid(), roomId:r.id, month, tenant:r.tenant.name, rent:num(r.rent), mgmt:num(r.mgmt),
+      elecPrev:r.meter ?? "", elecCur:"", elecRate:r.elecRate ?? S.settings.elec, elecAmt:0, other:0, otherNote:"",
+      paid:0, paidDate:"", method:"", note:"", due:dueOf(month, num(r.tenant.dueDay) || S.settings.dueDay), created:today() });
+    n++;
+  }
+  if (n) log(`產生 ${monthLabel(month)} 帳單 ${n} 張`);
+  save(); return n;
+}
+function reminderText(b){
+  const parts = [`房租 ${money(b.rent)}`];
+  if (num(b.mgmt)) parts.push(`管理費 ${money(b.mgmt)}`);
+  if (num(b.elecAmt)) parts.push(`電費 ${money(b.elecAmt)}（${b.elecPrev}→${b.elecCur} 度 × ${b.elecRate} 元）`);
+  if (num(b.other)) parts.push(`${b.otherNote || "其他"} ${money(b.other)}`);
+  const left = billTotal(b) - num(b.paid);
+  return `${b.tenant || ""} 您好：\n${roomName(b.roomId)}　${monthLabel(b.month)}應繳 ${money(billTotal(b))}\n${parts.map(x => "・" + x).join("\n")}` +
+    (num(b.paid) ? `\n已收 ${money(b.paid)}，尚餘 ${money(left)}` : "") +
+    `\n繳費期限：${b.due.replace(/-/g, "/")}\n已繳請忽略，謝謝！${S.settings.owner ? "\n" + S.settings.owner : ""}`;
+}
+function receiptText(b){
+  return `收據\n${roomName(b.roomId)}　${monthLabel(b.month)}\n租客：${b.tenant || ""}\n` +
+    `房租 ${money(b.rent)}` + (num(b.mgmt) ? `／管理費 ${money(b.mgmt)}` : "") + (num(b.elecAmt) ? `／電費 ${money(b.elecAmt)}` : "") + (num(b.other) ? `／${b.otherNote || "其他"} ${money(b.other)}` : "") +
+    `\n合計 ${money(billTotal(b))}，已收 ${money(b.paid)}\n收款日 ${b.paidDate.replace(/-/g, "/")}（${b.method || "未註明"}）${S.settings.owner ? "\n收款人：" + S.settings.owner : ""}`;
+}
+
+/* ---------- 分頁 ---------- */
+let tab = "home", billMonth = thisMonth(), repairFilter = "open";
+const titles = { home:"總覽", rooms:"房間與租客", bills:"收租", repairs:"報修", more:"更多" };
+document.querySelectorAll("nav.tabs button").forEach(b => b.addEventListener("click", () => { tab = b.dataset.tab; render(); window.scrollTo(0, 0); }));
+function render(){
+  document.querySelectorAll("nav.tabs button").forEach(b => b.setAttribute("aria-current", b.dataset.tab === tab ? "page" : "false"));
+  $("#title").textContent = titles[tab];
+  $("#today").textContent = today().replace(/-/g, "/");
+  $("#view").innerHTML = ({ home:viewHome, rooms:viewRooms, bills:viewBills, repairs:viewRepairs, more:viewMore })[tab]();
+  $("#tab-bills").dataset.n = S.bills.filter(b => billStatus(b).k === "late").length;
+  $("#tab-repairs").dataset.n = S.repairs.filter(r => r.status !== "完成").length;
+}
+
+/* 總覽 */
+function viewHome(){
+  if (!S.rooms.length) return `<div class="card"><h2 style="margin-top:0">開始使用</h2>
+    <p>1. 到「房間」新增房間，填房租、管理費。<br>2. 讓租客入住，填租期和每月繳費日。<br>3. 每月到「收租」按「產生本月帳單」，抄電表、收款、傳提醒。</p>
+    <div class="actions"><button class="primary" data-act="room-new">新增第一間房</button><button data-act="demo">先看示範資料</button></div>
+    <p class="note">資料只存在這支手機的瀏覽器裡，不會上傳。換手機或清除瀏覽資料前，請到「更多」匯出備份。</p></div>`;
+  const m = thisMonth(), mb = S.bills.filter(b => b.month === m);
+  const due = mb.reduce((s, b) => s + billTotal(b), 0), got = mb.reduce((s, b) => s + num(b.paid), 0);
+  const occ = S.rooms.filter(r => r.tenant).length;
+  const late = S.bills.filter(b => billStatus(b).k === "late" || (billStatus(b).k === "partial" && today() > b.due));
+  const ending = S.rooms.filter(r => r.tenant && r.tenant.end && daysUntil(r.tenant.end) <= 60).sort((a, b) => a.tenant.end.localeCompare(b.tenant.end));
+  const open = S.repairs.filter(r => r.status !== "完成");
+  const missing = S.rooms.filter(r => r.tenant && !(r.tenant.start && r.tenant.start.slice(0, 7) > m) && !mb.some(b => b.roomId === r.id)).length;
+  let h = `<div class="stats">
+    <div class="stat"><b>${money(got)}</b><span>本月已收</span></div>
+    <div class="stat"><b>${money(due - got)}</b><span>本月未收</span></div>
+    <div class="stat"><b>${occ}/${S.rooms.length}</b><span>出租中／總房數</span></div></div>`;
+  if (missing) h += `<div class="card row between"><span>${missing} 間房還沒有 ${Number(m.slice(5))} 月帳單</span><button class="primary" data-act="gen" data-m="${m}">產生本月帳單</button></div>`;
+  h += `<h2>逾期未收 <span class="muted small">${late.length}</span></h2>`;
+  h += late.length ? `<div class="card">${late.map(b => `<div class="list-item"><div class="grow"><b>${esc(roomName(b.roomId))}</b> <span class="muted small">${esc(b.tenant)}・${monthLabel(b.month)}</span><br><span class="num">尚欠 ${money(billTotal(b) - num(b.paid))}</span> <span class="chip ${billStatus(b).cls}">${billStatus(b).label}</span></div><div class="row"><button data-act="remind" data-id="${b.id}">提醒</button><button class="primary" data-act="pay" data-id="${b.id}">收款</button></div></div>`).join("")}</div>`
+    : `<div class="card muted">沒有逾期的帳單。</div>`;
+  h += `<h2>租約 60 天內到期 <span class="muted small">${ending.length}</span></h2>`;
+  h += ending.length ? `<div class="card">${ending.map(r => { const d = daysUntil(r.tenant.end); return `<div class="list-item"><div class="grow"><b>${esc(roomName(r.id))}</b> <span class="muted small">${esc(r.tenant.name)}</span><br><span class="small">${r.tenant.end.replace(/-/g, "/")} 到期</span> <span class="chip ${d < 0 ? "bad" : d <= 30 ? "warn" : "gray"}">${d < 0 ? `已過 ${-d} 天` : `剩 ${d} 天`}</span></div><button data-act="room" data-id="${r.id}">處理</button></div>`; }).join("")}</div>`
+    : `<div class="card muted">60 天內沒有到期的租約。</div>`;
+  h += `<h2>未完成報修 <span class="muted small">${open.length}</span></h2>`;
+  h += open.length ? `<div class="card">${open.map(repairLine).join("")}</div>` : `<div class="card muted">沒有待處理的報修。</div>`;
+  h += `<div class="actions"><button data-act="repair-new">＋ 新增報修</button></div>`;
+  return h;
+}
+
+/* 房間 */
+function viewRooms(){
+  let h = `<div class="actions"><button class="primary" data-act="room-new">＋ 新增房間</button></div>`;
+  if (!S.rooms.length) return h + `<div class="empty">還沒有房間。</div>`;
+  let last = null;
+  for (const r of sortRooms(S.rooms)){
+    if ((r.bld || "") !== last){ last = r.bld || ""; h += `<div class="bld">${esc(last || "未分棟")}</div>`; }
+    const t = r.tenant, d = t && t.end ? daysUntil(t.end) : null;
+    h += `<div class="card" data-act="room" data-id="${r.id}" style="cursor:pointer"><div class="row between"><b style="font-size:17px">${esc(r.name)}</b>
+      ${t ? `<span class="chip">出租中</span>` : `<span class="chip warn">空房</span>`}</div>
+      <div class="small num">房租 ${money(r.rent)}${num(r.mgmt) ? `・管理費 ${money(r.mgmt)}` : ""}・押金 ${money(r.deposit)}</div>
+      ${t ? `<div class="small">租客 ${esc(t.name)}${t.end ? `・到 ${t.end.replace(/-/g, "/")}` : ""} ${d !== null && d <= 60 ? `<span class="chip ${d < 0 ? "bad" : "warn"}">${d < 0 ? "已到期" : `剩 ${d} 天`}</span>` : ""}</div>` : ""}</div>`;
+  }
+  return h;
+}
+
+/* 收租 */
+function viewBills(){
+  const mb = S.bills.filter(b => b.month === billMonth).sort((a, b) => roomName(a.roomId).localeCompare(roomName(b.roomId), "zh-Hant", { numeric:true }));
+  const due = mb.reduce((s, b) => s + billTotal(b), 0), got = mb.reduce((s, b) => s + num(b.paid), 0);
+  let h = `<div class="monthbar"><button data-act="month" data-k="-1" aria-label="上個月">‹</button><b>${monthLabel(billMonth)}</b><button data-act="month" data-k="1" aria-label="下個月">›</button></div>
+    <div class="stats"><div class="stat"><b>${money(due)}</b><span>應收</span></div><div class="stat"><b>${money(got)}</b><span>已收</span></div><div class="stat"><b>${money(due - got)}</b><span>未收</span></div></div>
+    <div class="actions"><button class="primary" data-act="gen" data-m="${billMonth}">產生這個月帳單</button><button data-act="bill-new">＋ 單筆帳單</button></div>`;
+  if (!mb.length) return h + `<div class="empty">這個月還沒有帳單。<br>按「產生這個月帳單」會替每間出租中的房間各開一張。</div>`;
+  for (const b of mb){
+    const st = billStatus(b);
+    h += `<div class="card"><div class="row between"><div><b>${esc(roomName(b.roomId))}</b> <span class="muted small">${esc(b.tenant)}</span></div><span class="chip ${st.cls}">${st.label}</span></div>
+      <div class="small num">房租 ${money(b.rent)}${num(b.mgmt) ? `＋管理費 ${money(b.mgmt)}` : ""}${num(b.elecAmt) ? `＋電費 ${money(b.elecAmt)}` : (b.elecCur === "" ? `<span class="muted">＋電費未抄</span>` : "")}${num(b.other) ? `＋${esc(b.otherNote || "其他")} ${money(b.other)}` : ""}</div>
+      <div class="row between"><b class="num" style="font-size:18px">${money(billTotal(b))}</b>${b.paidDate ? `<span class="small muted">${b.paidDate.slice(5).replace("-", "/")} 收 ${esc(b.method)}</span>` : ""}</div>
+      <div class="actions"><button data-act="bill-edit" data-id="${b.id}">抄電表／修改</button>
+      ${st.k === "paid" ? `<button data-act="receipt" data-id="${b.id}">收據</button><button data-act="unpay" data-id="${b.id}">取消收款</button>` : `<button data-act="remind" data-id="${b.id}">提醒</button><button class="primary" data-act="pay" data-id="${b.id}">收款</button>`}</div></div>`;
+  }
+  return h;
+}
+
+/* 報修 */
+function repairLine(r){
+  const cls = r.status === "完成" ? "ok" : r.status === "已派工" ? "warn" : "bad";
+  return `<div class="list-item" data-act="repair-edit" data-id="${r.id}" style="cursor:pointer"><div class="grow"><b>${esc(r.title)}</b> <span class="chip ${cls}">${r.status}</span><br><span class="small muted">${esc(roomName(r.roomId))}・${r.created.slice(5).replace("-", "/")} 報修${r.vendor ? "・" + esc(r.vendor) : ""}${num(r.cost) ? `・${money(r.cost)}（${esc(r.payer)}付）` : ""}</span></div></div>`;
+}
+function viewRepairs(){
+  const list = S.repairs.filter(r => repairFilter === "all" || r.status !== "完成").sort((a, b) => b.created.localeCompare(a.created));
+  return `<div class="seg"><button data-act="rf" data-f="open" aria-pressed="${repairFilter === "open"}">未完成</button><button data-act="rf" data-f="all" aria-pressed="${repairFilter === "all"}">全部</button><span class="grow"></span><button class="primary" data-act="repair-new">＋ 新增報修</button></div>` +
+    (list.length ? `<div class="card">${list.map(repairLine).join("")}</div>` : `<div class="empty">${repairFilter === "open" ? "沒有待處理的報修。" : "還沒有報修紀錄。"}</div>`);
+}
+
+/* 更多 */
+let deferredInstall = null;
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredInstall = e; if (tab === "more") render(); });
+const isStandalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+function viewMore(){
+  const inst = isStandalone() ? `<p class="muted">已經從桌面圖示開啟，不用再加。</p>`
+    : deferredInstall ? `<button class="primary" data-act="install">加到手機桌面</button>`
+    : isIOS() ? `<p>iPhone：用 Safari 開這頁，按下方「分享」<b>⬆</b>，選「加入主畫面」。</p>`
+    : `<p>Android：按瀏覽器右上角「⋮」，選「加到主畫面」或「安裝應用程式」。</p>`;
+  return `<div class="card"><h2 style="margin-top:0">手機桌面按鈕</h2>${inst}<p class="small muted">加到桌面後，點圖示會像 App 一樣全螢幕開啟，沒網路也能看。</p></div>
+  <div class="card"><h2 style="margin-top:0">設定</h2><form id="setForm">
+    <label>房東／代管署名（出現在提醒和收據最後）</label><input name="owner" value="${esc(S.settings.owner)}" placeholder="例：王房東 0912-xxx-xxx">
+    <div class="two"><div><label>預設每度電費（元）</label><input name="elec" inputmode="decimal" value="${S.settings.elec}"></div>
+    <div><label>預設每月繳費日</label><input name="dueDay" inputmode="numeric" value="${S.settings.dueDay}"></div></div>
+    <div class="actions"><button class="primary" type="submit">儲存設定</button></div></form></div>
+  <div class="card"><h2 style="margin-top:0">備份與匯出</h2>
+    <p class="note">資料只存在這支手機的瀏覽器，不會上傳到任何地方。換手機、清除瀏覽資料前，先按「匯出備份」，再到新手機「匯入備份」。</p>
+    <div class="actions"><button data-act="export">匯出備份</button><button data-act="import">匯入備份</button><button data-act="csv">帳單匯出 Excel（CSV）</button></div>
+    <input type="file" id="importFile" accept="application/json,.json" hidden></div>
+  <div class="card"><h2 style="margin-top:0">操作紀錄</h2><p class="small muted">每次產生帳單、收款、入住、退租、報修都會記一筆，方便事後對帳。</p>
+    <div class="log">${S.log.slice(0, 60).map(l => `<div><span class="muted num">${l.t.slice(5, 16).replace("T", " ").replace("-", "/")}</span>　${esc(l.msg)}</div>`).join("") || `<span class="muted">還沒有紀錄。</span>`}</div></div>
+  <div class="card"><h2 style="margin-top:0">示範與清除</h2><div class="actions"><button data-act="demo">載入示範資料</button><button class="danger" data-act="wipe">清除全部資料</button></div></div>
+  <p class="small muted" style="text-align:center">包租代管小幫手・小軟體收藏館</p>`;
+}
+
+/* ---------- 對話框 ---------- */
+function openDlg(html, onSubmit, after){
+  const f = $("#dlgForm");
+  f.innerHTML = html + `<div class="dlg-actions" id="dlgBtns"><button type="button" value="cancel" data-close>取消</button><button class="primary" type="submit">儲存</button></div>`;
+  f.onsubmit = e => { e.preventDefault(); if (onSubmit(new FormData(f)) !== false){ $("#dlg").close(); save(); render(); } };
+  f.querySelector("[data-close]").onclick = () => $("#dlg").close();
+  if (after) after(f);
+  $("#dlg").showModal();
+}
+function roomOptions(sel, onlyOcc){
+  return sortRooms(S.rooms.filter(r => !onlyOcc || r.tenant)).map(r => `<option value="${r.id}" ${r.id === sel ? "selected" : ""}>${esc(roomName(r.id))}${r.tenant ? "・" + esc(r.tenant.name) : ""}</option>`).join("");
+}
+function dlgRoom(id){
+  const r = id ? roomById(id) : { bld:"", name:"", rent:"", mgmt:"", deposit:"", elecRate:"", meter:"" };
+  const blds = [...new Set(S.rooms.map(x => x.bld).filter(Boolean))];
+  openDlg(`<h3>${id ? "修改房間" : "新增房間"}</h3>
+    <div class="two"><div><label>棟別／地址（可留空）</label><input name="bld" list="blds" value="${esc(r.bld)}" placeholder="例：中正路 12 號"><datalist id="blds">${blds.map(b => `<option value="${esc(b)}">`).join("")}</datalist></div>
+    <div><label>房號 *</label><input name="name" required value="${esc(r.name)}" placeholder="例：3A"></div></div>
+    <div class="two"><div><label>月租金 *</label><input name="rent" required inputmode="numeric" value="${r.rent}"></div><div><label>管理費</label><input name="mgmt" inputmode="numeric" value="${r.mgmt}"></div></div>
+    <div class="two"><div><label>押金</label><input name="deposit" inputmode="numeric" value="${r.deposit}"></div><div><label>每度電費（空白用預設 ${S.settings.elec}）</label><input name="elecRate" inputmode="decimal" value="${r.elecRate ?? ""}"></div></div>
+    <label>目前電表度數（下次抄表從這裡算起）</label><input name="meter" inputmode="decimal" value="${r.meter ?? ""}">`,
+    fd => {
+      const v = { bld:fd.get("bld").trim(), name:fd.get("name").trim(), rent:num(fd.get("rent")), mgmt:num(fd.get("mgmt")), deposit:num(fd.get("deposit")),
+        elecRate:fd.get("elecRate") === "" ? null : Number(fd.get("elecRate")), meter:fd.get("meter") === "" ? "" : Number(fd.get("meter")) };
+      if (!v.name) return false;
+      if (id){ Object.assign(r, v); log(`修改房間 ${roomName(id)}`); } else { S.rooms.push({ id:uid(), ...v, tenant:null, history:[] }); log(`新增房間 ${v.bld ? v.bld + " " : ""}${v.name}`); }
+    });
+}
+function dlgRoomDetail(id){
+  const r = roomById(id); if (!r) return;
+  const t = r.tenant, hist = (r.history || []).slice().reverse();
+  const bills = S.bills.filter(b => b.roomId === id).sort((a, b) => b.month.localeCompare(a.month)).slice(0, 6);
+  const f = $("#dlgForm");
+  f.innerHTML = `<h3>${esc(roomName(id))}</h3>
+    <div class="small num">房租 ${money(r.rent)}${num(r.mgmt) ? `・管理費 ${money(r.mgmt)}` : ""}・押金 ${money(r.deposit)}・電費每度 ${r.elecRate ?? S.settings.elec} 元・電表 ${r.meter === "" || r.meter == null ? "未填" : r.meter}</div>
+    ${t ? `<div class="card"><b>${esc(t.name)}</b> ${t.phone ? `<a href="tel:${esc(t.phone)}" class="small">${esc(t.phone)}</a>` : ""}<br>
+      <span class="small">租期 ${t.start ? t.start.replace(/-/g, "/") : "?"} – ${t.end ? t.end.replace(/-/g, "/") : "未定"}・每月 ${t.dueDay || S.settings.dueDay} 號繳・押金${t.depositPaid ? "已收 " + money(t.depositPaid) : "未收"}</span>${t.note ? `<br><span class="small muted">${esc(t.note)}</span>` : ""}</div>`
+      : `<div class="card muted">空房</div>`}
+    <div class="actions">${t ? `<button type="button" data-a="tenant">修改租客／續約</button><button type="button" data-a="out" class="danger">退租</button>` : `<button type="button" class="primary" data-a="tenant">讓租客入住</button>`}
+      <button type="button" data-a="edit">修改房間</button><button type="button" data-a="repair">報修</button></div>
+    ${bills.length ? `<h2>最近帳單</h2>${bills.map(b => `<div class="list-item small"><span>${monthLabel(b.month)}・${esc(b.tenant)}</span><span class="num">${money(billTotal(b))} <span class="chip ${billStatus(b).cls}">${billStatus(b).label}</span></span></div>`).join("")}` : ""}
+    ${hist.length ? `<h2>過去租客</h2>${hist.map(x => `<div class="list-item small"><span>${esc(x.name)}</span><span class="muted">${(x.start || "?").replace(/-/g, "/")} – ${(x.out || "").replace(/-/g, "/")}</span></div>`).join("")}` : ""}
+    <div class="dlg-actions"><button type="button" class="danger" data-a="del">刪除房間</button><span class="grow"></span><button type="button" data-a="close">關閉</button></div>`;
+  f.onsubmit = e => e.preventDefault();
+  f.querySelectorAll("[data-a]").forEach(b => b.onclick = () => {
+    const a = b.dataset.a; $("#dlg").close();
+    if (a === "tenant") dlgTenant(id);
+    else if (a === "edit") dlgRoom(id);
+    else if (a === "repair") dlgRepair(null, id);
+    else if (a === "out") dlgMoveOut(id);
+    else if (a === "del"){ if (confirm(`刪除 ${roomName(id)}？帳單和報修紀錄會保留，但房間資料會消失。`)){ log(`刪除房間 ${roomName(id)}`); S.rooms = S.rooms.filter(x => x.id !== id); save(); render(); } }
+  });
+  $("#dlg").showModal();
+}
+function dlgTenant(id){
+  const r = roomById(id), t = r.tenant || { name:"", phone:"", start:today(), end:"", dueDay:S.settings.dueDay, depositPaid:r.deposit, note:"" };
+  const isNew = !r.tenant;
+  openDlg(`<h3>${isNew ? "入住" : "修改租客"}・${esc(roomName(id))}</h3>
+    <div class="two"><div><label>租客姓名 *</label><input name="name" required value="${esc(t.name)}"></div><div><label>電話</label><input name="phone" inputmode="tel" value="${esc(t.phone)}"></div></div>
+    <div class="two"><div><label>起租日</label><input type="date" name="start" value="${t.start}"></div><div><label>到期日（續約改這裡）</label><input type="date" name="end" value="${t.end}"></div></div>
+    <div class="two"><div><label>每月幾號繳</label><input name="dueDay" inputmode="numeric" value="${t.dueDay}"></div><div><label>已收押金</label><input name="depositPaid" inputmode="numeric" value="${t.depositPaid}"></div></div>
+    ${isNew ? `<label>入住時電表度數</label><input name="meter" inputmode="decimal" value="${r.meter ?? ""}">` : ""}
+    <label>備註（例：可養貓、汽車位）</label><textarea name="note">${esc(t.note)}</textarea>
+    <p class="note">只記管理需要的資料。身分證字號、存摺帳號等請不要存在這裡。</p>`,
+    fd => {
+      const v = { name:fd.get("name").trim(), phone:fd.get("phone").trim(), start:fd.get("start"), end:fd.get("end"), dueDay:Math.min(31, Math.max(1, num(fd.get("dueDay")) || S.settings.dueDay)), depositPaid:num(fd.get("depositPaid")), note:fd.get("note").trim() };
+      if (!v.name) return false;
+      if (isNew){ r.tenant = v; if (fd.get("meter") !== "") r.meter = Number(fd.get("meter")); log(`${v.name} 入住 ${roomName(id)}${v.end ? "，到 " + v.end : ""}`); }
+      else { if (t.end !== v.end) log(`${roomName(id)} 租約到期日 ${t.end || "未定"} → ${v.end || "未定"}`); else log(`修改 ${roomName(id)} 租客資料`); Object.assign(r.tenant, v); }
+    });
+}
+function dlgMoveOut(id){
+  const r = roomById(id), t = r.tenant;
+  const owed = S.bills.filter(b => b.roomId === id && billTotal(b) > num(b.paid)).reduce((s, b) => s + billTotal(b) - num(b.paid), 0);
+  openDlg(`<h3>退租・${esc(roomName(id))}</h3>
+    <p>${esc(t.name)}，押金 ${money(t.depositPaid)}${owed ? `，<b style="color:var(--red)">還有未收 ${money(owed)}</b>` : "，沒有未收帳款"}。</p>
+    <div class="two"><div><label>退租日</label><input type="date" name="out" value="${today()}"></div><div><label>退租電表度數</label><input name="meter" inputmode="decimal" value="${r.meter ?? ""}"></div></div>
+    <div class="two"><div><label>押金扣款</label><input name="deduct" inputmode="numeric" value="0"></div><div><label>扣款原因</label><input name="reason" placeholder="例：未繳電費、清潔費"></div></div>
+    <div class="calc" id="refund"></div>`,
+    fd => {
+      const deduct = num(fd.get("deduct"));
+      r.history = r.history || []; r.history.push({ name:t.name, start:t.start, end:t.end, out:fd.get("out"), deposit:t.depositPaid, deduct, reason:fd.get("reason") });
+      if (fd.get("meter") !== "") r.meter = Number(fd.get("meter"));
+      log(`${t.name} 退租 ${roomName(id)}，押金 ${money(t.depositPaid)} 扣 ${money(deduct)}${fd.get("reason") ? "（" + fd.get("reason") + "）" : ""}，退 ${money(t.depositPaid - deduct)}`);
+      r.tenant = null;
+    },
+    f => { const upd = () => { f.querySelector("#refund").textContent = `應退押金 ${money(num(t.depositPaid) - num(f.deduct.value))}`; }; f.deduct.oninput = upd; upd(); });
+}
+function dlgBill(id){
+  const isNew = !id;
+  if (isNew && !S.rooms.some(r => r.tenant)){ toast("先讓租客入住，才能開帳單"); return; }
+  const b = id ? S.bills.find(x => x.id === id) : null;
+  const v = b || { roomId:sortRooms(S.rooms.filter(r => r.tenant))[0].id, month:billMonth, rent:"", mgmt:"", elecPrev:"", elecCur:"", elecRate:S.settings.elec, other:0, otherNote:"", note:"" };
+  if (isNew){ const r = roomById(v.roomId); Object.assign(v, { rent:r.rent, mgmt:r.mgmt, elecPrev:r.meter ?? "", elecRate:r.elecRate ?? S.settings.elec }); }
+  openDlg(`<h3>${isNew ? "新增帳單" : `${esc(roomName(b.roomId))}・${monthLabel(b.month)}`}</h3>
+    ${isNew ? `<div class="two"><div><label>房間</label><select name="roomId">${roomOptions(v.roomId, true)}</select></div><div><label>月份</label><input type="month" name="month" value="${v.month}"></div></div>` : ""}
+    <div class="two"><div><label>房租</label><input name="rent" inputmode="numeric" value="${v.rent}"></div><div><label>管理費</label><input name="mgmt" inputmode="numeric" value="${v.mgmt}"></div></div>
+    <div class="two"><div><label>上期電表</label><input name="elecPrev" inputmode="decimal" value="${v.elecPrev}"></div><div><label>本期電表</label><input name="elecCur" inputmode="decimal" value="${v.elecCur}" placeholder="抄表後填"></div></div>
+    <div class="two"><div><label>每度（元）</label><input name="elecRate" inputmode="decimal" value="${v.elecRate}"></div><div><label>其他費用</label><input name="other" inputmode="numeric" value="${v.other}"></div></div>
+    <label>其他費用名稱</label><input name="otherNote" value="${esc(v.otherNote)}" placeholder="例：網路、水費分攤、維修自付">
+    <div class="calc num" id="calc"></div>`,
+    fd => {
+      const cur = fd.get("elecCur"), prev = fd.get("elecPrev"), rate = Number(fd.get("elecRate")) || 0;
+      if (cur !== "" && prev !== "" && Number(cur) < Number(prev)){ toast("本期電表比上期小，請再確認"); return false; }
+      const elecAmt = cur !== "" && prev !== "" ? Math.round((Number(cur) - Number(prev)) * rate) : 0;
+      const nv = { rent:num(fd.get("rent")), mgmt:num(fd.get("mgmt")), elecPrev:prev === "" ? "" : Number(prev), elecCur:cur === "" ? "" : Number(cur), elecRate:rate, elecAmt, other:num(fd.get("other")), otherNote:fd.get("otherNote").trim() };
+      if (isNew){
+        const r = roomById(fd.get("roomId")), month = fd.get("month");
+        if (S.bills.some(x => x.roomId === r.id && x.month === month) && !confirm(`${roomName(r.id)} ${monthLabel(month)} 已經有帳單，還要再開一張嗎？`)) return false;
+        S.bills.push({ id:uid(), roomId:r.id, month, tenant:r.tenant.name, ...nv, paid:0, paidDate:"", method:"", note:"", due:dueOf(month, num(r.tenant.dueDay) || S.settings.dueDay), created:today() });
+        if (nv.elecCur !== "") r.meter = nv.elecCur;
+        log(`新增帳單 ${roomName(r.id)} ${monthLabel(month)} ${money(billTotal(nv))}`);
+      } else {
+        const before = billTotal(b); Object.assign(b, nv);
+        const r = roomById(b.roomId); if (r && nv.elecCur !== "" && !S.bills.some(x => x.roomId === b.roomId && x.month > b.month)) r.meter = nv.elecCur;
+        log(`修改帳單 ${roomName(b.roomId)} ${monthLabel(b.month)}：${money(before)} → ${money(billTotal(b))}${elecAmt ? `（電 ${nv.elecPrev}→${nv.elecCur}）` : ""}`);
+      }
+    },
+    f => {
+      const upd = () => {
+        const cur = f.elecCur.value, prev = f.elecPrev.value, rate = Number(f.elecRate.value) || 0;
+        const deg = cur !== "" && prev !== "" ? Number(cur) - Number(prev) : null, e = deg !== null ? Math.round(deg * rate) : 0;
+        f.querySelector("#calc").innerHTML = `${deg !== null ? `用電 ${deg} 度 × ${rate} = 電費 ${money(e)}<br>` : ""}合計 <b>${money(num(f.rent.value) + num(f.mgmt.value) + e + num(f.other.value))}</b>`;
+      };
+      f.querySelectorAll("input").forEach(i => i.addEventListener("input", upd)); upd();
+      if (isNew) f.roomId.onchange = () => { const r = roomById(f.roomId.value); f.rent.value = r.rent; f.mgmt.value = r.mgmt; f.elecPrev.value = r.meter ?? ""; f.elecRate.value = r.elecRate ?? S.settings.elec; upd(); };
+      if (!isNew){ const del = document.createElement("button"); del.type = "button"; del.className = "danger"; del.textContent = "刪除帳單"; del.style.marginRight = "auto";
+        del.onclick = () => { if (confirm("刪除這張帳單？")){ S.bills = S.bills.filter(x => x.id !== b.id); log(`刪除帳單 ${roomName(b.roomId)} ${monthLabel(b.month)}`); save(); $("#dlg").close(); render(); } };
+        f.querySelector("#dlgBtns").prepend(del); }
+    });
+}
+function dlgPay(id){
+  const b = S.bills.find(x => x.id === id), left = billTotal(b) - num(b.paid);
+  openDlg(`<h3>收款・${esc(roomName(b.roomId))}</h3><p class="small">${monthLabel(b.month)}・應收 ${money(billTotal(b))}${num(b.paid) ? `・已收 ${money(b.paid)}` : ""}${b.elecCur === "" ? `<br><span style="color:var(--amber)">電費還沒抄，確定要先收嗎？</span>` : ""}</p>
+    <div class="two"><div><label>這次收到</label><input name="amt" inputmode="numeric" value="${left}"></div><div><label>收款日</label><input type="date" name="date" value="${today()}"></div></div>
+    <label>方式</label><select name="method">${["轉帳", "現金", "LINE Pay／街口", "其他"].map(m => `<option ${m === b.method ? "selected" : ""}>${m}</option>`).join("")}</select>
+    <label>備註（例：轉帳末五碼）</label><input name="note" value="${esc(b.note)}">`,
+    fd => {
+      const amt = num(fd.get("amt")); if (!amt) return false;
+      b.paid = num(b.paid) + amt; b.paidDate = fd.get("date"); b.method = fd.get("method"); b.note = fd.get("note").trim();
+      log(`收款 ${roomName(b.roomId)} ${monthLabel(b.month)} ${money(amt)}（${b.method}${b.note ? "，" + b.note : ""}）`);
+    });
+}
+function dlgText(title, text, isReminder){
+  const f = $("#dlgForm");
+  f.innerHTML = `<h3>${title}</h3><pre class="msg">${esc(text)}</pre>
+    <div class="dlg-actions"><button type="button" data-close>關閉</button><button type="button" data-copy>複製</button>
+    <a class="btn primary" target="_blank" rel="noopener" href="https://line.me/R/share?text=${encodeURIComponent(text)}">用 LINE 傳送</a></div>
+    ${isReminder ? `<p class="note">由你自己按送出，不會自動發訊息給租客。</p>` : ""}`;
+  f.onsubmit = e => e.preventDefault();
+  f.querySelector("[data-close]").onclick = () => $("#dlg").close();
+  f.querySelector("[data-copy]").onclick = () => copy(text);
+  $("#dlg").showModal();
+}
+function dlgRepair(id, roomId){
+  if (!S.rooms.length){ toast("先新增房間"); return; }
+  const r = id ? S.repairs.find(x => x.id === id) : { roomId:roomId || sortRooms(S.rooms)[0].id, title:"", detail:"", created:today(), status:"待處理", vendor:"", cost:"", payer:"房東", done:"" };
+  openDlg(`<h3>${id ? "報修紀錄" : "新增報修"}</h3>
+    <div class="two"><div><label>房間</label><select name="roomId">${roomOptions(r.roomId)}</select></div><div><label>報修日</label><input type="date" name="created" value="${r.created}"></div></div>
+    <label>問題 *</label><input name="title" required value="${esc(r.title)}" placeholder="例：熱水器不熱">
+    <label>說明</label><textarea name="detail" placeholder="租客怎麼說、什麼時候開始">${esc(r.detail)}</textarea>
+    <div class="two"><div><label>狀態</label><select name="status">${["待處理", "已派工", "完成"].map(s => `<option ${s === r.status ? "selected" : ""}>${s}</option>`).join("")}</select></div><div><label>師傅／廠商</label><input name="vendor" value="${esc(r.vendor)}"></div></div>
+    <div class="two"><div><label>費用</label><input name="cost" inputmode="numeric" value="${r.cost}"></div><div><label>誰付</label><select name="payer">${["房東", "租客", "未定"].map(s => `<option ${s === r.payer ? "selected" : ""}>${s}</option>`).join("")}</select></div></div>`,
+    fd => {
+      const v = { roomId:fd.get("roomId"), created:fd.get("created") || today(), title:fd.get("title").trim(), detail:fd.get("detail").trim(), status:fd.get("status"), vendor:fd.get("vendor").trim(), cost:num(fd.get("cost")), payer:fd.get("payer") };
+      if (!v.title) return false;
+      if (v.status === "完成" && (!id || r.status !== "完成")) v.done = today();
+      if (id){ if (r.status !== v.status) log(`報修「${v.title}」${roomName(v.roomId)}：${r.status} → ${v.status}${v.cost ? `，${money(v.cost)} ${v.payer}付` : ""}`); Object.assign(r, v); }
+      else { S.repairs.push({ id:uid(), ...v }); log(`新增報修「${v.title}」${roomName(v.roomId)}`); }
+    },
+    f => { if (id){ const del = document.createElement("button"); del.type = "button"; del.className = "danger"; del.textContent = "刪除"; del.style.marginRight = "auto";
+      del.onclick = () => { if (confirm("刪除這筆報修？")){ S.repairs = S.repairs.filter(x => x.id !== id); log(`刪除報修「${r.title}」`); save(); $("#dlg").close(); render(); } };
+      f.querySelector("#dlgBtns").prepend(del); } });
+}
+
+/* ---------- 事件 ---------- */
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]"); if (!el || el.closest("dialog")) return;
+  const a = el.dataset.act, id = el.dataset.id;
+  const bill = id ? S.bills.find(b => b.id === id) : null;
+  switch (a){
+    case "room-new": dlgRoom(); break;
+    case "room": dlgRoomDetail(id); break;
+    case "gen": { const n = makeBills(el.dataset.m); toast(n ? `開了 ${n} 張帳單，記得抄電表` : "出租中的房間都已經有帳單了"); billMonth = el.dataset.m; tab = "bills"; render(); break; }
+    case "month": billMonth = addMonth(billMonth, Number(el.dataset.k)); render(); break;
+    case "bill-new": dlgBill(); break;
+    case "bill-edit": dlgBill(id); break;
+    case "pay": dlgPay(id); break;
+    case "unpay": if (confirm("取消這張帳單的收款紀錄？")){ log(`取消收款 ${roomName(bill.roomId)} ${monthLabel(bill.month)}（原 ${money(bill.paid)}）`); Object.assign(bill, { paid:0, paidDate:"", method:"" }); save(); render(); } break;
+    case "remind": dlgText("繳費提醒", reminderText(bill), true); break;
+    case "receipt": dlgText("收據", receiptText(bill)); break;
+    case "repair-new": dlgRepair(); break;
+    case "repair-edit": dlgRepair(id); break;
+    case "rf": repairFilter = el.dataset.f; render(); break;
+    case "install": deferredInstall.prompt(); deferredInstall.userChoice.finally(() => { deferredInstall = null; render(); }); break;
+    case "export": exportJSON(); break;
+    case "import": $("#importFile").click(); break;
+    case "csv": exportCSV(); break;
+    case "demo": if (!S.rooms.length || confirm("載入示範資料會取代目前所有資料，確定？")){ S = demo(); save(); tab = "home"; render(); toast("已載入示範資料"); } break;
+    case "wipe": if (confirm("清除這支手機上的全部資料？建議先匯出備份。") && confirm("真的要清除？無法復原。")){ S = blank(); save(); tab = "home"; render(); } break;
+  }
+});
+document.addEventListener("submit", e => {
+  if (e.target.id !== "setForm") return; e.preventDefault();
+  const fd = new FormData(e.target);
+  S.settings.owner = fd.get("owner").trim(); S.settings.elec = Number(fd.get("elec")) || 0; S.settings.dueDay = Math.min(31, Math.max(1, num(fd.get("dueDay")) || 5));
+  log("修改設定"); save(); toast("設定已儲存");
+});
+document.addEventListener("change", e => {
+  if (e.target.id !== "importFile" || !e.target.files[0]) return;
+  const rd = new FileReader();
+  rd.onload = () => { try{ const d = JSON.parse(rd.result); if (!Array.isArray(d.rooms)) throw 0;
+      if (confirm(`匯入 ${d.rooms.length} 間房、${(d.bills || []).length} 張帳單？會取代目前資料。`)){ S = Object.assign(blank(), d); log("匯入備份"); save(); render(); toast("已匯入"); } }
+    catch(err){ toast("這不是租管小幫手的備份檔"); } e.target.value = ""; };
+  rd.readAsText(e.target.files[0]);
+});
+function download(name, text, type){ const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+function exportJSON(){ download(`租管備份-${today()}.json`, JSON.stringify(S, null, 1), "application/json"); toast("已下載備份檔"); }
+function exportCSV(){
+  const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const rows = [["月份", "棟別", "房號", "租客", "房租", "管理費", "上期電表", "本期電表", "電費", "其他", "其他名稱", "應收", "已收", "收款日", "方式", "備註", "到期日", "狀態"]];
+  S.bills.slice().sort((a, b) => a.month.localeCompare(b.month) || roomName(a.roomId).localeCompare(roomName(b.roomId), "zh-Hant", { numeric:true })).forEach(b => {
+    const r = roomById(b.roomId) || {};
+    rows.push([b.month, r.bld, r.name, b.tenant, b.rent, b.mgmt, b.elecPrev, b.elecCur, b.elecAmt, b.other, b.otherNote, billTotal(b), b.paid, b.paidDate, b.method, b.note, b.due, billStatus(b).label]);
+  });
+  download(`租管帳單-${today()}.csv`, "﻿" + rows.map(r => r.map(q).join(",")).join("\r\n"), "text/csv"); toast("已下載 CSV，可用 Excel 開");
+}
+
+/* ---------- 示範資料 ---------- */
+function demo(){
+  const d = blank(), m = thisMonth(), pm = addMonth(m, -1), now = new Date();
+  const shift = k => { const x = new Date(now); x.setDate(x.getDate() + k); return ds(x); };
+  d.settings = { elec:5, dueDay:5, owner:"示範房東" };
+  const mk = (bld, name, rent, mgmt, deposit, meter, tenant) => { const r = { id:uid(), bld, name, rent, mgmt, deposit, elecRate:null, meter, tenant, history:[] }; d.rooms.push(r); return r; };
+  const a = mk("中正路 12 號", "2A", 7500, 300, 15000, 1820, { name:"陳小姐", phone:"", start:shift(-300), end:shift(65), dueDay:5, depositPaid:15000, note:"" });
+  const b = mk("中正路 12 號", "2B", 7000, 300, 14000, 960, { name:"林先生", phone:"", start:shift(-340), end:shift(25), dueDay:10, depositPaid:14000, note:"續約意願未確認" });
+  const c = mk("中正路 12 號", "3A", 8200, 300, 16400, 2410, { name:"黃同學", phone:"", start:shift(-120), end:shift(245), dueDay:1, depositPaid:16400, note:"家長代繳" });
+  mk("中正路 12 號", "3B", 7000, 300, 14000, 530, null);
+  const e = mk("和平一路 88 號", "5F-1", 9800, 0, 19600, 3305, { name:"張先生", phone:"", start:shift(-500), end:shift(230), dueDay:5, depositPaid:19600, note:"" });
+  const bill = (r, month, prev, cur, paidAll, paidDate) => {
+    const elecAmt = cur === "" ? 0 : Math.round((cur - prev) * 5);
+    const x = { id:uid(), roomId:r.id, month, tenant:r.tenant.name, rent:r.rent, mgmt:r.mgmt, elecPrev:prev, elecCur:cur, elecRate:5, elecAmt, other:0, otherNote:"", paid:0, paidDate:"", method:"", note:"", due:dueOf(month, r.tenant.dueDay), created:month + "-01" };
+    if (paidAll){ x.paid = x.rent + x.mgmt + elecAmt; x.paidDate = paidDate; x.method = "轉帳"; }
+    d.bills.push(x);
+  };
+  bill(a, pm, 1640, 1730, true, pm + "-04"); bill(b, pm, 880, 920, true, pm + "-12"); bill(c, pm, 2290, 2350, false); bill(e, pm, 3160, 3230, true, pm + "-05");
+  bill(a, m, 1730, 1820, true, m + "-03"); bill(b, m, 920, 960, false); bill(c, m, 2350, 2410, false); bill(e, m, 3230, "", false);
+  d.repairs.push({ id:uid(), roomId:b.id, title:"熱水器點不著", detail:"租客說早上洗澡沒熱水", created:shift(-2), status:"已派工", vendor:"李師傅", cost:1200, payer:"房東", done:"" });
+  d.repairs.push({ id:uid(), roomId:e.id, title:"浴室排水慢", detail:"", created:shift(-20), status:"完成", vendor:"", cost:0, payer:"租客", done:shift(-18) });
+  d.log = [{ t:new Date().toISOString(), msg:"載入示範資料" }];
+  return d;
+}
+
+render();
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
