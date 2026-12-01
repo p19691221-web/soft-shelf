@@ -48,6 +48,12 @@ body:
       description: 坪數、設備、生活機能、可入住日、規定
     validations:
       required: true
+  - type: textarea
+    id: media
+    attributes:
+      label: 照片與影片
+      description: 直接把照片或短片拖進這格（手機按下方的附件圖示）。建議 3～8 張，第一張當封面。不要拍到門牌、車牌或住戶的臉
+      placeholder: 拖曳照片或影片到這裡；也可以貼 YouTube 連結
   - type: input
     id: contact
     attributes:

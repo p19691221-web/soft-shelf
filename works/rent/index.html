@@ -550,7 +550,7 @@ function dlgAdShare(id){
     <a class="btn" target="_blank" rel="noopener" href="https://www.threads.net/intent/post?text=${encodeURIComponent(text)}">發到脆</a>
     <a class="btn primary" target="_blank" rel="noopener" href="https://line.me/R/share?text=${encodeURIComponent(text)}">用 LINE 傳</a>
     <a class="btn" target="_blank" rel="noopener" href="${boardPostUrl(r, a)}">投到聯合看板</a></div>
-    <p class="note">「投到聯合看板」會開 GitHub 刊登表單（需要 GitHub 帳號），類型請選「出租套房」或「雅房」，審核後出現在<a href="board.html" target="_blank">住宿聯合看板</a>。<br>「發到脆」「用 LINE 傳」只帶文字；圖卡請先下載再附上，或用「分享圖文」一起送出。</p>`;
+    <p class="note">「投到聯合看板」會開 GitHub 刊登表單（需要 GitHub 帳號），類型請選「出租套房」或「雅房」，照片和影片可以直接拖進表單的「照片與影片」欄，審核後出現在<a href="board.html" target="_blank">住宿聯合看板</a>。<br>「發到脆」「用 LINE 傳」只帶文字；圖卡請先下載再附上，或用「分享圖文」一起送出。</p>`;
   f.onsubmit = e => e.preventDefault();
   f.querySelector("[data-close]").onclick = () => $("#dlg").close();
   f.querySelector("[data-copy]").onclick = () => copy(text);
