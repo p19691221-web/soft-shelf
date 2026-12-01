@@ -1,5 +1,5 @@
 // 離線快取：先用網路，失敗才用快取，避免改版後卡在舊版。
-const CACHE = "rent-v2";
+const CACHE = "rent-v3";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener("activate", e => {

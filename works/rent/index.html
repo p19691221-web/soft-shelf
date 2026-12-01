@@ -220,6 +220,8 @@ function viewHome(){
   h += `<h2>租約 60 天內到期 <span class="muted small">${ending.length}</span></h2>`;
   h += ending.length ? `<div class="card">${ending.map(r => { const d = daysUntil(r.tenant.end); return `<div class="list-item"><div class="grow"><b>${esc(roomName(r.id))}</b> <span class="muted small">${esc(r.tenant.name)}</span><br><span class="small">${r.tenant.end.replace(/-/g, "/")} 到期</span> <span class="chip ${d < 0 ? "bad" : d <= 30 ? "warn" : "gray"}">${d < 0 ? `已過 ${-d} 天` : `剩 ${d} 天`}</span></div><button data-act="room" data-id="${r.id}">處理</button></div>`; }).join("")}</div>`
     : `<div class="card muted">60 天內沒有到期的租約。</div>`;
+  const vac = sortRooms(S.rooms.filter(r => !r.tenant));
+  if (vac.length) h += `<h2>空房 <span class="muted small">${vac.length}</span></h2><div class="card">${vac.map(r => `<div class="list-item"><div class="grow"><b>${esc(roomName(r.id))}</b><br><span class="small num">月租 ${money(r.rent)}</span></div><button class="primary" data-act="ad" data-id="${r.id}">招租分享</button></div>`).join("")}</div>`;
   h += `<h2>未完成報修 <span class="muted small">${open.length}</span></h2>`;
   h += open.length ? `<div class="card">${open.map(repairLine).join("")}</div>` : `<div class="card muted">沒有待處理的報修。</div>`;
   h += `<div class="actions"><button data-act="repair-new">＋ 新增報修</button></div>`;
@@ -338,7 +340,7 @@ function dlgRoomDetail(id){
       <span class="small">租期 ${t.start ? t.start.replace(/-/g, "/") : "?"} – ${t.end ? t.end.replace(/-/g, "/") : "未定"}・每月 ${t.dueDay || S.settings.dueDay} 號繳・押金${t.depositPaid ? "已收 " + money(t.depositPaid) : "未收"}</span>${t.note ? `<br><span class="small muted">${esc(t.note)}</span>` : ""}</div>`
       : `<div class="card muted">空房</div>`}
     <div class="actions">${t ? `<button type="button" data-a="tenant">修改租客／續約</button><button type="button" data-a="out" class="danger">退租</button>` : `<button type="button" class="primary" data-a="tenant">讓租客入住</button>`}
-      <button type="button" data-a="edit">修改房間</button><button type="button" data-a="repair">報修</button></div>
+      <button type="button" data-a="edit">修改房間</button><button type="button" data-a="repair">報修</button>${!t || (t.end && daysUntil(t.end) <= 60) ? `<button type="button" class="primary" data-a="ad">招租分享</button>` : ""}</div>
     ${bills.length ? `<h2>最近帳單</h2>${bills.map(b => `<div class="list-item small"><span>${monthLabel(b.month)}・${esc(b.tenant)}</span><span class="num">${money(billTotal(b))} <span class="chip ${billStatus(b).cls}">${billStatus(b).label}</span></span></div>`).join("")}` : ""}
     ${hist.length ? `<h2>過去租客</h2>${hist.map(x => `<div class="list-item small"><span>${esc(x.name)}</span><span class="muted">${(x.start || "?").replace(/-/g, "/")} – ${(x.out || "").replace(/-/g, "/")}</span></div>`).join("")}` : ""}
     <div class="dlg-actions"><button type="button" class="danger" data-a="del">刪除房間</button><span class="grow"></span><button type="button" data-a="close">關閉</button></div>`;
@@ -348,6 +350,7 @@ function dlgRoomDetail(id){
     if (a === "tenant") dlgTenant(id);
     else if (a === "edit") dlgRoom(id);
     else if (a === "repair") dlgRepair(null, id);
+    else if (a === "ad") dlgAd(id);
     else if (a === "out") dlgMoveOut(id);
     else if (a === "del"){ if (confirm(`刪除 ${roomName(id)}？帳單和報修紀錄會保留，但房間資料會消失。`)){ log(`刪除房間 ${roomName(id)}`); S.rooms = S.rooms.filter(x => x.id !== id); save(); render(); } }
   });
@@ -453,6 +456,106 @@ function dlgText(title, text, isReminder){
   f.querySelector("[data-copy]").onclick = () => copy(text);
   $("#dlg").showModal();
 }
+/* ---------- 招租分享 ---------- */
+function adText(r, a){
+  const lines = [`【招租】${a.area || "（區域）"}　${a.title || "獨立套房"}`];
+  lines.push(`月租 ${money(r.rent)}${num(r.mgmt) ? `＋管理費 ${money(r.mgmt)}` : ""}・押金 ${money(r.deposit)}`);
+  const e = r.elecRate ?? S.settings.elec;
+  if (e) lines.push(`電費每度 ${e} 元`);
+  if (a.size) lines.push(`坪數 ${a.size} 坪${a.floor ? `・${a.floor}` : ""}`);
+  else if (a.floor) lines.push(a.floor);
+  if (a.feats) lines.push(`設備：${a.feats}`);
+  if (a.near) lines.push(`生活機能：${a.near}`);
+  if (a.rules) lines.push(`說明：${a.rules}`);
+  lines.push(`可入住：${a.from ? a.from.replace(/-/g, "/") : "即可"}`);
+  lines.push(`看房聯絡：${a.contact || S.settings.owner || "（請填聯絡方式）"}`);
+  return lines.join("\n");
+}
+function wrapText(ctx, text, maxW){
+  const out = []; let line = "";
+  for (const ch of String(text)){ if (ctx.measureText(line + ch).width > maxW && line){ out.push(line); line = ch; } else line += ch; }
+  if (line) out.push(line); return out;
+}
+function adCanvas(r, a){
+  const W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H;
+  const x = c.getContext("2d"), F = '"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+  x.fillStyle = "#f6f1e7"; x.fillRect(0, 0, W, H);
+  x.fillStyle = "#1f4d3f"; x.fillRect(0, 0, W, 300);
+  x.fillStyle = "#e8a43e"; x.beginPath(); x.roundRect(80, 80, 170, 64, 32); x.fill();
+  x.fillStyle = "#1f4d3f"; x.font = `900 38px ${F}`; x.textBaseline = "middle"; x.fillText("招  租", 118, 113);
+  x.fillStyle = "#f6f1e7"; x.textBaseline = "alphabetic";
+  const head = `${a.area || ""}　${a.title || "獨立套房"}`.trim(); let fs = 64;
+  do { x.font = `900 ${fs}px ${F}`; fs -= 4; } while (x.measureText(head).width > W - 160 && fs > 30);
+  x.fillText(head, 80, 236);
+  let y = 460;
+  x.fillStyle = "#1d2a25"; x.font = `900 120px ${F}`; x.fillText(money(r.rent), 80, y);
+  const mw = x.measureText(money(r.rent)).width; x.font = `500 40px ${F}`; x.fillStyle = "#66736d"; x.fillText("／月", 92 + mw, y);
+  y += 70; x.font = `500 38px ${F}`; x.fillStyle = "#1d2a25";
+  const sub = [num(r.mgmt) ? `管理費 ${money(r.mgmt)}` : "", `押金 ${money(r.deposit)}`, (r.elecRate ?? S.settings.elec) ? `電費每度 ${r.elecRate ?? S.settings.elec} 元` : ""].filter(Boolean).join("・");
+  x.fillText(sub, 80, y);
+  y += 50; x.strokeStyle = "#e3dccd"; x.lineWidth = 3; x.beginPath(); x.moveTo(80, y); x.lineTo(W - 80, y); x.stroke();
+  const rows = [["坪數", [a.size ? a.size + " 坪" : "", a.floor].filter(Boolean).join("・")], ["設備", a.feats], ["生活機能", a.near], ["說明", a.rules], ["可入住", a.from ? a.from.replace(/-/g, "/") : "即可"]];
+  y += 40;
+  for (const [k, v] of rows){
+    if (!v) continue;
+    x.font = `700 34px ${F}`; x.fillStyle = "#1f4d3f"; x.fillText(k, 80, y + 34);
+    x.font = `500 36px ${F}`; x.fillStyle = "#1d2a25";
+    const ls = wrapText(x, v, W - 330).slice(0, 3);
+    ls.forEach((l, i) => x.fillText(l, 270, y + 34 + i * 52));
+    y += Math.max(1, ls.length) * 52 + 26;
+    if (y > H - 260) break;
+  }
+  x.fillStyle = "#1f4d3f"; x.beginPath(); x.roundRect(60, H - 210, W - 120, 140, 24); x.fill();
+  x.fillStyle = "#f6f1e7"; x.font = `500 30px ${F}`; x.fillText("看房聯絡", 100, H - 150);
+  x.font = `700 42px ${F}`; wrapText(x, a.contact || S.settings.owner || "", W - 220).slice(0, 1).forEach(l => x.fillText(l, 100, H - 98));
+  return c;
+}
+function dlgAd(id){
+  const r = roomById(id); if (!r) return;
+  const a = Object.assign({ area:"", title:"獨立套房", size:"", floor:"", feats:"冷氣、洗衣機、冰箱、對外窗", near:"", rules:"", from:r.tenant && r.tenant.end ? r.tenant.end : today(), contact:S.settings.owner }, r.ad || {});
+  openDlg(`<h3>招租分享・${esc(roomName(id))}</h3>
+    <p class="note">只填區域，不要填門牌；看房時再給地址。租金、押金、電費會從房間資料帶入。</p>
+    <div class="two"><div><label>區域／附近地標 *</label><input name="area" required value="${esc(a.area)}" placeholder="例：苓雅區・近捷運文化中心站"></div><div><label>房型</label><input name="title" value="${esc(a.title)}" placeholder="例：獨立套房、雅房"></div></div>
+    <div class="two"><div><label>坪數</label><input name="size" inputmode="decimal" value="${esc(a.size)}"></div><div><label>樓層／電梯</label><input name="floor" value="${esc(a.floor)}" placeholder="例：4 樓有電梯"></div></div>
+    <label>設備</label><input name="feats" value="${esc(a.feats)}">
+    <label>生活機能</label><input name="near" value="${esc(a.near)}" placeholder="例：走路 3 分鐘到市場、全聯">
+    <label>其他說明</label><input name="rules" value="${esc(a.rules)}" placeholder="例：可養貓、限女性、可報稅、可申請租金補貼">
+    <div class="two"><div><label>可入住日</label><input type="date" name="from" value="${a.from}"></div><div><label>看房聯絡</label><input name="contact" value="${esc(a.contact)}" placeholder="例：LINE ID 或電話"></div></div>`,
+    fd => {
+      const v = {}; ["area", "title", "size", "floor", "feats", "near", "rules", "from", "contact"].forEach(k => v[k] = String(fd.get(k) || "").trim());
+      if (!v.area) return false;
+      r.ad = v; log(`更新招租資料 ${roomName(id)}`); save();
+      setTimeout(() => dlgAdShare(id), 0);
+    });
+  const save_ = $("#dlgForm").querySelector('button[type="submit"]'); save_.textContent = "產生招租文";
+}
+function dlgAdShare(id){
+  const r = roomById(id), a = r.ad, text = adText(r, a), canvas = adCanvas(r, a);
+  const url = canvas.toDataURL("image/png");
+  const f = $("#dlgForm");
+  f.innerHTML = `<h3>招租分享・${esc(roomName(id))}</h3>
+    <img src="${url}" alt="招租圖卡" style="width:100%;border-radius:12px;border:1px solid var(--line)">
+    <pre class="msg" style="margin-top:10px">${esc(text)}</pre>
+    <div class="dlg-actions"><button type="button" data-close>關閉</button><button type="button" data-copy>複製文字</button><button type="button" data-img>下載圖卡</button>
+    ${navigator.canShare ? `<button type="button" data-share>分享圖文</button>` : ""}
+    <a class="btn" target="_blank" rel="noopener" href="https://www.threads.net/intent/post?text=${encodeURIComponent(text)}">發到脆</a>
+    <a class="btn primary" target="_blank" rel="noopener" href="https://line.me/R/share?text=${encodeURIComponent(text)}">用 LINE 傳</a></div>
+    <p class="note">「發到脆」「用 LINE 傳」只帶文字；圖卡請先下載再附上，或用「分享圖文」一起送出。</p>`;
+  f.onsubmit = e => e.preventDefault();
+  f.querySelector("[data-close]").onclick = () => $("#dlg").close();
+  f.querySelector("[data-copy]").onclick = () => copy(text);
+  const name = `招租-${roomName(id).replace(/\s+/g, "")}.png`;
+  f.querySelector("[data-img]").onclick = () => { const l = document.createElement("a"); l.href = url; l.download = name; document.body.appendChild(l); l.click(); l.remove(); };
+  const sh = f.querySelector("[data-share]");
+  if (sh) sh.onclick = () => canvas.toBlob(async b => {
+    const file = new File([b], name, { type:"image/png" });
+    try{
+      if (navigator.canShare({ files:[file] })) await navigator.share({ files:[file], text });
+      else await navigator.share({ text });
+    }catch(e){}
+  }, "image/png");
+  $("#dlg").showModal();
+}
 function dlgRepair(id, roomId){
   if (!S.rooms.length){ toast("先新增房間"); return; }
   const r = id ? S.repairs.find(x => x.id === id) : { roomId:roomId || sortRooms(S.rooms)[0].id, title:"", detail:"", created:today(), status:"待處理", vendor:"", cost:"", payer:"房東", done:"" };
@@ -491,6 +594,7 @@ document.addEventListener("click", e => {
     case "remind": dlgText("繳費提醒", reminderText(bill), true); break;
     case "receipt": dlgText("收據", receiptText(bill)); break;
     case "repair-new": dlgRepair(); break;
+    case "ad": dlgAd(id); break;
     case "repair-edit": dlgRepair(id); break;
     case "rf": repairFilter = el.dataset.f; render(); break;
     case "install": deferredInstall.prompt(); deferredInstall.userChoice.finally(() => { deferredInstall = null; render(); }); break;
