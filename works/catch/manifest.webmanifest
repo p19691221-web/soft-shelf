@@ -1,0 +1,15 @@
+{
+  "name": "客人接住了嗎",
+  "short_name": "接客檢查",
+  "description": "小店家自我檢查：客人從看到、詢問、報價、預約到成交，最常在哪一步離開。",
+  "lang": "zh-Hant",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#faf4ea",
+  "theme_color": "#b04a2c",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

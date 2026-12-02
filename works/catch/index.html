@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>客人接住了嗎</title>
+<meta name="description" content="小店家自我檢查：客人從看到、詢問、報價、預約到成交，最常在哪一步離開。三分鐘健檢，加上一週詢問紀錄驗證。資料只存在自己的手機。">
+<meta property="og:title" content="客人接住了嗎">
+<meta property="og:description" content="找出客人最常在哪一步離開：三分鐘健檢＋一週詢問紀錄。">
+<meta name="theme-color" content="#b04a2c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="接客檢查">
+<style>
+/* 版面：兩個分頁。「健檢」是一步一步的是非題，結果用一條七段的路徑顯示最弱的一段；「紀錄」是一週的詢問清單和漏斗。 */
+:root{
+  --bg:#faf4ea; --card:#fffdf9; --ink:#2a211c; --muted:#76685e; --line:#eadfcf;
+  --brand:#b04a2c; --brand-ink:#fff8f0; --soft:#f6e3d6;
+  --ok:#2e7a4f; --ok-soft:#dff0e5; --warn:#a8661a; --warn-soft:#f6e7cf; --bad:#b3402e; --bad-soft:#f7e1dc;
+  --font:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#17120f; --card:#211a16; --ink:#efe6de; --muted:#a8998d; --line:#382d26;
+  --brand:#f0937a; --brand-ink:#1a110d; --soft:#3a251c;
+  --ok:#7fd1a0; --ok-soft:#1c3226; --warn:#e7a957; --warn-soft:#3a2d18; --bad:#ec8a78; --bad-soft:#3a201b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#17120f; --card:#211a16; --ink:#efe6de; --muted:#a8998d; --line:#382d26;
+  --brand:#f0937a; --brand-ink:#1a110d; --soft:#3a251c;
+  --ok:#7fd1a0; --ok-soft:#1c3226; --warn:#e7a957; --warn-soft:#3a2d18; --bad:#ec8a78; --bad-soft:#3a201b; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.65;
+  padding:calc(env(safe-area-inset-top,0px) + 8px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 88px) max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:720px;margin:0 auto}
+header{padding:14px 0 4px}
+h1{font-size:24px;margin:0}
+h2{font-size:18px;margin:22px 0 8px}
+.muted{color:var(--muted)} .small{font-size:13px} .num{font-variant-numeric:tabular-nums}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap} .between{justify-content:space-between} .grow{flex:1;min-width:0}
+button,.btn{font:inherit;font-size:15px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 12px;cursor:pointer;min-height:42px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button.primary,.btn.primary{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+button.danger{color:var(--bad)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chip{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;background:var(--soft);color:var(--brand);white-space:nowrap}
+.chip.ok{background:var(--ok-soft);color:var(--ok)} .chip.warn{background:var(--warn-soft);color:var(--warn)} .chip.bad{background:var(--bad-soft);color:var(--bad)}
+.chip.gray{background:transparent;border:1px solid var(--line);color:var(--muted)}
+/* 健檢 */
+.progress{height:6px;background:var(--line);border-radius:999px;overflow:hidden;margin:8px 0 14px}
+.progress i{display:block;height:100%;background:var(--brand);transition:width .2s}
+.step-name{font-size:13px;color:var(--brand);font-weight:700;letter-spacing:.04em}
+.q{font-size:19px;font-weight:700;margin:6px 0 4px;line-height:1.45}
+.hint{font-size:14px;color:var(--muted);margin:0 0 14px}
+.ans{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.ans button{min-height:52px;font-size:16px}
+.ans button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.path{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px 0 4px}
+.seg{border-radius:8px;padding:8px 2px 6px;text-align:center;font-size:12px;line-height:1.3;background:var(--ok-soft);color:var(--ok);font-weight:700}
+.seg.warn{background:var(--warn-soft);color:var(--warn)} .seg.bad{background:var(--bad-soft);color:var(--bad);outline:2px solid var(--bad)}
+.seg b{display:block;font-size:16px}
+.fix{border-left:4px solid var(--bad);padding:4px 0 4px 12px;margin:10px 0}
+.fix.warn{border-color:var(--warn)}
+.fix h4{margin:0;font-size:16px}
+.fix p{margin:2px 0 0;font-size:14px}
+/* 紀錄 */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+.stat b{display:block;font-size:21px;font-variant-numeric:tabular-nums;line-height:1.3}
+.stat span{font-size:12px;color:var(--muted)}
+.funnel{display:grid;gap:6px}
+.fr{display:grid;grid-template-columns:5.5em 1fr 3.2em;gap:8px;align-items:center;font-size:14px}
+.fr .bar{height:18px;background:var(--line);border-radius:6px;overflow:hidden}
+.fr .bar i{display:block;height:100%;background:var(--brand)}
+.fr .n{text-align:right;font-variant-numeric:tabular-nums}
+.lost{font-size:13px;color:var(--bad);grid-column:2/4;margin-top:-4px}
+.item{display:flex;gap:10px;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
+.item:first-child{border-top:0}
+.item .chip{align-self:flex-start;height:auto}
+.empty{text-align:center;color:var(--muted);padding:28px 8px}
+.note{font-size:13px;color:var(--muted);border-left:3px solid var(--line);padding-left:10px;margin:10px 0}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);
+  display:grid;grid-template-columns:repeat(3,1fr);padding:4px max(8px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 4px) max(8px,env(safe-area-inset-left,0px))}
+@media (min-width:760px){nav.tabs{left:50%;right:auto;transform:translateX(-50%);width:720px;border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0}}
+nav.tabs button{border:0;background:transparent;flex-direction:column;gap:0;font-size:12px;color:var(--muted);min-height:52px;border-radius:8px}
+nav.tabs button svg{width:22px;height:22px}
+nav.tabs button[aria-current="page"]{color:var(--brand);font-weight:700}
+dialog{border:0;border-radius:16px;padding:0;width:min(560px,calc(100vw - 20px));max-height:calc(100dvh - 24px);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog form{padding:16px}
+dialog h3{margin:0 0 8px;font-size:19px}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+input,select,textarea{font:inherit;font-size:16px;width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+textarea{min-height:64px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pick{display:flex;gap:6px;flex-wrap:wrap}
+.pick button{min-height:36px;font-size:14px;padding:4px 12px;border-radius:999px}
+.pick button[aria-pressed="true"]{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.dlg-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-wrap:wrap}
+pre.msg{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;font-size:14px;margin:0}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 76px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60;max-width:90vw}
+#toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap"><header><h1 id="title">客人接住了嗎</h1></header><main id="view"></main></div>
+<nav class="tabs" aria-label="分頁">
+  <button data-tab="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>三分鐘健檢</button>
+  <button data-tab="log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v12H8l-4 3z"/><path d="M8 9h8M8 13h5"/></svg>詢問紀錄</button>
+  <button data-tab="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>更多</button>
+</nav>
+<dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+/* ---------- 七段路徑與題目 ---------- */
+const STEPS = [
+  { k:"see", name:"看得懂", short:"看懂", qs:[
+    ["主頁或置頂，看得到你提供哪些服務或商品嗎？", "客人第一眼要知道你做什麼。", "把服務項目寫成一張置頂圖或一則置頂貼文，三到五項就好。"],
+    ["看得到價格，或至少價格範圍嗎？", "「價格私訊」會讓一部分客人直接離開。", "列出最常被問的三項價格或「○○元起」，特殊需求再另外報。"],
+    ["營業時間、地址或服務範圍寫清楚了嗎？", "客人不想問完才發現你沒服務他那區。", "把營業時間和服務地區放在主頁資訊欄和置頂。"] ]},
+  { k:"ask", name:"好開口", short:"開口", qs:[
+    ["每篇貼文最後，都有告訴客人下一步怎麼做嗎？", "例如「私訊『預約』」、按連結、打電話。", "每篇貼文最後固定一句：想要＿＿，私訊「關鍵字」。"],
+    ["客人知道要從哪個管道找你、多久會回嗎？", "LINE、FB、IG 都開但都不常看，最容易漏。", "選一個主要管道，寫明「LINE 最快，平日一小時內回」。"] ]},
+  { k:"reply", name:"回得快", short:"回覆", qs:[
+    ["營業時間內，大部分訊息能在一小時內回嗎？", "沒把握就選「不確定」，可以用「詢問紀錄」實際量一週。", "設定訊息通知，固定幾個時段集中回覆；常見問題用範本。"],
+    ["下班後的訊息，有自動回覆說明何時會回嗎？", "晚上問、隔天才回，客人可能已經問了別家。", "設定非營業時間自動回覆：「已收到，明早十點前回覆，急件請電話。」"],
+    ["最常被問的問題，有準備好的回覆範本嗎？", "價格、時間、地點、怎麼預約。", "把最常被問的五題寫成範本，存在手機的快速回覆。"] ]},
+  { k:"quote", name:"報得出價", short:"報價", qs:[
+    ["常見的需求，能在對話當下就報價嗎？", "要「回去算一下」的，常常就沒下文。", "做一張常見品項的價格表，對話中直接引用。"],
+    ["需要估價時，有清楚告訴客人要提供什麼嗎？", "例如照片、尺寸、地址、人數。", "準備一則「估價需要的資料」範本，一次問完，不要來回問。"] ]},
+  { k:"book", name:"約得到", short:"預約", qs:[
+    ["客人能很快知道哪些時段可以約嗎？", "一來一回問時間，最容易拖掉。", "每週發一次可預約時段，或用預約連結讓客人自己選。"],
+    ["預約後，有發確認訊息，前一天再提醒嗎？", "沒確認、沒提醒，放鴿子的機率高。", "預約後立刻傳確認（時間、地點、注意事項），前一天再提醒一次。"] ]},
+  { k:"follow", name:"追得到", short:"追蹤", qs:[
+    ["報價之後客人沒回，你會在幾天內再問一次嗎？", "多數沒回的客人不是拒絕，是忘了。", "報價後第三天，用一句話再確認：「還需要幫您保留這個時段嗎？」"],
+    ["你知道目前有哪些客人問過、問到哪一步嗎？", "全靠聊天紀錄的話，很容易漏掉。", "用「詢問紀錄」或一張表，把每個詢問的狀態記下來。"] ]},
+  { k:"keep", name:"留得住", short:"回訪", qs:[
+    ["服務完成後，會請客人留評價或推薦嗎？", "滿意的客人通常願意，只是沒人開口。", "完成後隔天傳一則感謝訊息，附上評價連結。"],
+    ["會提醒老客人下一次該回來的時間嗎？", "例如保養、回診、換季、定期清潔。", "記下下次該回來的時間，前一週主動提醒。"] ]},
+];
+const QN = STEPS.reduce((s, x) => s + x.qs.length, 0);
+const STAGES = ["詢問", "已回覆", "已報價", "已預約", "成交"];
+const LOSS = ["沒回到／回太慢", "找不到資訊", "價格", "時間不合", "已讀不回", "問了別家", "其他"];
+const CH = ["LINE", "FB", "IG", "電話", "現場", "其他"];
+
+/* ---------- 資料 ---------- */
+const KEY = "catch-check-v1";
+const blank = () => ({ answers:{}, items:[], shop:"" });
+let S = load();
+function load(){ try{ const r = JSON.parse(localStorage.getItem(KEY)); if (r && r.answers) return Object.assign(blank(), r); }catch(e){} return blank(); }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ toast("這個瀏覽器無法儲存"); } }
+const $ = s => document.querySelector(s);
+const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+const pad = n => String(n).padStart(2, "0");
+const nowLocal = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+const fmt = s => s ? s.replace("T", " ").slice(5).replace("-", "/") : "";
+const mins = (a, b) => (new Date(b) - new Date(a)) / 60000;
+function toast(x){ const el = $("#toast"); el.textContent = x; el.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("show"), 2000); }
+async function copy(x){ try{ await navigator.clipboard.writeText(x); toast("已複製"); }catch(e){ prompt("", x); } }
+
+/* ---------- 健檢計分 ---------- */
+// 是 = 1、不確定 = 0.5、否 = 0
+function stepScore(i){ const st = STEPS[i]; let s = 0, n = 0; st.qs.forEach((_, j) => { const a = S.answers[`${i}-${j}`]; if (a !== undefined){ n++; s += a; } }); return n ? s / st.qs.length : null; }
+const level = v => v === null ? "" : v >= .8 ? "" : v >= .5 ? "warn" : "bad";
+function answered(){ return Object.keys(S.answers).length; }
+function weakest(){ let w = -1, min = 2; STEPS.forEach((_, i) => { const v = stepScore(i); if (v !== null && v < min){ min = v; w = i; } }); return min >= .8 ? -1 : w; }
+
+/* ---------- 畫面 ---------- */
+let tab = "check", qi = null;
+document.querySelectorAll("nav.tabs button").forEach(b => b.addEventListener("click", () => { tab = b.dataset.tab; qi = null; render(); scrollTo(0, 0); }));
+function render(){
+  document.querySelectorAll("nav.tabs button").forEach(b => b.setAttribute("aria-current", b.dataset.tab === tab ? "page" : "false"));
+  $("#title").textContent = { check:"客人接住了嗎", log:"詢問紀錄", more:"更多" }[tab];
+  $("#view").innerHTML = tab === "check" ? (qi !== null ? viewQ() : viewCheck()) : tab === "log" ? viewLog() : viewMore();
+}
+const flatQ = STEPS.flatMap((st, i) => st.qs.map((q, j) => ({ i, j, st, q })));
+function viewCheck(){
+  const n = answered();
+  if (!n) return `<div class="card"><p style="margin-top:0">你花力氣讓客人看見，但客人可能在下一步就離開了：找不到價格、晚上問了隔天才回、報完價就沒下文。</p>
+    <p>這裡有 ${QN} 題是非題，三分鐘找出你的生意最可能在哪一步漏接客人，以及先改哪一件事。</p>
+    <p class="small muted">答案只存在你的手機，不會上傳。</p>
+    <div class="actions"><button class="primary" data-act="start">開始健檢</button></div></div>`;
+  return viewResult() + (n < QN ? `<div class="actions"><button class="primary" data-act="resume">繼續作答（${n}/${QN}）</button></div>` : "");
+}
+function viewQ(){
+  const f = flatQ[qi], a = S.answers[`${f.i}-${f.j}`];
+  return `<div class="progress"><i style="width:${Math.round(qi / QN * 100)}%"></i></div>
+    <div class="card"><div class="step-name">第 ${f.i + 1} 段・${f.st.name}　${qi + 1}／${QN}</div>
+    <div class="q">${esc(f.q[0])}</div><p class="hint">${esc(f.q[1])}</p>
+    <div class="ans">${[[1, "是"], [0.5, "不確定"], [0, "否"]].map(([v, l]) => `<button data-act="ans" data-v="${v}" aria-pressed="${a === v}">${l}</button>`).join("")}</div>
+    <div class="actions" style="justify-content:space-between"><button data-act="prev" ${qi ? "" : "disabled"}>上一題</button><button data-act="toresult">看目前結果</button></div></div>`;
+}
+function viewResult(){
+  const w = weakest(), n = answered();
+  const path = `<div class="path">${STEPS.map((st, i) => { const v = stepScore(i); return `<div class="seg ${i === w ? "bad" : level(v)}">${st.short}<b>${v === null ? "—" : Math.round(v * 100)}</b></div>`; }).join("")}</div>
+    <div class="small muted">七段路徑：客人從看到你，到再回來。分數越低，越可能在這裡漏掉。</div>`;
+  let h = `<div class="card">${path}</div>`;
+  if (n < QN) h += `<p class="note">還有 ${QN - n} 題沒答，結果可能會變。</p>`;
+  if (w < 0 && n === QN) return h + `<div class="card"><b>七段都在 80 分以上。</b><p class="small">下一步是用「詢問紀錄」記一週，看實際數字和你的感覺一不一樣。</p></div>`;
+  if (w >= 0){
+    const st = STEPS[w], fixes = st.qs.map((q, j) => [q, S.answers[`${w}-${j}`]]).filter(([, a]) => a !== undefined && a < 1);
+    h += `<h2>最可能漏接的地方：${esc(st.name)}</h2><div class="card">${fixes.map(([q, a]) => `<div class="fix ${a === .5 ? "warn" : ""}"><h4>${esc(q[0])}</h4><p>先做：${esc(q[2])}</p></div>`).join("")}</div>`;
+    const others = STEPS.map((s2, i) => [s2, i, stepScore(i)]).filter(([, i, v]) => i !== w && v !== null && v < .8);
+    if (others.length) h += `<h2>其他要注意的</h2><div class="card">${others.map(([s2, i, v]) => `<div class="row between" style="padding:4px 0"><span>${esc(s2.name)}</span><span class="chip ${level(v)}">${Math.round(v * 100)} 分</span></div>`).join("")}</div>`;
+  }
+  h += `<div class="card"><b>健檢是你的感覺，紀錄才是事實。</b><p class="small" style="margin:4px 0 0">接下來一週，每來一個詢問就在「詢問紀錄」記一筆，七天後就會看到客人實際在哪一步離開、回覆實際花多久。</p>
+    <div class="actions"><button class="primary" data-act="golog">開始記一週</button><button data-act="share">複製結果</button><button data-act="redo">重新健檢</button></div></div>`;
+  return h;
+}
+function stageIdx(it){ return STAGES.indexOf(it.stage); }
+function viewLog(){
+  const items = S.items.slice().sort((a, b) => b.at.localeCompare(a.at));
+  if (!items.length) return `<div class="card"><p style="margin-top:0">每來一個詢問就記一筆：什麼時候、哪個管道、問什麼、多久回、最後走到哪一步。七天後就知道客人最常在哪一步離開。</p>
+    <div class="actions"><button class="primary" data-act="new">＋ 記一筆詢問</button><button data-act="demo">先看示範資料</button></div>
+    <p class="note">只記管理需要的內容，客人的電話、身分資料不用記。</p></div>`;
+  const n = items.length;
+  const reached = STAGES.map((_, k) => items.filter(it => stageIdx(it) >= k).length);
+  const lostAt = STAGES.map((_, k) => items.filter(it => it.lost && stageIdx(it) === k).length);
+  const replied = items.filter(it => it.replyAt);
+  const rt = replied.map(it => mins(it.at, it.replyAt)).sort((a, b) => a - b);
+  const med = rt.length ? rt[Math.floor(rt.length / 2)] : null;
+  const within = replied.filter(it => mins(it.at, it.replyAt) <= 60).length;
+  const night = items.filter(it => { const h = new Date(it.at).getHours(); return h >= 21 || h < 8; });
+  const nightLost = night.filter(it => it.lost).length;
+  // 最大流失段
+  let worst = -1, wv = 0; for (let k = 0; k < STAGES.length - 1; k++){ const drop = reached[k] ? (reached[k] - reached[k + 1]) / reached[k] : 0; if (drop > wv && reached[k] >= 2){ wv = drop; worst = k; } }
+  const reasons = {}; items.filter(it => it.lost && it.reason).forEach(it => reasons[it.reason] = (reasons[it.reason] || 0) + 1);
+  const topR = Object.entries(reasons).sort((a, b) => b[1] - a[1]);
+  const open = items.filter(it => !it.lost && stageIdx(it) < 4);
+  const fmtMin = m => m === null ? "—" : m < 60 ? `${Math.round(m)} 分` : m < 1440 ? `${(m / 60).toFixed(1)} 時` : `${(m / 1440).toFixed(1)} 天`;
+  let h = `<div class="stats"><div class="stat"><b>${n}</b><span>詢問</span></div><div class="stat"><b>${reached[4]}</b><span>成交（${n ? Math.round(reached[4] / n * 100) : 0}%）</span></div><div class="stat"><b>${fmtMin(med)}</b><span>回覆時間中位數</span></div></div>`;
+  h += `<div class="card"><div class="funnel">${STAGES.map((s, k) => `<div class="fr"><span>${s}</span><div class="bar"><i style="width:${n ? reached[k] / n * 100 : 0}%"></i></div><span class="n">${reached[k]}</span>${lostAt[k] ? `<span class="lost">↳ 停在這裡流失 ${lostAt[k]} 位</span>` : ""}</div>`).join("")}</div></div>`;
+  const notes = [];
+  if (worst >= 0) notes.push(`（含還沒結果的）最多客人停在「${STAGES[worst]}→${STAGES[worst + 1]}」之間（${Math.round(wv * 100)}%）。`);
+  if (replied.length) notes.push(`一小時內回覆的比例：${Math.round(within / replied.length * 100)}%。`);
+  if (night.length) notes.push(`晚上九點到早上八點進來的詢問 ${night.length} 筆，其中流失 ${nightLost} 筆。`);
+  if (topR.length) notes.push(`最常見的流失原因：${topR.slice(0, 3).map(([r, c]) => `${r} ${c}`).join("、")}。`);
+  if (notes.length) h += `<div class="card"><b>這段時間看到的</b><ul style="margin:6px 0 0;padding-left:20px">${notes.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>`;
+  if (open.length) h += `<h2>還沒結果的 <span class="small muted">${open.length}</span></h2><div class="card">${open.map(itemLine).join("")}</div>`;
+  h += `<div class="row between"><h2>全部紀錄</h2><button class="primary" data-act="new">＋ 記一筆</button></div><div class="card">${items.map(itemLine).join("")}</div>`;
+  return h;
+}
+const dur = m => m < 60 ? `${Math.round(m)} 分鐘` : m < 1440 ? `${(m / 60).toFixed(1)} 小時` : `${(m / 1440).toFixed(1)} 天`;
+function itemLine(it){
+  const cls = it.lost ? "bad" : it.stage === "成交" ? "ok" : "warn";
+  return `<div class="item" data-act="edit" data-id="${it.id}"><div class="grow"><b>${esc(it.what || "（未填內容）")}</b><br><span class="small muted">${fmt(it.at)}・${esc(it.ch)}${it.replyAt ? `・${dur(mins(it.at, it.replyAt))}後回` : "・還沒回"}</span></div>
+    <span class="chip ${cls}">${it.lost ? `流失・${esc(it.reason || it.stage)}` : esc(it.stage)}</span></div>`;
+}
+let deferredInstall = null;
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredInstall = e; if (tab === "more") render(); });
+function viewMore(){
+  const st = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent), and = /android/i.test(navigator.userAgent);
+  return `<div class="card"><h2 style="margin-top:0">加到桌面</h2>${st ? `<p class="muted">已經從桌面圖示開啟。</p>` : deferredInstall ? `<button class="primary" data-act="install">加到桌面</button>`
+      : `<p>${ios ? "iPhone：用 Safari 開，按「分享」→「加入主畫面」。" : and ? "Android：瀏覽器右上角「⋮」→「加到主畫面」。" : "電腦：Chrome 或 Edge 網址列右邊的「安裝」圖示。"}</p>`}</div>
+    <div class="card"><h2 style="margin-top:0">資料</h2><p class="note">健檢答案和詢問紀錄只存在這支手機的瀏覽器，不會上傳。</p>
+      <div class="actions"><button data-act="csv">詢問紀錄匯出 CSV</button><button data-act="demo">載入示範紀錄</button><button class="danger" data-act="wipe">清除全部</button></div></div>
+    <p class="small muted" style="text-align:center">客人接住了嗎・小軟體收藏館</p>`;
+}
+
+/* ---------- 紀錄對話框 ---------- */
+function dlgItem(id){
+  const it = id ? S.items.find(x => x.id === id) : { at:nowLocal(), ch:"LINE", what:"", replyAt:"", stage:"詢問", lost:false, reason:"", note:"" };
+  let ch = it.ch, stage = it.stage, lost = it.lost, reason = it.reason;
+  const f = $("#dlgForm");
+  f.innerHTML = `<h3>${id ? "修改紀錄" : "記一筆詢問"}</h3>
+    <label>客人什麼時候問的</label><input type="datetime-local" name="at" value="${it.at}">
+    <label>從哪裡來</label><div class="pick" data-g="ch">${CH.map(c => `<button type="button" data-v="${c}" aria-pressed="${c === ch}">${c}</button>`).join("")}</div>
+    <label>問什麼（一句話）</label><input name="what" value="${esc(it.what)}" placeholder="例：週六可以剪髮嗎、冷氣清洗多少錢">
+    <label>你第一次回覆的時間（還沒回就留空）</label><div class="row"><input type="datetime-local" name="replyAt" value="${it.replyAt}" class="grow"><button type="button" data-now>現在</button></div>
+    <label>目前走到哪一步</label><div class="pick" data-g="stage">${STAGES.map(s => `<button type="button" data-v="${s}" aria-pressed="${s === stage}">${s}</button>`).join("")}</div>
+    <label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:15px"><input type="checkbox" name="lost" style="width:auto" ${lost ? "checked" : ""}>這位客人沒有成交，已經流失</label>
+    <div id="rs" style="display:${lost ? "" : "none"}"><label>流失原因（你的判斷）</label><div class="pick" data-g="reason">${LOSS.map(r => `<button type="button" data-v="${r}" aria-pressed="${r === reason}">${r}</button>`).join("")}</div></div>
+    <label>備註</label><input name="note" value="${esc(it.note)}">
+    <div class="dlg-actions">${id ? `<button type="button" class="danger" data-del style="margin-right:auto">刪除</button>` : ""}<button type="button" data-x>取消</button><button class="primary" type="submit">儲存</button></div>`;
+  f.querySelectorAll(".pick").forEach(g => g.querySelectorAll("button").forEach(b => b.onclick = () => {
+    g.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); const v = b.dataset.v;
+    if (g.dataset.g === "ch") ch = v; else if (g.dataset.g === "stage"){ stage = v; if (v === "成交"){ f.lost.checked = false; f.querySelector("#rs").style.display = "none"; } } else reason = v; }));
+  f.lost.onchange = () => { f.querySelector("#rs").style.display = f.lost.checked ? "" : "none"; };
+  f.querySelector("[data-now]").onclick = () => { f.replyAt.value = nowLocal(); if (stage === "詢問"){ stage = "已回覆"; f.querySelectorAll('[data-g="stage"] button').forEach(x => x.setAttribute("aria-pressed", x.dataset.v === stage)); } };
+  f.querySelector("[data-x]").onclick = () => $("#dlg").close();
+  if (id) f.querySelector("[data-del]").onclick = () => { if (confirm("刪除這筆？")){ S.items = S.items.filter(x => x.id !== id); save(); $("#dlg").close(); render(); } };
+  f.onsubmit = e => { e.preventDefault();
+    const v = { at:f.at.value || nowLocal(), ch, what:f.what.value.trim(), replyAt:f.replyAt.value, stage, lost:f.lost.checked && stage !== "成交", reason:f.lost.checked ? reason : "", note:f.note.value.trim() };
+    if (v.replyAt && v.replyAt < v.at){ toast("回覆時間比詢問時間早，請再確認"); return; }
+    if (v.replyAt && v.stage === "詢問") v.stage = "已回覆";
+    if (id) Object.assign(it, v); else S.items.push({ id:uid(), ...v }); save(); $("#dlg").close(); render(); };
+  $("#dlg").showModal();
+}
+
+/* ---------- 事件 ---------- */
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]"); if (!el || el.closest("dialog")) return;
+  const a = el.dataset.act;
+  if (a === "start"){ qi = 0; render(); }
+  else if (a === "resume"){ qi = flatQ.findIndex(f => S.answers[`${f.i}-${f.j}`] === undefined); if (qi < 0) qi = 0; render(); }
+  else if (a === "ans"){ const f = flatQ[qi]; S.answers[`${f.i}-${f.j}`] = Number(el.dataset.v); save(); qi = qi + 1 < QN ? qi + 1 : null; render(); scrollTo(0, 0); }
+  else if (a === "prev"){ if (qi > 0){ qi--; render(); } }
+  else if (a === "toresult"){ qi = null; render(); }
+  else if (a === "redo"){ if (confirm("清除健檢答案重新作答？")){ S.answers = {}; save(); qi = 0; render(); } }
+  else if (a === "golog"){ tab = "log"; render(); scrollTo(0, 0); }
+  else if (a === "share") copy(shareText());
+  else if (a === "new") dlgItem();
+  else if (a === "edit") dlgItem(el.dataset.id);
+  else if (a === "demo"){ if (!S.items.length || confirm("示範紀錄會取代目前的詢問紀錄，確定？")){ S.items = demo(); save(); tab = "log"; render(); toast("已載入示範紀錄"); } }
+  else if (a === "csv") exportCSV();
+  else if (a === "install"){ deferredInstall.prompt(); deferredInstall.userChoice.finally(() => { deferredInstall = null; render(); }); }
+  else if (a === "wipe"){ if (confirm("清除健檢答案和所有詢問紀錄？")){ S = blank(); save(); render(); } }
+});
+function shareText(){
+  const w = weakest();
+  return `我的接客健檢結果（${answered()}/${QN} 題）\n` + STEPS.map((st, i) => { const v = stepScore(i); return `${st.name}：${v === null ? "—" : Math.round(v * 100) + " 分"}`; }).join("\n") +
+    (w >= 0 ? `\n最可能漏接：${STEPS[w].name}` : "") + `\n\n客人接住了嗎：${location.href.split("?")[0]}`;
+}
+function exportCSV(){
+  const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const rows = [["詢問時間", "管道", "內容", "回覆時間", "回覆分鐘", "走到", "流失", "原因", "備註"]];
+  S.items.slice().sort((a, b) => a.at.localeCompare(b.at)).forEach(it => rows.push([it.at.replace("T", " "), it.ch, it.what, it.replyAt.replace("T", " "), it.replyAt ? Math.round(mins(it.at, it.replyAt)) : "", it.stage, it.lost ? "是" : "", it.reason, it.note]));
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + rows.map(r => r.map(q).join(",")).join("\r\n")], { type:"text/csv" }));
+  a.download = `詢問紀錄-${nowLocal().slice(0, 10)}.csv`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+function demo(){
+  const at = (d, h, m) => { const x = new Date(); x.setDate(x.getDate() - d); x.setHours(h, m || 0, 0, 0); return `${x.getFullYear()}-${pad(x.getMonth()+1)}-${pad(x.getDate())}T${pad(x.getHours())}:${pad(x.getMinutes())}`; };
+  const add = (t, r, o) => ({ id:uid(), at:t, replyAt:r || "", note:"", reason:"", lost:false, ...o });
+  return [
+    add(at(6, 10, 5), at(6, 10, 20), { ch:"LINE", what:"週六可以預約嗎", stage:"成交" }),
+    add(at(6, 22, 40), at(5, 10, 10), { ch:"IG", what:"這個價格含材料嗎", stage:"已回覆", lost:true, reason:"已讀不回" }),
+    add(at(5, 14, 0), at(5, 14, 30), { ch:"FB", what:"多少錢", stage:"已報價", lost:true, reason:"價格" }),
+    add(at(5, 23, 15), at(4, 11, 0), { ch:"LINE", what:"明天早上有空嗎", stage:"已回覆", lost:true, reason:"沒回到／回太慢" }),
+    add(at(4, 9, 30), at(4, 9, 45), { ch:"電話", what:"冷氣清洗價格", stage:"已預約" }),
+    add(at(4, 16, 0), at(4, 18, 30), { ch:"LINE", what:"可以到府嗎", stage:"已報價", lost:true, reason:"問了別家" }),
+    add(at(3, 21, 50), at(2, 9, 30), { ch:"IG", what:"有沒有優惠", stage:"已報價" }),
+    add(at(3, 11, 10), at(3, 11, 25), { ch:"LINE", what:"上次那個方案還有嗎", stage:"成交" }),
+    add(at(2, 13, 0), at(2, 15, 40), { ch:"FB", what:"地址在哪", stage:"已回覆", lost:true, reason:"找不到資訊" }),
+    add(at(1, 22, 30), "", { ch:"LINE", what:"週日幾點開", stage:"詢問" }),
+    add(at(1, 10, 0), at(1, 10, 8), { ch:"現場", what:"想約下週", stage:"已預約" }),
+    add(at(0, 9, 20), at(0, 9, 50), { ch:"LINE", what:"報價單收到了", stage:"已報價" }),
+  ];
+}
+render();
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
