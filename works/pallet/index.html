@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>多池棧板帳</title>
+<meta name="description" content="租賃棧板與自有棧板分池記帳：每次進出、各對象欠板、盤點差異與潛在賠償金額。資料只存在自己的手機。">
+<meta property="og:title" content="多池棧板帳">
+<meta property="og:description" content="分池記帳、各對象欠板、盤點差異與潛在賠償金額。">
+<meta name="theme-color" content="#283a34">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="棧板帳">
+<style>
+/* 版面：上方每個棧板池一張卡（帳上、在外、盤點差、潛在賠償），下方分頁：總覽／進出／對象／盤點對帳／更多。 */
+:root{
+  --bg:#f3f1ec; --card:#fffdf8; --ink:#1e2622; --muted:#66706b; --line:#e0dcd2;
+  --brand:#283a34; --brand-ink:#f3f1ec; --soft:#e3ebe6;
+  --amber:#a8661a; --amber-soft:#f6e7cf; --red:#b3402e; --red-soft:#f7e1dc; --ok:#2e7a4f; --ok-soft:#dff0e5;
+  --font:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#121614; --card:#1a201d; --ink:#e5ebe7; --muted:#9aa6a0; --line:#2b3430;
+  --brand:#9fcbb6; --brand-ink:#0f1412; --soft:#1f2b26;
+  --amber:#e7a957; --amber-soft:#3a2d18; --red:#ec8a78; --red-soft:#3a201b; --ok:#7fd1a0; --ok-soft:#1c3226; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121614; --card:#1a201d; --ink:#e5ebe7; --muted:#9aa6a0; --line:#2b3430;
+  --brand:#9fcbb6; --brand-ink:#0f1412; --soft:#1f2b26;
+  --amber:#e7a957; --amber-soft:#3a2d18; --red:#ec8a78; --red-soft:#3a201b; --ok:#7fd1a0; --ok-soft:#1c3226; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.6;
+  padding:calc(env(safe-area-inset-top,0px) + 8px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 88px) max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:760px;margin:0 auto}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:12px 0 4px}
+h1{font-size:22px;margin:0}
+h2{font-size:17px;margin:22px 0 8px}
+.muted{color:var(--muted)} .small{font-size:13px} .num{font-variant-numeric:tabular-nums}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap} .between{justify-content:space-between} .grow{flex:1;min-width:0}
+.pools{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:8px 0}
+.pool{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;border-top:6px solid var(--c)}
+.pool h3{margin:0 0 6px;font-size:16px;display:flex;justify-content:space-between;gap:6px}
+.kv{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px}
+.kv b{font-variant-numeric:tabular-nums;text-align:right}
+.risk{margin-top:8px;padding:6px 10px;border-radius:10px;background:var(--red-soft);color:var(--red);font-weight:700;font-size:14px;display:flex;justify-content:space-between}
+.risk.zero{background:var(--ok-soft);color:var(--ok)}
+.chip{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;background:var(--soft);color:var(--brand);white-space:nowrap}
+.chip.warn{background:var(--amber-soft);color:var(--amber)} .chip.bad{background:var(--red-soft);color:var(--red)} .chip.ok{background:var(--ok-soft);color:var(--ok)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-right:4px;vertical-align:0}
+button,.btn{font:inherit;font-size:15px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 12px;cursor:pointer;min-height:40px;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+button.primary{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+button.danger{color:var(--red)}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.actions button{font-size:14px;min-height:36px;padding:6px 10px}
+.seg{display:flex;gap:6px;margin:8px 0;flex-wrap:wrap}
+.seg button{font-size:14px;min-height:34px;padding:4px 12px;border-radius:999px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th{font-size:12px;color:var(--muted);font-weight:500;text-align:right;padding:6px 6px;border-bottom:2px solid var(--line);white-space:nowrap}
+td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+tr.click{cursor:pointer}
+.scroll{overflow-x:auto;margin:0 -4px;padding:0 4px}
+.pos{color:var(--amber);font-weight:700} .neg{color:var(--red);font-weight:700}
+.empty{text-align:center;color:var(--muted);padding:28px 8px}
+.note{font-size:13px;color:var(--muted);border-left:3px solid var(--line);padding-left:10px;margin:10px 0}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);
+  display:grid;grid-template-columns:repeat(5,1fr);padding:4px max(8px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 4px) max(8px,env(safe-area-inset-left,0px))}
+@media (min-width:800px){nav.tabs{left:50%;right:auto;transform:translateX(-50%);width:760px;border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0}}
+nav.tabs button{border:0;background:transparent;flex-direction:column;gap:0;font-size:12px;color:var(--muted);min-height:52px;justify-content:center;border-radius:8px}
+nav.tabs button svg{width:22px;height:22px}
+nav.tabs button[aria-current="page"]{color:var(--brand);font-weight:700}
+dialog{border:0;border-radius:16px;padding:0;width:min(560px,calc(100vw - 20px));max-height:calc(100dvh - 24px);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog form{padding:16px}
+dialog h3{margin:0 0 8px;font-size:19px}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+input,select,textarea{font:inherit;font-size:16px;width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qty{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.qty label{display:flex;align-items:center;gap:4px}
+.dir{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.dir button{justify-content:center;font-weight:700}
+.dir button[aria-pressed="true"]{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.dlg-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-wrap:wrap}
+.calc{background:var(--soft);border-radius:10px;padding:8px 10px;margin-top:10px;font-size:14px}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 76px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60;max-width:90vw}
+#toast.show{opacity:1}
+.log{font-size:13px}.log div{padding:4px 0;border-top:1px dashed var(--line)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1 id="title">多池棧板帳</h1><span class="muted small" id="today"></span></header>
+  <main id="view"></main>
+</div>
+<nav class="tabs" aria-label="分頁">
+  <button data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>總覽</button>
+  <button data-tab="moves"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>進出</button>
+  <button data-tab="parties"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="7" width="13" height="9" rx="1"/><path d="M16 10h3l2 3v3h-5M7 19a2 2 0 1 0 0-.01M17 19a2 2 0 1 0 0-.01"/></svg>對象</button>
+  <button data-tab="counts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg>盤點對帳</button>
+  <button data-tab="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>更多</button>
+</nav>
+<dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ---------- 資料 ---------- */
+const KEY = "pallet-ledger-v1";
+const blank = () => ({ pools:[], parties:[], moves:[], counts:[], statements:[], log:[], settings:{ ageDays:14 } });
+let S = load();
+function load(){ try{ const r = JSON.parse(localStorage.getItem(KEY)); if (r && Array.isArray(r.pools)) return Object.assign(blank(), r); }catch(e){} return blank(); }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ toast("無法儲存，請到「更多」匯出備份"); } }
+function log(m){ S.log.unshift({ t:new Date().toISOString(), m }); S.log = S.log.slice(0, 500); }
+
+/* ---------- 小工具 ---------- */
+const $ = s => document.querySelector(s);
+const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+const pad = n => String(n).padStart(2, "0");
+const ds = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today = () => ds(new Date());
+const shift = k => { const d = new Date(); d.setDate(d.getDate() + k); return ds(d); };
+const num = v => { const n = Math.round(Number(String(v ?? "").replace(/,/g, ""))); return Number.isFinite(n) ? n : 0; };
+const money = n => (n < 0 ? "-" : "") + "$" + Math.abs(Math.round(n)).toLocaleString("en-US");
+const fmtN = n => (n > 0 ? "+" : "") + n.toLocaleString("en-US");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+const daysSince = d => Math.round((new Date(today()) - new Date(d)) / 86400000);
+const poolById = id => S.pools.find(p => p.id === id);
+const partyById = id => S.parties.find(p => p.id === id);
+const TYPES = ["門市", "路線", "供應商", "貨運", "租賃公司", "其他"];
+function toast(x){ const el = $("#toast"); el.textContent = x; el.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("show"), 2000); }
+
+/* ---------- 計算 ---------- */
+// 帳上數量：期初 + 進 - 出（到某日為止）
+function bookQty(poolId, upto){
+  const p = poolById(poolId); let q = num(p && p.opening);
+  for (const m of S.moves) if (!upto || m.date <= upto){ const n = num(m.lines[poolId]); q += m.dir === "in" ? n : -n; }
+  return q;
+}
+// 對象手上：我方送出 - 對方送回；正數 = 對方還沒還
+function partyBal(partyId, poolId){
+  let b = 0;
+  for (const m of S.moves) if (m.partyId === partyId){ const n = num(m.lines[poolId]); b += m.dir === "out" ? n : -n; }
+  return b;
+}
+function partyLastIn(partyId){ const ins = S.moves.filter(m => m.partyId === partyId && m.dir === "in").map(m => m.date).sort(); return ins.length ? ins[ins.length - 1] : null; }
+function partyFirstOut(partyId){ const o = S.moves.filter(m => m.partyId === partyId && m.dir === "out").map(m => m.date).sort(); return o.length ? o[0] : null; }
+function outstanding(poolId){ return S.parties.filter(p => p.type !== "租賃公司").reduce((s, p) => s + Math.max(0, partyBal(p.id, poolId)), 0); }
+function lastCount(){ return S.counts.slice().sort((a, b) => b.date.localeCompare(a.date))[0] || null; }
+function countDiff(c, poolId){ if (!c || c.qty[poolId] === undefined || c.qty[poolId] === "") return null; return num(c.qty[poolId]) - bookQty(poolId, c.date); }
+function poolRisk(p){
+  const c = lastCount(), d = countDiff(c, p.id);
+  const short = d !== null && d < 0 ? -d : 0;
+  return { short, shortCost:short * num(p.price), out:outstanding(p.id), outCost:outstanding(p.id) * num(p.price) };
+}
+
+/* ---------- 分頁 ---------- */
+let tab = "home", moveFilter = "all";
+const titles = { home:"多池棧板帳", moves:"進出紀錄", parties:"對象欠板", counts:"盤點與對帳", more:"更多" };
+document.querySelectorAll("nav.tabs button").forEach(b => b.addEventListener("click", () => { tab = b.dataset.tab; render(); scrollTo(0, 0); }));
+function render(){
+  document.querySelectorAll("nav.tabs button").forEach(b => b.setAttribute("aria-current", b.dataset.tab === tab ? "page" : "false"));
+  $("#title").textContent = titles[tab];
+  $("#today").textContent = today().replace(/-/g, "/");
+  $("#view").innerHTML = ({ home:viewHome, moves:viewMoves, parties:viewParties, counts:viewCounts, more:viewMore })[tab]();
+}
+function poolCards(){
+  return `<div class="pools">${S.pools.map(p => { const r = poolRisk(p), c = lastCount(), d = countDiff(c, p.id), total = r.shortCost;
+    return `<div class="pool" style="--c:${esc(p.color)}"><h3><span>${esc(p.name)}</span><span class="chip ${p.rental ? "" : "ok"}">${p.rental ? "租賃" : "自有"}</span></h3>
+      <div class="kv"><span>帳上應有</span><b>${bookQty(p.id).toLocaleString()}</b>
+      <span>在外未回</span><b>${r.out.toLocaleString()}</b>
+      <span>最近盤點差</span><b class="${d < 0 ? "neg" : ""}">${d === null ? "—" : fmtN(d)}</b>
+      <span>每片賠償價</span><b>${money(p.price)}</b></div>
+      <div class="risk ${total ? "" : "zero"}"><span>${p.rental ? "盤點短少賠償" : "盤點短少損失"}</span><span>${money(total)}</span></div>
+      ${r.outCost ? `<div class="small muted" style="margin-top:4px">在外未回若全數遺失：${money(r.outCost)}</div>` : ""}</div>`; }).join("")}</div>`;
+}
+function viewHome(){
+  if (!S.pools.length) return `<div class="card"><p>把每一種棧板（租賃池、自有板）分開記帳：每次進出、每個門市或路線手上欠幾片、盤點時少了幾片、少的那些要賠多少。</p>
+    <p class="small muted">資料只存在這支手機的瀏覽器，不會上傳。</p>
+    <div class="actions"><button class="primary" data-act="demo">先看示範資料</button><button data-act="setup">自己設定棧板種類</button></div></div>`;
+  const age = S.settings.ageDays;
+  const late = S.parties.filter(p => p.type !== "租賃公司").map(p => ({ p, bal:S.pools.map(pl => [pl, partyBal(p.id, pl.id)]).filter(([, b]) => b > 0), last:partyLastIn(p.id) || partyFirstOut(p.id) }))
+    .filter(x => x.bal.length && x.last && daysSince(x.last) >= age).sort((a, b) => a.last.localeCompare(b.last));
+  const c = lastCount(), totalShort = S.pools.reduce((s, p) => s + poolRisk(p).shortCost, 0);
+  let h = poolCards();
+  h += `<div class="actions"><button class="primary" data-act="move-new" data-dir="out">＋ 送出</button><button class="primary" data-act="move-new" data-dir="in">＋ 收回</button><button data-act="count-new">＋ 盤點</button></div>`;
+  h += `<div class="card"><div class="row between"><b>盤點短少合計賠償</b><b class="${totalShort ? "neg" : ""} num">${money(totalShort)}</b></div>
+    <div class="small muted">${c ? `依 ${c.date.replace(/-/g, "/")} 盤點（${esc(c.note || "未註明")}）` : "還沒有盤點紀錄"}。租賃池的帳差，最後通常要照每片賠償價付。</div></div>`;
+  h += `<h2>超過 ${age} 天沒還的對象 <span class="muted small">${late.length}</span></h2>`;
+  h += late.length ? `<div class="card">${late.map(x => `<div class="row between" style="padding:8px 0;border-top:1px solid var(--line)"><div class="grow"><b>${esc(x.p.name)}</b> <span class="chip">${esc(x.p.type)}</span><br><span class="small">${x.bal.map(([pl, b]) => `<span class="dot" style="--c:${esc(pl.color)}"></span>${esc(pl.name)} ${b}`).join("　")}</span></div><span class="chip bad">${daysSince(x.last)} 天</span></div>`).join("")}</div>`
+    : `<div class="card muted">沒有久未歸還的對象。</div>`;
+  return h;
+}
+function moveLine(m){
+  const p = partyById(m.partyId);
+  return `<tr class="click" data-act="move-edit" data-id="${m.id}"><td>${m.date.slice(5).replace("-", "/")} <span class="chip ${m.dir === "out" ? "warn" : "ok"}">${m.dir === "out" ? "送出" : "收回"}</span><br><span class="small">${esc(p ? p.name : "（已刪除）")}${m.ref ? `・${esc(m.ref)}` : ""}</span></td>
+    ${S.pools.map(pl => `<td>${num(m.lines[pl.id]) || ""}</td>`).join("")}</tr>`;
+}
+function viewMoves(){
+  const list = S.moves.filter(m => moveFilter === "all" || m.dir === moveFilter).sort((a, b) => b.date.localeCompare(a.date) || (b.t || "").localeCompare(a.t || ""));
+  return `<div class="row between"><div class="seg">${[["all", "全部"], ["out", "送出"], ["in", "收回"]].map(([k, l]) => `<button data-act="mf" data-f="${k}" aria-pressed="${moveFilter === k}">${l}</button>`).join("")}</div>
+    <div class="row"><button class="primary" data-act="move-new" data-dir="out">＋ 送出</button><button class="primary" data-act="move-new" data-dir="in">＋ 收回</button></div></div>` +
+    (list.length ? `<div class="card scroll"><table><tr><th>日期・對象</th>${S.pools.map(p => `<th><span class="dot" style="--c:${esc(p.color)}"></span>${esc(p.name)}</th>`).join("")}</tr>${list.slice(0, 300).map(moveLine).join("")}</table></div>`
+      : `<div class="empty">還沒有進出紀錄。</div>`);
+}
+function viewParties(){
+  const rows = S.parties.map(p => ({ p, bals:S.pools.map(pl => partyBal(p.id, pl.id)), last:partyLastIn(p.id) }))
+    .sort((a, b) => b.bals.reduce((s, x) => s + x, 0) - a.bals.reduce((s, x) => s + x, 0));
+  return `<div class="actions"><button class="primary" data-act="party-new">＋ 新增對象</button></div>
+    <p class="note">正數 = 對方手上還有我方的板，還沒還；負數 = 對方送來的比拿走的多（例如供應商帶貨進來的板）。</p>` +
+    (rows.length ? `<div class="card scroll"><table><tr><th>對象</th>${S.pools.map(p => `<th><span class="dot" style="--c:${esc(p.color)}"></span>${esc(p.name)}</th>`).join("")}<th>上次收回</th></tr>
+      ${rows.map(r => `<tr class="click" data-act="party-edit" data-id="${r.p.id}"><td><b>${esc(r.p.name)}</b> <span class="chip">${esc(r.p.type)}</span></td>${r.bals.map(b => `<td class="${b > 0 ? "pos" : ""}">${b ? fmtN(b) : "0"}</td>`).join("")}<td class="small">${r.last ? `${daysSince(r.last)} 天前` : "—"}</td></tr>`).join("")}</table></div>`
+      : `<div class="empty">還沒有對象。</div>`);
+}
+function viewCounts(){
+  const cs = S.counts.slice().sort((a, b) => b.date.localeCompare(a.date));
+  const st = S.statements.slice().sort((a, b) => b.date.localeCompare(a.date));
+  return `<div class="actions"><button class="primary" data-act="count-new">＋ 實地盤點</button><button data-act="stmt-new">＋ 租賃公司對帳單</button></div>
+    <h2>實地盤點</h2><p class="note">盤點數量和同一天的帳上數量比。少的片數乘上每片賠償價，就是可能要付的錢。最好跟對方一起點、一起簽名。</p>` +
+    (cs.length ? `<div class="card scroll"><table><tr><th>日期</th>${S.pools.map(p => `<th>${esc(p.name)}<br><span class="small">帳上／實點／差</span></th>`).join("")}<th>賠償</th></tr>
+      ${cs.map(c => { let cost = 0; return `<tr class="click" data-act="count-edit" data-id="${c.id}"><td>${c.date.replace(/-/g, "/")}<br><span class="small muted">${esc(c.note || "")}${c.joint ? "・雙方簽認" : ""}</span></td>${S.pools.map(p => { const b = bookQty(p.id, c.date), d = countDiff(c, p.id); if (d < 0) cost += -d * num(p.price); return `<td>${b}／${c.qty[p.id] ?? "—"}／<span class="${d < 0 ? "neg" : ""}">${d === null ? "—" : fmtN(d)}</span></td>`; }).join("")}<td class="${cost ? "neg" : ""}">${money(cost)}</td></tr>`; }).join("")}</table></div>`
+      : `<div class="empty">還沒有盤點紀錄。</div>`) +
+    `<h2>租賃公司對帳單</h2><p class="note">把租賃公司寄來的「貴公司名下持有數量」填進來，跟自己的帳比。差的部分要在對方開罰之前查清楚。</p>` +
+    (st.length ? `<div class="card scroll"><table><tr><th>日期・棧板</th><th>對方帳</th><th>我方帳</th><th>差</th><th>金額</th></tr>
+      ${st.map(s => { const p = poolById(s.poolId); if (!p) return ""; const mine = bookQty(p.id, s.date), d = num(s.qty) - mine;
+        return `<tr class="click" data-act="stmt-edit" data-id="${s.id}"><td>${s.date.replace(/-/g, "/")}<br><span class="small"><span class="dot" style="--c:${esc(p.color)}"></span>${esc(p.name)}</span></td><td>${num(s.qty).toLocaleString()}</td><td>${mine.toLocaleString()}</td><td class="${d > 0 ? "neg" : ""}">${fmtN(d)}</td><td class="${d > 0 ? "neg" : ""}">${d > 0 ? money(d * num(p.price)) : "—"}</td></tr>`; }).join("")}</table></div>
+      <p class="small muted">對方帳比我方多 = 對方認為你手上有、你自己的帳卻沒有，最可能變成遺失賠償。</p>`
+      : `<div class="empty">還沒有對帳單紀錄。</div>`);
+}
+let deferredInstall = null;
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredInstall = e; if (tab === "more") render(); });
+const isStandalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+function viewMore(){
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent), and = /android/i.test(navigator.userAgent);
+  return `<div class="card"><h2 style="margin-top:0">棧板種類</h2>
+      ${S.pools.map(p => `<div class="row between" style="padding:6px 0;border-top:1px solid var(--line)"><span><span class="dot" style="--c:${esc(p.color)}"></span><b>${esc(p.name)}</b> <span class="small muted">${p.rental ? "租賃" : "自有"}・期初 ${num(p.opening)}・賠償 ${money(p.price)}／片${num(p.rent) ? `・租金 ${p.rent} 元／片／天` : ""}</span></span><button data-act="pool-edit" data-id="${p.id}" style="min-height:32px;padding:2px 10px;font-size:13px">修改</button></div>`).join("")}
+      <div class="actions"><button data-act="pool-new">＋ 新增棧板種類</button></div>
+      <label>超過幾天沒還要提醒</label><input id="ageDays" inputmode="numeric" value="${S.settings.ageDays}" style="max-width:120px"></div>
+    <div class="card"><h2 style="margin-top:0">加到桌面</h2>${isStandalone() ? `<p class="muted">已經從桌面圖示開啟。</p>` : deferredInstall ? `<button class="primary" data-act="install">加到桌面</button>`
+      : `<p>${ios ? "iPhone：用 Safari 開，按「分享」→「加入主畫面」。" : and ? "Android：瀏覽器右上角「⋮」→「加到主畫面」。" : "電腦：Chrome 或 Edge 網址列右邊的「安裝」圖示。"}</p>`}</div>
+    <div class="card"><h2 style="margin-top:0">備份與匯出</h2><p class="note">資料只存在這支手機的瀏覽器，不會上傳。換手機或清除瀏覽資料前，先匯出備份。用公司的資料記帳之前，請先取得公司同意。</p>
+      <div class="actions"><button data-act="export">匯出備份</button><button data-act="import">匯入備份</button><button data-act="csv">進出明細 CSV</button><button data-act="csv2">對象欠板 CSV</button></div>
+      <input type="file" id="importFile" accept=".json,application/json" hidden></div>
+    <div class="card"><h2 style="margin-top:0">操作紀錄</h2><div class="log">${S.log.slice(0, 60).map(l => `<div><span class="muted">${l.t.slice(5, 16).replace("T", " ").replace("-", "/")}</span>　${esc(l.m)}</div>`).join("") || "—"}</div></div>
+    <div class="actions"><button data-act="demo">載入示範資料</button><button class="danger" data-act="wipe">清除全部資料</button></div>
+    <p class="small muted" style="text-align:center">棧板名稱可自行修改；本工具與任何棧板租賃公司無關。・小軟體收藏館</p>`;
+}
+
+/* ---------- 對話框 ---------- */
+function form(html, onSave, after){
+  const f = $("#dlgForm");
+  f.innerHTML = html + `<div class="dlg-actions" id="btns"><button type="button" data-x>取消</button><button class="primary" type="submit">儲存</button></div>`;
+  f.onsubmit = e => { e.preventDefault(); if (onSave(new FormData(f)) !== false){ save(); $("#dlg").close(); render(); } };
+  f.querySelector("[data-x]").onclick = () => $("#dlg").close();
+  if (after) after(f);
+  $("#dlg").showModal();
+}
+function addDel(f, label, fn){ const d = document.createElement("button"); d.type = "button"; d.className = "danger"; d.textContent = label; d.style.marginRight = "auto"; d.onclick = () => { if (confirm("確定刪除？")){ fn(); save(); $("#dlg").close(); render(); } }; f.querySelector("#btns").prepend(d); }
+const partyOptions = (sel, dir) => {
+  const list = S.parties.slice().sort((a, b) => a.type.localeCompare(b.type) || a.name.localeCompare(b.name, "zh-Hant", { numeric:true }));
+  return list.map(p => `<option value="${p.id}" ${p.id === sel ? "selected" : ""}>${esc(p.name)}（${esc(p.type)}）</option>`).join("") + `<option value="__new">＋ 新對象…</option>`;
+};
+function dlgMove(id, dir0){
+  if (!S.pools.length){ toast("先設定棧板種類"); return; }
+  const m = id ? S.moves.find(x => x.id === id) : { date:today(), dir:dir0 || "out", partyId:(S.parties.find(p => p.type !== "租賃公司") || {}).id, lines:{}, ref:"", note:"" };
+  let dir = m.dir;
+  form(`<h3>${id ? "修改紀錄" : "新增進出"}</h3>
+    <div class="dir"><button type="button" data-d="out" aria-pressed="${dir === "out"}">送出（板離開）</button><button type="button" data-d="in" aria-pressed="${dir === "in"}">收回（板進來）</button></div>
+    <div class="two"><div><label>日期</label><input type="date" name="date" value="${m.date}"></div><div><label>對象</label><select name="partyId">${partyOptions(m.partyId)}</select></div></div>
+    <div id="newParty" style="display:none" class="two"><div><label>新對象名稱</label><input name="np"></div><div><label>類型</label><select name="npt">${TYPES.map(t => `<option>${t}</option>`).join("")}</select></div></div>
+    <label>各種棧板片數</label><div class="qty">${S.pools.map(p => `<label style="color:var(--ink)"><span class="dot" style="--c:${esc(p.color)}"></span>${esc(p.name)}</label><input name="q_${p.id}" inputmode="numeric" value="${num(m.lines[p.id]) || ""}" placeholder="0">`).join("")}</div>
+    <div class="two"><div><label>單號／車號／封條</label><input name="ref" value="${esc(m.ref)}"></div><div><label>備註</label><input name="note" value="${esc(m.note)}"></div></div>
+    <div class="calc" id="sum"></div>`,
+    fd => {
+      let partyId = fd.get("partyId");
+      if (partyId === "__new"){ const n = String(fd.get("np") || "").trim(); if (!n){ toast("請填新對象名稱"); return false; } const np = { id:uid(), name:n, type:fd.get("npt") }; S.parties.push(np); partyId = np.id; }
+      if (!partyId){ toast("請選對象"); return false; }
+      const lines = {}; let tot = 0; for (const p of S.pools){ const q = num(fd.get("q_" + p.id)); if (q){ lines[p.id] = q; tot += q; } }
+      if (!tot){ toast("至少填一種片數"); return false; }
+      const v = { date:fd.get("date") || today(), dir, partyId, lines, ref:String(fd.get("ref")).trim(), note:String(fd.get("note")).trim() };
+      const desc = `${v.dir === "out" ? "送出" : "收回"} ${partyById(partyId).name}：${S.pools.filter(p => lines[p.id]).map(p => `${p.name} ${lines[p.id]}`).join("、")}`;
+      if (id){ Object.assign(m, v); log("修改：" + desc); } else { S.moves.push({ id:uid(), t:new Date().toISOString(), ...v }); log(desc); }
+    },
+    f => {
+      f.querySelectorAll("[data-d]").forEach(b => b.onclick = () => { dir = b.dataset.d; f.querySelectorAll("[data-d]").forEach(x => x.setAttribute("aria-pressed", x.dataset.d === dir)); upd(); });
+      f.partyId.onchange = () => { f.querySelector("#newParty").style.display = f.partyId.value === "__new" ? "" : "none"; upd(); };
+      const upd = () => { const pid = f.partyId.value; if (!pid || pid === "__new"){ f.querySelector("#sum").textContent = ""; return; }
+        f.querySelector("#sum").innerHTML = "存檔後這個對象手上：" + S.pools.map(p => { let b = partyBal(pid, p.id); if (id && m.partyId === pid) b -= (m.dir === "out" ? 1 : -1) * num(m.lines[p.id]); b += (dir === "out" ? 1 : -1) * num(f["q_" + p.id].value); return `<span class="dot" style="--c:${esc(p.color)}"></span>${esc(p.name)} <b>${fmtN(b)}</b>`; }).join("　"); };
+      f.querySelectorAll("input").forEach(i => i.addEventListener("input", upd)); upd();
+      if (id) addDel(f, "刪除", () => { S.moves = S.moves.filter(x => x.id !== id); log("刪除一筆進出"); });
+    });
+}
+function dlgParty(id){
+  const p = id ? partyById(id) : { name:"", type:"門市", note:"" };
+  form(`<h3>${id ? "修改對象" : "新增對象"}</h3><div class="two"><div><label>名稱 *</label><input name="name" required value="${esc(p.name)}"></div><div><label>類型</label><select name="type">${TYPES.map(t => `<option ${t === p.type ? "selected" : ""}>${t}</option>`).join("")}</select></div></div>
+    <label>備註</label><input name="note" value="${esc(p.note || "")}">
+    ${id ? `<p class="small muted">目前手上：${S.pools.map(pl => `${esc(pl.name)} ${fmtN(partyBal(id, pl.id))}`).join("、")}</p>` : ""}`,
+    fd => { const v = { name:String(fd.get("name")).trim(), type:fd.get("type"), note:String(fd.get("note")).trim() }; if (!v.name) return false;
+      if (id) Object.assign(p, v); else S.parties.push({ id:uid(), ...v }); },
+    f => { if (id) addDel(f, "刪除對象", () => { S.parties = S.parties.filter(x => x.id !== id); S.moves = S.moves.filter(m => m.partyId !== id); log(`刪除對象 ${p.name}`); }); });
+}
+function dlgPool(id){
+  const p = id ? poolById(id) : { name:"", color:"#2e8c5a", rental:true, opening:0, price:600, rent:"" };
+  form(`<h3>${id ? "修改棧板種類" : "新增棧板種類"}</h3><div class="two"><div><label>名稱 *</label><input name="name" required value="${esc(p.name)}" placeholder="例：綠色租賃板"></div><div><label>顏色</label><input type="color" name="color" value="${esc(p.color)}" style="height:44px;padding:4px"></div></div>
+    <label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" name="rental" style="width:auto" ${p.rental ? "checked" : ""}>這是租賃棧板（遺失要賠）</label>
+    <div class="two"><div><label>期初數量（開始記帳時手上有幾片）</label><input name="opening" inputmode="numeric" value="${num(p.opening)}"></div><div><label>每片賠償價或購買價（元）</label><input name="price" inputmode="numeric" value="${num(p.price)}"></div></div>
+    <label>租金（元／片／天，可留空）</label><input name="rent" inputmode="decimal" value="${p.rent ?? ""}">`,
+    fd => { const v = { name:String(fd.get("name")).trim(), color:fd.get("color"), rental:!!fd.get("rental"), opening:num(fd.get("opening")), price:num(fd.get("price")), rent:fd.get("rent") === "" ? "" : Number(fd.get("rent")) };
+      if (!v.name) return false; if (id){ Object.assign(p, v); log(`修改棧板種類 ${v.name}`); } else { S.pools.push({ id:uid(), ...v }); log(`新增棧板種類 ${v.name}`); } },
+    f => { if (id) addDel(f, "刪除這種棧板", () => { S.pools = S.pools.filter(x => x.id !== id); }); });
+}
+function dlgCount(id){
+  const c = id ? S.counts.find(x => x.id === id) : { date:today(), qty:{}, note:"", joint:false };
+  form(`<h3>實地盤點</h3><label>盤點日期</label><input type="date" name="date" value="${c.date}">
+    <label>實際點到的片數（留空 = 這種沒點）</label><div class="qty">${S.pools.map(p => `<label style="color:var(--ink)"><span class="dot" style="--c:${esc(p.color)}"></span>${esc(p.name)}</label><input name="q_${p.id}" inputmode="numeric" value="${c.qty[p.id] ?? ""}">`).join("")}</div>
+    <label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" name="joint" style="width:auto" ${c.joint ? "checked" : ""}>跟對方（租賃公司或客戶）一起點、雙方簽認</label>
+    <label>備註（誰點的、哪幾個倉）</label><input name="note" value="${esc(c.note)}"><div class="calc" id="cd"></div>`,
+    fd => { const qty = {}; for (const p of S.pools){ const v = fd.get("q_" + p.id); if (v !== "") qty[p.id] = num(v); }
+      const v = { date:fd.get("date") || today(), qty, note:String(fd.get("note")).trim(), joint:!!fd.get("joint") };
+      if (id) Object.assign(c, v); else S.counts.push({ id:uid(), ...v });
+      log(`盤點 ${v.date}：` + S.pools.filter(p => qty[p.id] !== undefined).map(p => `${p.name} ${qty[p.id]}（帳 ${bookQty(p.id, v.date)}）`).join("、")); },
+    f => { const upd = () => { let cost = 0; f.querySelector("#cd").innerHTML = S.pools.map(p => { const v = f["q_" + p.id].value; if (v === "") return ""; const d = num(v) - bookQty(p.id, f.date.value); if (d < 0) cost += -d * num(p.price); return `${esc(p.name)}：帳 ${bookQty(p.id, f.date.value)}，差 <b>${fmtN(d)}</b>`; }).filter(Boolean).join("<br>") + (cost ? `<br>短少賠償約 <b style="color:var(--red)">${money(cost)}</b>` : ""); };
+      f.querySelectorAll("input").forEach(i => i.addEventListener("input", upd)); upd();
+      if (id) addDel(f, "刪除", () => { S.counts = S.counts.filter(x => x.id !== id); }); });
+}
+function dlgStmt(id){
+  const s = id ? S.statements.find(x => x.id === id) : { date:today(), poolId:(S.pools.find(p => p.rental) || S.pools[0] || {}).id, qty:"", note:"" };
+  form(`<h3>租賃公司對帳單</h3><div class="two"><div><label>對帳單日期</label><input type="date" name="date" value="${s.date}"></div><div><label>棧板</label><select name="poolId">${S.pools.map(p => `<option value="${p.id}" ${p.id === s.poolId ? "selected" : ""}>${esc(p.name)}</option>`).join("")}</select></div></div>
+    <label>對方帳上：你名下持有幾片</label><input name="qty" inputmode="numeric" value="${s.qty}"><label>備註</label><input name="note" value="${esc(s.note)}"><div class="calc" id="sd"></div>`,
+    fd => { const v = { date:fd.get("date") || today(), poolId:fd.get("poolId"), qty:num(fd.get("qty")), note:String(fd.get("note")).trim() };
+      if (id) Object.assign(s, v); else S.statements.push({ id:uid(), ...v }); log(`對帳單 ${v.date} ${poolById(v.poolId).name}：對方 ${v.qty}／我方 ${bookQty(v.poolId, v.date)}`); },
+    f => { const upd = () => { const p = poolById(f.poolId.value); if (!p) return; const mine = bookQty(p.id, f.date.value), d = num(f.qty.value) - mine; f.querySelector("#sd").innerHTML = `我方帳 ${mine}，差 <b>${fmtN(d)}</b>${d > 0 ? `，若照賠約 <b style="color:var(--red)">${money(d * num(p.price))}</b>` : ""}`; };
+      f.querySelectorAll("input,select").forEach(i => i.addEventListener("input", upd)); upd();
+      if (id) addDel(f, "刪除", () => { S.statements = S.statements.filter(x => x.id !== id); }); });
+}
+
+/* ---------- 事件 ---------- */
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]"); if (!el || el.closest("dialog")) return;
+  const a = el.dataset.act, id = el.dataset.id;
+  ({ "move-new":() => dlgMove(null, el.dataset.dir), "move-edit":() => dlgMove(id), "mf":() => { moveFilter = el.dataset.f; render(); },
+     "party-new":() => dlgParty(), "party-edit":() => dlgParty(id), "pool-new":() => dlgPool(), "pool-edit":() => dlgPool(id),
+     "count-new":() => dlgCount(), "count-edit":() => dlgCount(id), "stmt-new":() => dlgStmt(), "stmt-edit":() => dlgStmt(id),
+     "setup":() => { tab = "more"; render(); dlgPool(); },
+     "install":() => { deferredInstall.prompt(); deferredInstall.userChoice.finally(() => { deferredInstall = null; render(); }); },
+     "export":() => download(`棧板帳備份-${today()}.json`, JSON.stringify(S, null, 1), "application/json"),
+     "import":() => $("#importFile").click(), "csv":exportMoves, "csv2":exportParties,
+     "demo":() => { if (!S.pools.length || confirm("示範資料會取代目前的資料，確定？")){ S = demo(); save(); tab = "home"; render(); toast("已載入示範資料"); } },
+     "wipe":() => { if (confirm("清除這支手機上的全部資料？建議先匯出備份。") && confirm("真的要清除？無法復原。")){ S = blank(); save(); render(); } } })[a]?.();
+});
+document.addEventListener("change", e => {
+  if (e.target.id === "ageDays"){ S.settings.ageDays = Math.max(1, num(e.target.value) || 14); save(); toast("已儲存"); return; }
+  if (e.target.id !== "importFile" || !e.target.files[0]) return;
+  const rd = new FileReader();
+  rd.onload = () => { try{ const d = JSON.parse(rd.result); if (!Array.isArray(d.pools)) throw 0; if (confirm(`匯入 ${d.moves.length} 筆進出？會取代目前資料。`)){ S = Object.assign(blank(), d); log("匯入備份"); save(); render(); toast("已匯入"); } }catch(err){ toast("這不是棧板帳的備份檔"); } e.target.value = ""; };
+  rd.readAsText(e.target.files[0]);
+});
+function download(name, text, type){ const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+function exportMoves(){
+  const rows = [["日期", "方向", "對象", "類型", ...S.pools.map(p => p.name), "單號車號封條", "備註"]];
+  S.moves.slice().sort((a, b) => a.date.localeCompare(b.date)).forEach(m => { const p = partyById(m.partyId) || {}; rows.push([m.date, m.dir === "out" ? "送出" : "收回", p.name, p.type, ...S.pools.map(pl => num(m.lines[pl.id])), m.ref, m.note]); });
+  download(`棧板進出-${today()}.csv`, "﻿" + rows.map(r => r.map(q).join(",")).join("\r\n"), "text/csv");
+}
+function exportParties(){
+  const rows = [["對象", "類型", ...S.pools.map(p => p.name + "（對方手上）"), "上次收回", "天數"]];
+  S.parties.forEach(p => { const l = partyLastIn(p.id); rows.push([p.name, p.type, ...S.pools.map(pl => partyBal(p.id, pl.id)), l || "", l ? daysSince(l) : ""]); });
+  download(`對象欠板-${today()}.csv`, "﻿" + rows.map(r => r.map(q).join(",")).join("\r\n"), "text/csv");
+}
+
+/* ---------- 示範資料（全部虛構） ---------- */
+function demo(){
+  const d = blank();
+  const G = { id:uid(), name:"綠色租賃板", color:"#2e8c5a", rental:true, opening:900, price:609, rent:0.47 };
+  const R = { id:uid(), name:"紅色租賃板", color:"#c4463a", rental:true, opening:500, price:609, rent:0.47 };
+  const B = { id:uid(), name:"藍色自有塑膠板", color:"#3468b4", rental:false, opening:300, price:500, rent:"" };
+  d.pools = [G, R, B];
+  const P = (name, type) => { const p = { id:uid(), name, type, note:"" }; d.parties.push(p); return p; };
+  const sup1 = P("甲食品廠", "供應商"), sup2 = P("乙飲料廠", "供應商");
+  const r1 = P("北區路線 A", "路線"), r2 = P("北區路線 B", "路線"), r3 = P("南區路線 C", "路線"), st = P("示範門市 12 號", "門市");
+  const pool = P("租賃公司回收站", "租賃公司");
+  const mv = (day, dir, party, lines, ref) => d.moves.push({ id:uid(), t:new Date().toISOString(), date:shift(day), dir, partyId:party.id, lines, ref:ref || "", note:"" });
+  for (let k = -30; k <= -1; k += 3){
+    mv(k, "in", sup1, { [G.id]:40, [R.id]:10 }, "進貨");
+    mv(k, "in", sup2, { [G.id]:20 }, "進貨");
+    mv(k, "out", r1, { [G.id]:22, [B.id]:6 }, "封條 5044");
+    mv(k, "out", r2, { [G.id]:18, [R.id]:4 }, "封條 5044");
+    mv(k, "out", r3, { [G.id]:15, [R.id]:3, [B.id]:4 }, "封條 5044");
+    if (k > -28){ mv(k + 1, "in", r1, { [G.id]:21, [B.id]:6 }); mv(k + 1, "in", r2, { [G.id]:17, [R.id]:4 }); }
+    if (k < -18) mv(k + 2, "in", r3, { [G.id]:13, [R.id]:2, [B.id]:3 });
+  }
+  mv(-20, "out", st, { [G.id]:12 }, "特殊配送");
+  mv(-10, "out", pool, { [G.id]:250, [R.id]:60 }, "退回租賃公司");
+  d.counts.push({ id:uid(), date:shift(-1), qty:{ [G.id]:0, [R.id]:0, [B.id]:0 }, note:"全倉盤點", joint:true });
+  // 讓盤點數字 = 帳上減掉一些短少
+  const c = d.counts[0];
+  S = d; c.qty[G.id] = bookQty(G.id, c.date) - 46; c.qty[R.id] = bookQty(R.id, c.date) - 9; c.qty[B.id] = bookQty(B.id, c.date) - 3;
+  d.statements.push({ id:uid(), date:shift(-1), poolId:G.id, qty:bookQty(G.id, shift(-1)) + 64, note:"月對帳單" });
+  d.log = [{ t:new Date().toISOString(), m:"載入示範資料（全部虛構）" }];
+  return d;
+}
+
+render();
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
