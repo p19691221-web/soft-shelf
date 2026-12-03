@@ -1,0 +1,15 @@
+{
+  "name": "活動宣傳頁",
+  "short_name": "活動宣傳",
+  "description": "填好活動資料，產生可分享的宣傳網頁、宣傳圖、行事曆檔與分享文字。",
+  "lang": "zh-Hant",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fff6e8",
+  "theme_color": "#d6483e",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

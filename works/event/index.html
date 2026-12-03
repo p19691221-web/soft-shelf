@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>活動宣傳頁</title>
+<meta name="description" content="填好活動資料，產生可分享的活動宣傳網頁、宣傳圖、行事曆檔與分享文字。免註冊，活動內容直接存在連結裡。">
+<meta property="og:title" content="活動宣傳頁">
+<meta property="og:description" content="填好活動資料，產生可分享的宣傳網頁與宣傳圖。">
+<meta name="theme-color" content="#d6483e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="活動宣傳">
+<style>
+/* 兩種模式：網址有活動資料時是「宣傳頁」（大標、日期地點、倒數、按鈕）；沒有時是「編輯器」（表單在上、即時預覽在下）。 */
+:root{
+  --bg:#fff6e8; --card:#fffdf8; --ink:#2a1d17; --muted:#7a6a5e; --line:#efdfca;
+  --a:#d6483e; --a-ink:#fff8f0; --b:#ffc85a; --soft:#fbe5d6;
+  --font:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#17110e; --card:#211915; --ink:#f2e8de; --muted:#ab9b8e; --line:#3a2c24; --soft:#3a231c; color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#17110e; --card:#211915; --ink:#f2e8de; --muted:#ab9b8e; --line:#3a2c24; --soft:#3a231c; color-scheme:dark}
+body.t-sea{--a:#1f6f8b;--b:#7fd3c4;--soft:#dcefee}
+body.t-forest{--a:#3b6b3f;--b:#e4c35a;--soft:#e3ecd8}
+body.t-night{--a:#4a3c8c;--b:#ff9f6e;--soft:#e6e1f5}
+@media (prefers-color-scheme:dark){body.t-sea,body.t-forest,body.t-night{--soft:#2a2a2a}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.65;
+  padding:0 max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 40px) max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:720px;margin:0 auto}
+h1,h2,h3{line-height:1.3}
+.muted{color:var(--muted)} .small{font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+button,.btn{font:inherit;font-size:15px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 14px;cursor:pointer;min-height:44px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.primary,button.primary{background:var(--a);border-color:var(--a);color:var(--a-ink);font-weight:700}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.note{font-size:13px;color:var(--muted);border-left:3px solid var(--line);padding-left:10px;margin:12px 0}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60;max-width:90vw}
+#toast.show{opacity:1}
+
+/* 宣傳頁 */
+.hero{margin:0 calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding:calc(env(safe-area-inset-top,0px) + 40px) max(20px,env(safe-area-inset-left,0px)) 36px;background:var(--a);color:var(--a-ink);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-80px;top:-80px;width:260px;height:260px;border-radius:50%;background:var(--b);opacity:.35}
+.hero-in{max-width:720px;margin:0 auto;position:relative;z-index:1}
+.org{font-size:14px;font-weight:700;letter-spacing:.06em;opacity:.9}
+.hero h1{font-size:clamp(32px,8vw,52px);margin:8px 0 6px;font-weight:900;overflow-wrap:anywhere}
+.hero .subt{font-size:18px;margin:0;opacity:.95;overflow-wrap:anywhere}
+.cover{display:block;width:100%;max-height:420px;object-fit:cover;border-radius:16px;margin-top:-20px;position:relative;z-index:2;box-shadow:0 10px 30px rgba(0,0,0,.15)}
+.facts{display:grid;gap:10px}
+.fact{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start}
+.fact svg{width:24px;height:24px;color:var(--a);margin-top:2px}
+.fact b{display:block;font-size:17px}
+.count{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.count div{background:var(--soft);border-radius:12px;padding:10px 4px}
+.count b{display:block;font-size:26px;font-variant-numeric:tabular-nums;color:var(--a)}
+.count span{font-size:12px;color:var(--muted)}
+.hl{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.hl li{background:var(--soft);border-radius:12px;padding:10px 14px;font-weight:700;overflow-wrap:anywhere}
+.desc{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.big{width:100%;font-size:18px;min-height:54px}
+.foot{text-align:center;font-size:13px;color:var(--muted);margin-top:24px}
+
+/* 編輯器 */
+.ed-head{padding:calc(env(safe-area-inset-top,0px) + 20px) 0 4px}
+.ed-head h1{margin:0;font-size:24px}
+label{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
+input,select,textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+textarea{min-height:90px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:420px){.two{grid-template-columns:1fr}}
+.themes{display:flex;gap:8px;flex-wrap:wrap}
+.themes button{min-height:38px;padding:4px 12px;font-size:14px}
+.themes button i{display:inline-block;width:16px;height:16px;border-radius:50%}
+.themes button[aria-pressed="true"]{outline:3px solid var(--ink)}
+.preview{border:2px dashed var(--line);border-radius:18px;padding:0 12px 12px;margin-top:16px;overflow:hidden}
+.preview .hero{margin:0 -12px;padding:28px 20px 28px}
+.stick{position:sticky;bottom:0;background:var(--bg);padding:10px 0 calc(env(safe-area-inset-bottom,0px) + 10px);border-top:1px solid var(--line);z-index:10}
+.stick .actions{margin:0}
+pre.msg{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;font-size:14px;margin:0}
+dialog{border:0;border-radius:16px;padding:0;width:min(560px,calc(100vw - 20px));max-height:calc(100dvh - 24px);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog .in{padding:16px}
+dialog img{width:100%;border-radius:10px;border:1px solid var(--line)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<dialog id="dlg"><div class="in" id="dlgIn"></div></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+const safeUrl = u => { try{ const x = new URL(String(u || "").trim()); return x.protocol === "https:" || x.protocol === "http:" ? x.href : ""; }catch{ return ""; } };
+function toast(x){ const el = $("#toast"); el.textContent = x; el.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("show"), 2000); }
+async function copy(x){ try{ await navigator.clipboard.writeText(x); toast("已複製"); }catch(e){ prompt("請複製：", x); } }
+const THEMES = { sunset:["暖陽", "#d6483e", "#ffc85a"], sea:["海洋", "#1f6f8b", "#7fd3c4"], forest:["森林", "#3b6b3f", "#e4c35a"], night:["夜幕", "#4a3c8c", "#ff9f6e"] };
+const TZ = (() => { try{ return Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Taipei"; }catch{ return "Asia/Taipei"; } })();
+const FIELDS = ["title", "sub", "org", "start", "end", "tz", "place", "addr", "online", "price", "cap", "signup", "contact", "desc", "hl", "img", "theme"];
+const blank = () => ({ title:"", sub:"", org:"", start:"", end:"", tz:TZ, place:"", addr:"", online:"", price:"免費", cap:"", signup:"", contact:"", desc:"", hl:"", img:"", theme:"sunset" });
+
+/* ---------- 連結編碼：JSON → 壓縮 → base64url ---------- */
+const b64u = bytes => { let s = ""; bytes.forEach(b => s += String.fromCharCode(b)); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
+const unb64u = str => { const s = atob(str.replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(s, c => c.charCodeAt(0)); };
+async function pipe(bytes, stream){ return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer()); }
+function pack(ev){ const o = {}; FIELDS.forEach(k => { if (ev[k]) o[k] = ev[k]; }); return o; }
+async function encode(ev){
+  const raw = new TextEncoder().encode(JSON.stringify(pack(ev)));
+  if ("CompressionStream" in window){ try{ return "z" + b64u(await pipe(raw, new CompressionStream("deflate-raw"))); }catch(e){} }
+  return "b" + b64u(raw);
+}
+async function decode(s){
+  const kind = s[0], bytes = unb64u(s.slice(1));
+  const raw = kind === "z" ? await pipe(bytes, new DecompressionStream("deflate-raw")) : bytes;
+  const o = JSON.parse(new TextDecoder().decode(raw));
+  const ev = blank(); FIELDS.forEach(k => { if (typeof o[k] === "string") ev[k] = o[k].slice(0, k === "desc" ? 2000 : 400); });
+  if (!THEMES[ev.theme]) ev.theme = "sunset";
+  return ev;
+}
+const baseUrl = () => location.href.split("#")[0].split("?")[0];
+
+/* ---------- 時間 ---------- */
+// 輸入的是主辦者所在時區的當地時間；換算成絕對時間時用主辦者時區的偏移
+function tzOffsetMin(tz, local){ try{ const d = new Date(local + ":00Z"); const p = new Intl.DateTimeFormat("en-US", { timeZone:tz, hourCycle:"h23", year:"numeric", month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit" }).formatToParts(d); const g = t => +p.find(x => x.type === t).value; return (Date.UTC(g("year"), g("month") - 1, g("day"), g("hour"), g("minute")) - d.getTime()) / 60000; }catch{ return 480; } }
+function toDate(local, tz){ if (!local) return null; const d = new Date(local + ":00Z"); return new Date(d.getTime() - tzOffsetMin(tz, local) * 60000); }
+const WD = "日一二三四五六";
+function fmtWhen(ev){
+  if (!ev.start) return "";
+  const [d, t] = ev.start.split("T"), [y, m, dd] = d.split("-").map(Number), wd = WD[new Date(Date.UTC(y, m - 1, dd)).getUTCDay()];
+  let s = `${y}/${m}/${dd}（${wd}）${t}`;
+  if (ev.end){ const [d2, t2] = ev.end.split("T"); s += d2 === d ? `–${t2}` : ` – ${d2.replace(/-/g, "/")} ${t2}`; }
+  if (ev.tz && ev.tz !== "Asia/Taipei") s += `（${ev.tz}）`;
+  return s;
+}
+function icsText(ev){
+  const st = toDate(ev.start, ev.tz), en = ev.end ? toDate(ev.end, ev.tz) : new Date(st.getTime() + 2 * 3600000);
+  const f = d => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const e = s => String(s || "").replace(/\\/g, "\\\\").replace(/\n/g, "\\n").replace(/[,;]/g, m => "\\" + m);
+  const loc = [ev.place, ev.addr].filter(Boolean).join(" ") || ev.online;
+  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//soft-shelf//event//ZH", "BEGIN:VEVENT", `UID:${f(st)}-${Math.random().toString(36).slice(2)}@soft-shelf`, `DTSTAMP:${f(new Date())}`, `DTSTART:${f(st)}`, `DTEND:${f(en)}`,
+    `SUMMARY:${e(ev.title)}`, `LOCATION:${e(loc)}`, `DESCRIPTION:${e((ev.sub ? ev.sub + "\n" : "") + location.href)}`, "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+}
+function download(name, data, type){ const a = document.createElement("a"); a.href = typeof data === "string" && data.startsWith("data:") ? data : URL.createObjectURL(new Blob([data], { type })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 500); }
+
+/* ---------- 宣傳頁（預覽與正式共用） ---------- */
+const IC = {
+  when:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+  where:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+  online:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>',
+  price:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>',
+  people:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2 .7 3 2.6 3 6"/></svg>',
+  contact:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v12H8l-4 3z"/></svg>'
+};
+function pageHtml(ev, isPreview){
+  const hls = ev.hl.split("\n").map(s => s.trim()).filter(Boolean).slice(0, 6);
+  const img = safeUrl(ev.img), signup = safeUrl(ev.signup), online = safeUrl(ev.online);
+  const mapQ = ev.addr || ev.place;
+  const fact = (ic, label, val, extra) => val ? `<div class="fact">${IC[ic]}<div><span class="small muted">${label}</span><b>${val}</b>${extra || ""}</div></div>` : "";
+  return `<header class="hero"><div class="hero-in">${ev.org ? `<div class="org">${esc(ev.org)}</div>` : ""}<h1>${esc(ev.title || "活動名稱")}</h1>${ev.sub ? `<p class="subt">${esc(ev.sub)}</p>` : ""}</div></header>
+  <div class="wrap">
+  ${img ? `<img class="cover" src="${esc(img)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}
+  <div class="card"><div class="facts">
+    ${fact("when", "時間", esc(fmtWhen(ev)))}
+    ${fact("where", "地點", esc(ev.place), ev.addr ? `<span class="small">${esc(ev.addr)}</span>` : "")}
+    ${fact("online", "線上參加", online ? `<a href="${esc(online)}" target="_blank" rel="noopener nofollow">${esc(new URL(online).host)}</a>` : "")}
+    ${fact("price", "費用", esc(ev.price))}
+    ${fact("people", "名額", esc(ev.cap))}
+    ${fact("contact", "聯絡", esc(ev.contact))}
+  </div></div>
+  ${ev.start ? `<div class="card" id="countCard"><div class="count" id="count"><div><b>–</b><span>天</span></div><div><b>–</b><span>時</span></div><div><b>–</b><span>分</span></div><div><b>–</b><span>秒</span></div></div></div>` : ""}
+  ${hls.length ? `<div class="card"><h2 style="margin:0 0 10px;font-size:18px">活動亮點</h2><ul class="hl">${hls.map(h => `<li>${esc(h)}</li>`).join("")}</ul></div>` : ""}
+  ${ev.desc ? `<div class="card"><h2 style="margin:0 0 6px;font-size:18px">活動介紹</h2><p class="desc">${esc(ev.desc)}</p></div>` : ""}
+  <div class="actions" style="display:grid;gap:8px">
+    ${signup ? `<a class="btn primary big" href="${esc(signup)}" target="_blank" rel="noopener nofollow">立即報名</a>` : ""}
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      ${ev.start ? `<button data-a="ics">加入行事曆</button>` : ""}
+      ${mapQ ? `<a class="btn" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQ)}" target="_blank" rel="noopener">看地圖</a>` : ""}
+      <button data-a="line">用 LINE 分享</button>
+      <button data-a="copylink">複製連結</button>
+      <button data-a="poster">下載宣傳圖</button>
+      ${isPreview ? "" : `<a class="btn" href="${esc(baseUrl())}">我也要做一頁</a>`}
+    </div>
+  </div>
+  <p class="foot">活動內容由主辦者提供，報名與付款前請自行確認主辦單位。<br>活動宣傳頁・小軟體收藏館</p>
+  </div>`;
+}
+let countTimer = null;
+function startCount(ev){
+  clearInterval(countTimer);
+  const el = $("#count"); if (!el || !ev.start) return;
+  const st = toDate(ev.start, ev.tz), en = ev.end ? toDate(ev.end, ev.tz) : new Date(st.getTime() + 2 * 3600000);
+  const tick = () => { const now = Date.now();
+    if (now >= en){ el.outerHTML = `<p style="margin:0;text-align:center;font-weight:700" class="muted">活動已結束，謝謝參與</p>`; clearInterval(countTimer); return; }
+    if (now >= st){ el.outerHTML = `<p style="margin:0;text-align:center;font-weight:700;color:var(--a)">活動進行中</p>`; clearInterval(countTimer); return; }
+    let s = Math.floor((st - now) / 1000); const v = [Math.floor(s / 86400), Math.floor(s % 86400 / 3600), Math.floor(s % 3600 / 60), s % 60];
+    el.querySelectorAll("b").forEach((b, i) => b.textContent = i ? String(v[i]).padStart(2, "0") : v[i]); };
+  tick(); countTimer = setInterval(tick, 1000);
+}
+function shareText(ev, url){
+  return [`【${ev.title}】`, ev.sub, ev.start ? `🗓 ${fmtWhen(ev)}` : "", ev.place ? `📍 ${ev.place}` : (ev.online ? "💻 線上活動" : ""), ev.price ? `💰 ${ev.price}` : "",
+    ...ev.hl.split("\n").map(s => s.trim()).filter(Boolean).slice(0, 3).map(s => `・${s}`), "", `活動資訊與報名：${url}`].filter((x, i, a) => x !== "" || (i > 0 && a[i - 1] !== "")).join("\n");
+}
+
+/* ---------- 宣傳圖 1080×1350 ---------- */
+function wrap(ctx, text, maxW){ const out = []; let line = ""; for (const ch of String(text)){ if (ch === "\n"){ out.push(line); line = ""; continue; } if (ctx.measureText(line + ch).width > maxW && line){ out.push(line); line = ch; } else line += ch; } if (line) out.push(line); return out; }
+function poster(ev){
+  const [, A, B] = THEMES[ev.theme] || THEMES.sunset, W = 1080, H = 1350;
+  const c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
+  const F = '"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+  x.fillStyle = A; x.fillRect(0, 0, W, H);
+  x.globalAlpha = .35; x.fillStyle = B; x.beginPath(); x.arc(W - 40, 80, 300, 0, 7); x.fill(); x.beginPath(); x.arc(60, H - 40, 220, 0, 7); x.fill(); x.globalAlpha = 1;
+  x.fillStyle = "#fff8f0"; x.textBaseline = "alphabetic";
+  let y = 150;
+  if (ev.org){ x.font = `700 34px ${F}`; x.fillText(ev.org, 80, y); y += 40; }
+  let fs = 110; let lines;
+  do { x.font = `900 ${fs}px ${F}`; lines = wrap(x, ev.title || "活動名稱", W - 160); fs -= 6; } while (lines.length > 3 && fs > 56);
+  y += fs * .95; lines.slice(0, 3).forEach(l => { x.fillText(l, 80, y); y += fs * 1.18; });
+  if (ev.sub){ x.font = `500 40px ${F}`; x.globalAlpha = .95; wrap(x, ev.sub, W - 160).slice(0, 2).forEach(l => { x.fillText(l, 80, y + 6); y += 56; }); x.globalAlpha = 1; }
+  // 資訊卡
+  const top = Math.max(y + 40, 640);
+  x.fillStyle = "#fffdf8"; x.beginPath(); x.roundRect(60, top, W - 120, H - top - 60, 36); x.fill();
+  let cy = top + 80; x.fillStyle = "#2a1d17";
+  const row = (label, val) => { if (!val) return; x.font = `700 30px ${F}`; x.fillStyle = A; x.fillText(label, 110, cy); x.fillStyle = "#2a1d17"; x.font = `700 42px ${F}`; const ls = wrap(x, val, W - 220 - 150).slice(0, 2); ls.forEach((l, i) => x.fillText(l, 260, cy + i * 54)); cy += Math.max(1, ls.length) * 54 + 34; };
+  row("時間", fmtWhen(ev)); row("地點", ev.place || (ev.online ? "線上" : "")); row("費用", ev.price);
+  const hls = ev.hl.split("\n").map(s => s.trim()).filter(Boolean).slice(0, 3);
+  if (hls.length && cy < H - 260){ x.strokeStyle = "#efdfca"; x.lineWidth = 3; x.beginPath(); x.moveTo(110, cy - 10); x.lineTo(W - 110, cy - 10); x.stroke(); cy += 40;
+    x.font = `700 36px ${F}`; for (const h of hls){ if (cy > H - 170) break; x.fillStyle = B; x.beginPath(); x.arc(122, cy - 12, 10, 0, 7); x.fill(); x.fillStyle = "#2a1d17"; x.fillText(wrap(x, h, W - 300)[0], 150, cy); cy += 56; } }
+  x.fillStyle = A; x.font = `700 32px ${F}`; x.textAlign = "center"; x.fillText(ev.signup ? "報名與詳情請見貼文連結" : (ev.contact ? `聯絡：${ev.contact}` : "詳情請見貼文連結"), W / 2, H - 110);
+  return c.toDataURL("image/png");
+}
+
+/* ---------- 共用按鈕 ---------- */
+async function onAction(a, ev, url){
+  if (a === "ics") download(`${ev.title || "活動"}.ics`, icsText(ev), "text/calendar");
+  else if (a === "line") open(`https://line.me/R/share?text=${encodeURIComponent(shareText(ev, url))}`, "_blank", "noopener");
+  else if (a === "copylink") copy(url);
+  else if (a === "poster"){ const d = poster(ev); $("#dlgIn").innerHTML = `<h3 style="margin:0 0 8px">宣傳圖</h3><img src="${d}" alt="宣傳圖"><div class="actions"><button data-x>關閉</button><button class="primary" data-dl>下載</button></div><p class="note">1080×1350，適合脆、IG、FB。活動連結請放在貼文裡。</p>`;
+    $("#dlgIn [data-x]").onclick = () => $("#dlg").close(); $("#dlgIn [data-dl]").onclick = () => download(`${ev.title || "活動"}-宣傳圖.png`, d); $("#dlg").showModal(); }
+}
+
+/* ---------- 正式宣傳頁 ---------- */
+async function showPage(code){
+  let ev; try{ ev = await decode(code); }catch(e){ $("#app").innerHTML = `<div class="wrap"><div class="card" style="margin-top:40px"><b>這個活動連結不完整</b><p>可能是複製時少了一段。請向分享給你的人重新要一次連結。</p><a class="btn primary" href="${esc(baseUrl())}">自己做一頁</a></div></div>`; return; }
+  document.body.className = "t-" + ev.theme;
+  document.title = ev.title ? `${ev.title}｜活動` : "活動";
+  document.querySelector('meta[name="theme-color"]').content = THEMES[ev.theme][1];
+  $("#app").innerHTML = pageHtml(ev, false);
+  $("#app").onclick = e => { const b = e.target.closest("[data-a]"); if (b) onAction(b.dataset.a, ev, location.href); };
+  startCount(ev);
+}
+
+/* ---------- 編輯器 ---------- */
+const DKEY = "event-draft-v1";
+function loadDraft(){ try{ const d = JSON.parse(localStorage.getItem(DKEY)); if (d) return Object.assign(blank(), d); }catch(e){} return blank(); }
+function saveDraft(ev){ try{ localStorage.setItem(DKEY, JSON.stringify(ev)); }catch(e){} }
+function demoEv(){
+  const d = new Date(); d.setDate(d.getDate() + 10); const p = n => String(n).padStart(2, "0"); const day = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  return Object.assign(blank(), { title:"週末市集・手作與小農", sub:"二十攤在地小店，帶一個袋子來就好", org:"示範社區發展協會", start:day + "T10:00", end:day + "T17:00", place:"示範公園大草坪", addr:"高雄市苓雅區（示範地址）",
+    price:"免費入場", cap:"不限", contact:"LINE：market-demo", desc:"這是示範內容。\n市集現場有手作、咖啡、小農蔬果與親子活動，下午兩點有街頭音樂。\n雨天改到旁邊活動中心舉行。",
+    hl:"20 攤在地手作與小農\n下午兩點街頭音樂\n自備購物袋送小禮物", theme:"sunset" });
+}
+function showEditor(){
+  let ev = loadDraft();
+  document.body.className = "t-" + ev.theme;
+  const tz = ev.tz || TZ;
+  $("#app").innerHTML = `<div class="wrap"><div class="ed-head"><h1>活動宣傳頁</h1><p class="muted" style="margin:4px 0 0">填好下面的資料，產生一個可以分享的活動網頁、一張宣傳圖和一段分享文字。不用註冊，活動內容直接存在連結裡。</p></div>
+  <form id="f" class="card" autocomplete="off">
+    <label>活動名稱 *</label><input name="title" maxlength="60" required>
+    <label>一句話副標</label><input name="sub" maxlength="80" placeholder="例：二十攤在地小店，帶一個袋子來就好">
+    <label>主辦單位</label><input name="org" maxlength="40">
+    <div class="two"><div><label>開始時間 *</label><input type="datetime-local" name="start" required></div><div><label>結束時間</label><input type="datetime-local" name="end"></div></div>
+    <div class="two"><div><label>地點名稱</label><input name="place" maxlength="60" placeholder="例：○○公園大草坪"></div><div><label>地址（用來開地圖）</label><input name="addr" maxlength="100"></div></div>
+    <label>線上參加連結（實體活動可留空）</label><input name="online" inputmode="url" placeholder="https://">
+    <div class="two"><div><label>費用</label><input name="price" maxlength="40" placeholder="例：免費、300 元"></div><div><label>名額</label><input name="cap" maxlength="30" placeholder="例：限 30 人"></div></div>
+    <div class="two"><div><label>報名連結</label><input name="signup" inputmode="url" placeholder="Google 表單、Accupass…"></div><div><label>聯絡方式</label><input name="contact" maxlength="60" placeholder="例：LINE ID、電話"></div></div>
+    <label>活動亮點（一行一個，最多 6 個）</label><textarea name="hl" maxlength="300"></textarea>
+    <label>活動介紹</label><textarea name="desc" maxlength="1500"></textarea>
+    <label>封面圖片網址（選填，https 開頭）</label><input name="img" inputmode="url" placeholder="https://">
+    <label>配色</label><div class="themes">${Object.entries(THEMES).map(([k, [n, a, b]]) => `<button type="button" data-t="${k}"><i style="background:linear-gradient(135deg,${a} 50%,${b} 50%)"></i>${n}</button>`).join("")}</div>
+    <p class="small muted" style="margin:12px 0 0">時區：${esc(tz)}。草稿只存在這支手機。</p>
+  </form>
+  <div class="actions"><button data-e="demo">填入示範內容</button><button data-e="clear">清空</button></div>
+  <h2 style="font-size:18px;margin:24px 0 0">預覽</h2><div class="preview" id="pv"></div>
+  <p class="note">連結很長是正常的，活動內容都在裡面。改了內容要重新產生連結，舊連結不會跟著變。宣傳頁上的報名連結由你提供，請確認正確。</p>
+  </div>
+  <div class="stick"><div class="wrap"><div class="actions" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+    <button class="primary" data-e="publish">產生分享連結</button><button data-e="poster">宣傳圖</button><button data-e="text">分享文字</button></div></div></div>`;
+  const f = $("#f");
+  const fill = () => { FIELDS.forEach(k => { if (f[k]) f[k].value = ev[k] || ""; }); f.querySelectorAll("[data-t]").forEach(b => b.setAttribute("aria-pressed", b.dataset.t === ev.theme)); };
+  const read = () => { FIELDS.forEach(k => { if (f[k]) ev[k] = f[k].value.trim(); }); ev.tz = tz; };
+  const preview = () => { read(); saveDraft(ev); document.body.className = "t-" + ev.theme; $("#pv").innerHTML = pageHtml(ev, true); startCount(ev); };
+  fill(); preview();
+  f.addEventListener("input", () => { clearTimeout(f._t); f._t = setTimeout(preview, 250); });
+  f.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { ev.theme = b.dataset.t; f.querySelectorAll("[data-t]").forEach(x => x.setAttribute("aria-pressed", x === b)); preview(); });
+  const ready = () => { read(); if (!ev.title){ toast("請填活動名稱"); f.title.focus(); return false; } if (!ev.start){ toast("請填開始時間"); f.start.focus(); return false; } if (ev.end && ev.end < ev.start){ toast("結束時間比開始早"); return false; } return true; };
+  $("#pv").onclick = async e => { const b = e.target.closest("[data-a]"); if (!b) return; if (b.dataset.a !== "poster" && !ready()) return; onAction(b.dataset.a, ev, baseUrl() + "#e=" + await encode(ev)); };
+  document.querySelector(".stick").onclick = async e => {
+    const b = e.target.closest("[data-e]"); if (!b || !ready()) return;
+    const url = baseUrl() + "#e=" + await encode(ev);
+    if (b.dataset.e === "publish"){
+      $("#dlgIn").innerHTML = `<h3 style="margin:0 0 8px">分享連結做好了</h3><p class="small muted" style="margin:0 0 8px">連結長度 ${url.length} 字元。</p>
+        <div class="actions" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><a class="btn primary" href="${esc(url)}" target="_blank" rel="noopener">打開宣傳頁</a><button data-c>複製連結</button>
+        <a class="btn" href="https://line.me/R/share?text=${encodeURIComponent(shareText(ev, url))}" target="_blank" rel="noopener">用 LINE 傳</a><a class="btn" href="https://www.threads.net/intent/post?text=${encodeURIComponent(shareText(ev, url))}" target="_blank" rel="noopener">發到脆</a></div>
+        <div class="actions"><button data-x>關閉</button></div>`;
+      $("#dlgIn [data-c]").onclick = () => copy(url); $("#dlgIn [data-x]").onclick = () => $("#dlg").close(); $("#dlg").showModal();
+    } else if (b.dataset.e === "poster") onAction("poster", ev, url);
+    else if (b.dataset.e === "text"){ const t = shareText(ev, url); $("#dlgIn").innerHTML = `<h3 style="margin:0 0 8px">分享文字</h3><pre class="msg">${esc(t)}</pre><div class="actions"><button data-x>關閉</button><button class="primary" data-c>複製</button></div>`;
+      $("#dlgIn [data-c]").onclick = () => copy(t); $("#dlgIn [data-x]").onclick = () => $("#dlg").close(); $("#dlg").showModal(); }
+  };
+  document.querySelector('[data-e="demo"]').onclick = () => { ev = demoEv(); fill(); preview(); toast("已填入示範內容"); };
+  document.querySelector('[data-e="clear"]').onclick = () => { if (confirm("清空所有欄位？")){ ev = blank(); fill(); preview(); } };
+}
+
+/* ---------- 進入 ---------- */
+function route(){ const m = location.hash.match(/^#e=([A-Za-z0-9_-]+)/); if (m) showPage(m[1]); else showEditor(); }
+addEventListener("hashchange", route);
+route();
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
