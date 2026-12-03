@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AI 找得到你嗎</title>
+<meta name="description" content="店家自我檢查在 AI 搜尋裡有多清楚：健檢、產生 AI 讀得懂的店家資料、實際比較各家 AI 有沒有提到你、說得對不對。資料只存在自己的手機。">
+<meta property="og:title" content="AI 找得到你嗎">
+<meta property="og:description" content="健檢、產生 AI 讀得懂的店家資料、比較各家 AI 有沒有提到你。">
+<meta name="theme-color" content="#1e5c6e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AI找得到">
+<style>
+/* 三個分頁：健檢（是非題→分數與先做的事）、店家資料（表單→結構化資料、介紹文字、常見問答）、AI 比較（問題×AI 的格子：出現、位置、正確）。 */
+:root{
+  --bg:#f1f6f5; --card:#fbfdfc; --ink:#17282d; --muted:#5f7479; --line:#d7e4e2;
+  --a:#1e5c6e; --a-ink:#f1f6f5; --soft:#dcebec;
+  --ok:#2e7a4f; --ok-soft:#dff0e5; --warn:#a8661a; --warn-soft:#f6e7cf; --bad:#b3402e; --bad-soft:#f7e1dc;
+  --font:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1719; --card:#162125; --ink:#e3eef0; --muted:#94a9ae; --line:#26363b; --a:#7fc4d6; --a-ink:#0d1517; --soft:#1d3036;
+  --ok:#7fd1a0; --ok-soft:#1c3226; --warn:#e7a957; --warn-soft:#3a2d18; --bad:#ec8a78; --bad-soft:#3a201b; color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1719; --card:#162125; --ink:#e3eef0; --muted:#94a9ae; --line:#26363b; --a:#7fc4d6; --a-ink:#0d1517; --soft:#1d3036;
+  --ok:#7fd1a0; --ok-soft:#1c3226; --warn:#e7a957; --warn-soft:#3a2d18; --bad:#ec8a78; --bad-soft:#3a201b; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.65;
+  padding:calc(env(safe-area-inset-top,0px) + 8px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 88px) max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:720px;margin:0 auto}
+header{padding:14px 0 4px}
+h1{font-size:24px;margin:0}
+h2{font-size:18px;margin:22px 0 8px}
+.muted{color:var(--muted)} .small{font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap} .between{justify-content:space-between} .grow{flex:1;min-width:0}
+button,.btn{font:inherit;font-size:15px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 12px;cursor:pointer;min-height:42px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button.primary{background:var(--a);border-color:var(--a);color:var(--a-ink);font-weight:700}
+button.danger{color:var(--bad)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chip{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;background:var(--soft);color:var(--a);white-space:nowrap;font-weight:700}
+.chip.ok{background:var(--ok-soft);color:var(--ok)} .chip.warn{background:var(--warn-soft);color:var(--warn)} .chip.bad{background:var(--bad-soft);color:var(--bad)}
+.note{font-size:13px;color:var(--muted);border-left:3px solid var(--line);padding-left:10px;margin:10px 0}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+input,select,textarea{font:inherit;font-size:16px;width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+textarea{min-height:72px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:420px){.two{grid-template-columns:1fr}}
+/* 健檢 */
+.q{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.q:first-child{border-top:0}
+.q b{font-size:15px}
+.q p{margin:2px 0 0;font-size:13px;color:var(--muted)}
+.yn{display:flex;gap:4px}
+.yn button{min-height:36px;padding:4px 10px;font-size:14px}
+.yn button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.score{display:flex;align-items:baseline;gap:8px}
+.score b{font-size:44px;color:var(--a);font-variant-numeric:tabular-nums;line-height:1}
+.fix{border-left:4px solid var(--bad);padding:2px 0 2px 12px;margin:10px 0}
+.fix h4{margin:0;font-size:15px} .fix p{margin:2px 0 0;font-size:14px}
+/* 輸出 */
+pre.out{white-space:pre-wrap;word-break:break-all;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:13px;max-height:280px;overflow:auto;margin:6px 0 0}
+/* 比較 */
+.grid{overflow-x:auto;margin:0 -4px;padding:0 4px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{font-size:12px;color:var(--muted);font-weight:500;padding:6px;border-bottom:2px solid var(--line);text-align:center;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+td{padding:6px;border-bottom:1px solid var(--line);text-align:center}
+td.cell{cursor:pointer;min-width:64px}
+.cv{display:inline-block;min-width:52px;border-radius:8px;padding:2px 6px;font-size:13px;font-weight:700}
+.cv.none{background:var(--line);color:var(--muted)} .cv.top{background:var(--ok-soft);color:var(--ok)} .cv.men{background:var(--soft);color:var(--a)} .cv.miss{background:var(--bad-soft);color:var(--bad)}
+.cv.wrong{outline:2px solid var(--bad)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+.stat b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;color:var(--muted)}
+.pick{display:flex;gap:6px;flex-wrap:wrap}
+.pick button{min-height:38px;font-size:14px;padding:4px 12px;border-radius:999px}
+.pick button[aria-pressed="true"]{background:var(--a);color:var(--a-ink);border-color:var(--a)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);
+  display:grid;grid-template-columns:repeat(4,1fr);padding:4px max(8px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 4px) max(8px,env(safe-area-inset-left,0px))}
+@media (min-width:760px){nav.tabs{left:50%;right:auto;transform:translateX(-50%);width:720px;border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0}}
+nav.tabs button{border:0;background:transparent;flex-direction:column;gap:0;font-size:12px;color:var(--muted);min-height:52px;border-radius:8px}
+nav.tabs button svg{width:22px;height:22px}
+nav.tabs button[aria-current="page"]{color:var(--a);font-weight:700}
+dialog{border:0;border-radius:16px;padding:0;width:min(520px,calc(100vw - 20px));max-height:calc(100dvh - 24px);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog form{padding:16px}
+dialog h3{margin:0 0 6px;font-size:18px}
+.dlg-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px;flex-wrap:wrap}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 76px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60;max-width:90vw}
+#toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap"><header><h1 id="title">AI 找得到你嗎</h1></header><main id="view"></main></div>
+<nav class="tabs" aria-label="分頁">
+  <button data-tab="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg>健檢</button>
+  <button data-tab="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>店家資料</button>
+  <button data-tab="compare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16M15 4v16"/></svg>AI 比較</button>
+  <button data-tab="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>更多</button>
+</nav>
+<dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+/* ---------- 健檢題目：[題目, 說明, 先做, 權重] ---------- */
+const QS = [
+  ["有 Google 商家檔案，而且已經驗證？", "AI 和地圖最常引用這裡的資料。", "到 Google 商家檔案（Google Business Profile）建立或認領你的店，完成驗證。", 3],
+  ["商家檔案的營業時間是最新的，包含公休和特殊假日？", "AI 講錯營業時間，客人白跑一趟。", "每次調整營業時間，第一件事就是改商家檔案；年節前先設定特殊營業時間。", 3],
+  ["店名、地址、電話在各個平台寫法都一樣？", "Google、FB、IG、外送平台寫法不一，AI 可能當成不同的店。", "定一個標準寫法（店名、地址、電話），所有平台照抄。", 2],
+  ["價格或價目表是「文字」，不只是圖片？", "很多 AI 讀不懂圖片裡的菜單和價目表。", "把主要品項和價格用文字寫在商家檔案、網站或貼文裡。", 3],
+  ["有一段文字清楚寫出：賣什麼、在哪一區、適合誰？", "AI 是用文字判斷「這家店符不符合這個問題」。", "用「店家資料」分頁產生一段介紹，貼到商家檔案的商家說明和 FB、IG 簡介。", 2],
+  ["有整理常見問題，例如能不能停車、有沒有素食、可不可以預約？", "客人問 AI 的往往是這些具體條件。", "用「店家資料」分頁寫五題常見問答，放在網站或置頂貼文。", 2],
+  ["最近三個月有新的評論，而且你有回覆？", "評論多、近期有回應，AI 比較常推薦。", "結帳時請滿意的客人留評論；每則評論都簡短回覆。", 2],
+  ["有自己的網站或固定的介紹頁？", "沒有網站也可以，但多一個 AI 讀得到的來源。", "至少有一個固定頁面，並在頁面放上「店家資料」分頁產生的結構化資料。", 1],
+  ["網站或介紹頁有放結構化資料（JSON-LD）？", "這是寫給機器看的店家資料，AI 和搜尋引擎讀得最準。", "把「店家資料」分頁產生的 JSON-LD 貼進網站的 HTML；用網站平台的話，找「自訂程式碼」或「SEO 設定」。", 1],
+  ["你有實際問過 AI，看它怎麼描述你的店？", "不問就不知道它講錯了什麼。", "到「AI 比較」分頁，用三個問題問三家 AI，記下結果。", 2],
+];
+const TYPES = [["LocalBusiness", "一般店家"], ["Restaurant", "餐廳"], ["CafeOrCoffeeShop", "咖啡廳"], ["HairSalon", "美髮"], ["BeautySalon", "美容美甲"], ["HealthAndBeautyBusiness", "健康美容"], ["HomeAndConstructionBusiness", "居家修繕"], ["LodgingBusiness", "住宿"], ["Store", "零售商店"], ["EducationalOrganization", "教室補習"], ["ProfessionalService", "專業服務"]];
+const AIS = ["ChatGPT", "Gemini", "Google AI 模式", "Perplexity", "Copilot", "Claude"];
+const DAYS = [["Mo", "一"], ["Tu", "二"], ["We", "三"], ["Th", "四"], ["Fr", "五"], ["Sa", "六"], ["Su", "日"]];
+
+/* ---------- 資料 ---------- */
+const KEY = "aifind-v1";
+const blankProfile = () => ({ name:"", type:"LocalBusiness", city:"", district:"", street:"", phone:"", url:"", map:"", open:"11:00", close:"20:00", days:["Mo", "Tu", "We", "Th", "Fr", "Sa"], price:"", items:"", what:"", who:"", faq:"", social:"" });
+const blank = () => ({ ans:{}, p:blankProfile(), qs:[], ais:["ChatGPT", "Gemini", "Google AI 模式"], tests:[] });
+let S = load();
+function load(){ try{ const r = JSON.parse(localStorage.getItem(KEY)); if (r && r.ans) return Object.assign(blank(), r, { p:Object.assign(blankProfile(), r.p) }); }catch(e){} return blank(); }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ toast("這個瀏覽器無法儲存"); } }
+const $ = s => document.querySelector(s);
+const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+const today = () => { const d = new Date(); const p = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
+function toast(x){ const el = $("#toast"); el.textContent = x; el.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("show"), 2000); }
+async function copy(x){ try{ await navigator.clipboard.writeText(x); toast("已複製"); }catch(e){ prompt("請複製：", x); } }
+
+/* ---------- 分頁 ---------- */
+let tab = "check";
+document.querySelectorAll("nav.tabs button").forEach(b => b.addEventListener("click", () => { tab = b.dataset.tab; render(); scrollTo(0, 0); }));
+function render(){
+  document.querySelectorAll("nav.tabs button").forEach(b => b.setAttribute("aria-current", b.dataset.tab === tab ? "page" : "false"));
+  $("#title").textContent = { check:"AI 找得到你嗎", profile:"店家資料", compare:"AI 比較", more:"更多" }[tab];
+  $("#view").innerHTML = ({ check:viewCheck, profile:viewProfile, compare:viewCompare, more:viewMore })[tab]();
+  if (tab === "profile") bindProfile();
+}
+
+/* 健檢 */
+function score(){ let s = 0, t = 0, n = 0; QS.forEach((q, i) => { t += q[3]; const a = S.ans[i]; if (a !== undefined){ n++; s += a * q[3]; } }); return { pct:Math.round(s / t * 100), n }; }
+function viewCheck(){
+  const { pct, n } = score();
+  let h = `<p class="muted" style="margin:4px 0 0">客人越來越常直接問 AI：「附近哪家素食好吃？」「週日有開的美髮店？」AI 只推薦幾家，沒被提到就等於不存在。這 ${QS.length} 題檢查 AI 讀不讀得到你的資料。</p>`;
+  h += `<div class="card">${QS.map((q, i) => `<div class="q"><div><b>${esc(q[0])}</b><p>${esc(q[1])}</p></div><div class="yn">${[[1, "是"], [.5, "部分"], [0, "否"]].map(([v, l]) => `<button data-act="ans" data-i="${i}" data-v="${v}" aria-pressed="${S.ans[i] === v}">${l}</button>`).join("")}</div></div>`).join("")}</div>`;
+  if (n){
+    const fixes = QS.map((q, i) => [q, S.ans[i], i]).filter(([, a]) => a !== undefined && a < 1).sort((a, b) => b[0][3] - a[0][3] || a[1] - b[1]);
+    h += `<div class="card"><div class="score"><b>${pct}</b><span>／100　AI 可讀度${n < QS.length ? `（已答 ${n}/${QS.length}）` : ""}</span></div>
+      <p class="small muted" style="margin:6px 0 0">分數只代表資料齊不齊，不代表排名。沒有人能保證 AI 一定推薦你。</p></div>`;
+    if (fixes.length) h += `<h2>先做這幾件（依重要性）</h2><div class="card">${fixes.slice(0, 5).map(([q, a]) => `<div class="fix" style="border-color:${a ? "var(--warn)" : "var(--bad)"}"><h4>${esc(q[0])}</h4><p>${esc(q[2])}</p></div>`).join("")}</div>`;
+    h += `<div class="actions"><button class="primary" data-act="go" data-t="profile">產生店家資料</button><button data-act="go" data-t="compare">實際問 AI</button></div>`;
+  }
+  return h;
+}
+
+/* 店家資料 */
+function viewProfile(){
+  const p = S.p;
+  return `<p class="muted" style="margin:4px 0 0">填一次，產生三樣東西：給網站用的結構化資料、給商家檔案和社群用的介紹文字、常見問答。</p>
+  <form id="pf" class="card" autocomplete="off">
+    <div class="two"><div><label>店名 *</label><input name="name" value="${esc(p.name)}"></div><div><label>類型</label><select name="type">${TYPES.map(([v, l]) => `<option value="${v}" ${p.type === v ? "selected" : ""}>${l}</option>`).join("")}</select></div></div>
+    <div class="two"><div><label>縣市</label><input name="city" value="${esc(p.city)}" placeholder="高雄市"></div><div><label>行政區</label><input name="district" value="${esc(p.district)}" placeholder="苓雅區"></div></div>
+    <label>街道地址</label><input name="street" value="${esc(p.street)}" placeholder="○○路○號">
+    <div class="two"><div><label>電話</label><input name="phone" value="${esc(p.phone)}" inputmode="tel"></div><div><label>網站或介紹頁</label><input name="url" value="${esc(p.url)}" inputmode="url" placeholder="https://"></div></div>
+    <label>Google 地圖連結</label><input name="map" value="${esc(p.map)}" inputmode="url" placeholder="https://maps.app.goo.gl/…">
+    <label>營業日</label><div class="pick" id="days">${DAYS.map(([k, l]) => `<button type="button" data-d="${k}" aria-pressed="${p.days.includes(k)}">${l}</button>`).join("")}</div>
+    <div class="two"><div><label>開門</label><input type="time" name="open" value="${p.open}"></div><div><label>打烊</label><input type="time" name="close" value="${p.close}"></div></div>
+    <label>價位</label><input name="price" value="${esc(p.price)}" placeholder="例：一人 150–300 元">
+    <label>主要品項或服務（一行一個，可寫價格）</label><textarea name="items" placeholder="招牌素食便當 120 元&#10;豆腐料理 80 元">${esc(p.items)}</textarea>
+    <label>特色（一兩句）</label><input name="what" value="${esc(p.what)}" placeholder="例：全素、無五辛，每天現煮">
+    <label>適合誰</label><input name="who" value="${esc(p.who)}" placeholder="例：上班族午餐、全家聚餐">
+    <label>常見問答（一行一題，用「？」隔開問題和答案）</label><textarea name="faq" placeholder="可以停車嗎？附近有公有停車場&#10;可以預約嗎？可以，LINE 預約">${esc(p.faq)}</textarea>
+    <label>社群連結（一行一個）</label><textarea name="social" placeholder="https://www.facebook.com/…">${esc(p.social)}</textarea>
+  </form>
+  <div id="outs"></div>`;
+}
+function readProfile(){ const f = $("#pf"); if (!f) return; ["name", "type", "city", "district", "street", "phone", "url", "map", "open", "close", "price", "items", "what", "who", "faq", "social"].forEach(k => S.p[k] = f[k].value.trim()); save(); }
+const lines = s => String(s || "").split("\n").map(x => x.trim()).filter(Boolean);
+const faqs = p => lines(p.faq).map(l => { const i = l.search(/[？?]/); return i > 0 ? [l.slice(0, i + 1), l.slice(i + 1).trim()] : null; }).filter(x => x && x[1]);
+const okUrl = u => /^https:\/\//.test(u || "");
+function jsonld(p){
+  const o = { "@context":"https://schema.org", "@type":p.type, name:p.name };
+  if (p.what || p.who) o.description = [p.what, p.who ? `適合${p.who}` : ""].filter(Boolean).join("。");
+  if (p.city || p.district || p.street) o.address = { "@type":"PostalAddress", addressCountry:"TW", addressRegion:p.city || undefined, addressLocality:p.district || undefined, streetAddress:p.street || undefined };
+  if (p.phone) o.telephone = p.phone;
+  if (okUrl(p.url)) o.url = p.url;
+  if (okUrl(p.map)) o.hasMap = p.map;
+  if (p.days.length && p.open && p.close) o.openingHoursSpecification = [{ "@type":"OpeningHoursSpecification", dayOfWeek:p.days.map(d => ({ Mo:"Monday", Tu:"Tuesday", We:"Wednesday", Th:"Thursday", Fr:"Friday", Sa:"Saturday", Su:"Sunday" })[d]), opens:p.open, closes:p.close }];
+  if (p.price) o.priceRange = p.price;
+  const its = lines(p.items); if (its.length) o.hasOfferCatalog = { "@type":"OfferCatalog", name:"品項與服務", itemListElement:its.map(t => { const m = t.match(/(\d[\d,]*)\s*元/); return { "@type":"Offer", itemOffered:{ "@type":"Thing", name:t.replace(/\s*\d[\d,]*\s*元.*$/, "") || t }, ...(m ? { price:m[1].replace(/,/g, ""), priceCurrency:"TWD" } : {}) }; }) };
+  const so = lines(p.social).filter(okUrl); if (so.length) o.sameAs = so;
+  const out = [o];
+  const fq = faqs(p); if (fq.length) out.push({ "@context":"https://schema.org", "@type":"FAQPage", mainEntity:fq.map(([q, a]) => ({ "@type":"Question", name:q, acceptedAnswer:{ "@type":"Answer", text:a } })) });
+  return out.map(x => `<script type="application/ld+json">\n${JSON.stringify(x, null, 2)}\n<\/script>`).join("\n");
+}
+function dayText(p){ const ks = DAYS.map(d => d[0]), idx = p.days.map(d => ks.indexOf(d)).sort(); if (idx.length === 7) return "每天"; if (!idx.length) return ""; const runs = []; let s = idx[0], prev = idx[0]; for (const i of idx.slice(1).concat(99)){ if (i !== prev + 1){ runs.push(s === prev ? `週${DAYS[s][1]}` : `週${DAYS[s][1]}至週${DAYS[prev][1]}`); s = i; } prev = i; } return runs.join("、"); }
+function introText(p){
+  const area = [p.city, p.district].filter(Boolean).join("");
+  const its = lines(p.items).slice(0, 5);
+  return [`${p.name}${area ? `位於${area}` : ""}${p.street ? `（${p.city}${p.district}${p.street}）` : ""}。`,
+    p.what ? `${p.what}。` : "", p.who ? `適合${p.who}。` : "",
+    its.length ? `主要品項：${its.join("、")}。` : "", p.price ? `價位：${p.price}。` : "",
+    p.days.length ? `營業時間：${dayText(p)} ${p.open}–${p.close}${p.days.length < 7 ? `，${DAYS.filter(d => !p.days.includes(d[0])).map(d => "週" + d[1]).join("、")}公休` : ""}。` : "",
+    p.phone ? `電話：${p.phone}。` : ""].filter(Boolean).join("");
+}
+function faqText(p){ return faqs(p).map(([q, a]) => `Q：${q}\nA：${a}`).join("\n\n"); }
+function bindProfile(){
+  const f = $("#pf");
+  const out = () => { readProfile(); const p = S.p;
+    if (!p.name){ $("#outs").innerHTML = `<p class="note">填好店名後，下面會出現可以複製的內容。</p>`; return; }
+    const intro = introText(p), fq = faqText(p), js = jsonld(p);
+    $("#outs").innerHTML = `
+      <h2>1. 店家介紹文字</h2><p class="small muted" style="margin:0">貼到 Google 商家檔案的「商家說明」、FB 和 IG 簡介。商家說明上限 750 字，目前 ${intro.length} 字。</p><pre class="out">${esc(intro)}</pre><div class="actions"><button data-c="intro">複製</button></div>
+      ${fq ? `<h2>2. 常見問答</h2><p class="small muted" style="margin:0">放在網站、置頂貼文或商家檔案的問與答。</p><pre class="out">${esc(fq)}</pre><div class="actions"><button data-c="faq">複製</button></div>` : ""}
+      <h2>${fq ? 3 : 2}. 結構化資料（JSON-LD）</h2><p class="small muted" style="margin:0">給有網站的店家：貼進網頁 HTML 的 &lt;head&gt; 或頁尾。沒有網站可以跳過，先把介紹文字和商家檔案顧好。</p><pre class="out">${esc(js)}</pre><div class="actions"><button data-c="js">複製</button></div>
+      <p class="note">名稱、地址、電話要跟 Google 商家檔案寫法一模一樣。資料只存在這支手機。</p>`;
+    $("#outs").querySelectorAll("[data-c]").forEach(b => b.onclick = () => copy({ intro, faq:fq, js }[b.dataset.c]));
+  };
+  f.addEventListener("input", () => { clearTimeout(f._t); f._t = setTimeout(out, 250); });
+  f.querySelectorAll("[data-d]").forEach(b => b.onclick = () => { const d = b.dataset.d; S.p.days = S.p.days.includes(d) ? S.p.days.filter(x => x !== d) : S.p.days.concat(d); b.setAttribute("aria-pressed", S.p.days.includes(d)); out(); });
+  out();
+}
+
+/* AI 比較 */
+const RES = { top:["第一推薦", "top"], men:["有提到", "men"], miss:["沒提到", "miss"] };
+function latest(qid, ai){ const t = S.tests.filter(x => x.q === qid && x.ai === ai).sort((a, b) => b.date.localeCompare(a.date) || b.t - a.t); return t[0] || null; }
+function viewCompare(){
+  let h = `<p class="muted" style="margin:4px 0 0">AI 推薦的是「有沒有被提到」，不是第幾名，而且每次問結果可能不同。用同樣幾個問題，定期問幾家 AI，記下有沒有提到你、資訊對不對。</p>`;
+  h += `<div class="card"><b>要問的問題</b><p class="small muted" style="margin:2px 0 6px">寫成客人真的會問的樣子，不要放店名。</p>
+    ${S.qs.map(q => `<div class="row between" style="padding:6px 0;border-top:1px solid var(--line)"><span class="grow">${esc(q.text)}</span><button data-act="copyq" data-id="${q.id}" style="min-height:32px;padding:2px 10px;font-size:13px">複製</button><button data-act="delq" data-id="${q.id}" class="danger" style="min-height:32px;padding:2px 10px;font-size:13px">刪</button></div>`).join("")}
+    <div class="row" style="margin-top:8px"><input id="newq" class="grow" placeholder="例：高雄苓雅區 素食 午餐 推薦"><button class="primary" data-act="addq">加入</button></div>
+    ${!S.qs.length && S.p.name ? `<div class="actions"><button data-act="suggest">幫我想三個問題</button></div>` : ""}</div>`;
+  h += `<div class="card"><b>要比較的 AI</b><div class="pick" style="margin-top:6px">${AIS.map(a => `<button data-act="ai" data-ai="${esc(a)}" aria-pressed="${S.ais.includes(a)}">${esc(a)}</button>`).join("")}</div></div>`;
+  if (S.qs.length && S.ais.length){
+    let n = 0, hit = 0, top = 0, wrong = 0;
+    S.qs.forEach(q => S.ais.forEach(a => { const t = latest(q.id, a); if (t){ n++; if (t.res !== "miss") hit++; if (t.res === "top") top++; if (t.res !== "miss" && t.wrong) wrong++; } }));
+    h += `<div class="stats"><div class="stat"><b>${n ? Math.round(hit / n * 100) : 0}%</b><span>出現率（${hit}/${n}）</span></div><div class="stat"><b>${top}</b><span>第一推薦</span></div><div class="stat"><b class="${wrong ? "neg" : ""}" style="${wrong ? "color:var(--bad)" : ""}">${wrong}</b><span>提到但資訊有錯</span></div></div>`;
+    h += `<div class="card grid"><table><tr><th>問題</th>${S.ais.map(a => `<th>${esc(a)}</th>`).join("")}</tr>
+      ${S.qs.map(q => `<tr><td style="min-width:9em">${esc(q.text)}</td>${S.ais.map(a => { const t = latest(q.id, a);
+        return `<td class="cell" data-act="test" data-q="${q.id}" data-ai="${esc(a)}">${t ? `<span class="cv ${RES[t.res][1]} ${t.wrong ? "wrong" : ""}">${RES[t.res][0]}</span><br><span class="small muted">${t.date.slice(5).replace("-", "/")}</span>` : `<span class="cv none">＋記錄</span>`}</td>`; }).join("")}</tr>`).join("")}</table></div>
+      <p class="note">點格子記錄這次的結果。紅框 = AI 提到你，但時間、地址或價格講錯，這種最優先處理。改完資料後隔一兩週再問一次，看有沒有變。</p>`;
+    const hist = S.tests.slice().sort((a, b) => b.date.localeCompare(a.date) || b.t - a.t).slice(0, 30);
+    if (hist.length) h += `<h2>紀錄</h2><div class="card">${hist.map(t => { const q = S.qs.find(x => x.id === t.q); return `<div style="padding:6px 0;border-top:1px solid var(--line);font-size:14px"><span class="muted">${t.date.slice(5).replace("-", "/")}</span>　${esc(t.ai)}・${esc(q ? q.text : "（已刪除的問題）")}　<span class="cv ${RES[t.res][1]}">${RES[t.res][0]}</span>${t.wrong ? `　<span class="chip bad">錯：${esc(t.wrong)}</span>` : ""}${t.note ? `<br><span class="small muted">${esc(t.note)}</span>` : ""}</div>`; }).join("")}</div>`;
+  }
+  return h;
+}
+function dlgTest(qid, ai){
+  const q = S.qs.find(x => x.id === qid); let res = "men";
+  const f = $("#dlgForm");
+  f.innerHTML = `<h3>${esc(ai)}</h3><p class="small muted" style="margin:0 0 8px">問題：${esc(q.text)}</p>
+    <div class="actions" style="margin:0 0 6px"><button type="button" data-cq>複製問題</button></div>
+    <label>結果</label><div class="pick" id="res">${Object.entries(RES).map(([k, [l]]) => `<button type="button" data-r="${k}" aria-pressed="${k === res}">${l}</button>`).join("")}</div>
+    <label>講錯了什麼（沒錯就留空）</label><input name="wrong" placeholder="例：營業時間說成到晚上九點">
+    <label>備註（例如推薦了哪幾家）</label><input name="note">
+    <label>日期</label><input type="date" name="date" value="${today()}">
+    <div class="dlg-actions"><button type="button" data-x>取消</button><button class="primary" type="submit">儲存</button></div>`;
+  f.querySelectorAll("[data-r]").forEach(b => b.onclick = () => { res = b.dataset.r; f.querySelectorAll("[data-r]").forEach(x => x.setAttribute("aria-pressed", x === b)); });
+  f.querySelector("[data-cq]").onclick = () => copy(q.text);
+  f.querySelector("[data-x]").onclick = () => $("#dlg").close();
+  f.onsubmit = e => { e.preventDefault(); S.tests.push({ id:uid(), t:Date.now(), q:qid, ai, res, wrong:res === "miss" ? "" : f.wrong.value.trim(), note:f.note.value.trim(), date:f.date.value || today() }); save(); $("#dlg").close(); render(); };
+  $("#dlg").showModal();
+}
+function suggestQs(){
+  const p = S.p, area = p.district || p.city || "附近", tl = (TYPES.find(t => t[0] === p.type) || [, "店家"])[1];
+  const first = lines(p.items)[0] ? lines(p.items)[0].replace(/\s*\d[\d,]*\s*元.*$/, "") : tl;
+  return [`${p.city}${p.district} ${tl} 推薦`, `${area}有什麼好的${first}？`, `${area} 週${DAYS.find(d => p.days.includes(d[0]) && d[0] === "Su") ? "日" : "六"}有開的${tl}`];
+}
+
+/* 更多 */
+let deferredInstall = null;
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredInstall = e; if (tab === "more") render(); });
+function viewMore(){
+  const st = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent), and = /android/i.test(navigator.userAgent);
+  return `<div class="card"><h2 style="margin-top:0">說明</h2><p style="margin:0">這個工具只能幫你把資料補齊、看清楚 AI 怎麼描述你。AI 回答裡要推薦誰，由各家 AI 自己決定，沒有人能保證排名，也不能付錢買。Google 在部分國家的 AI 模式裡有標示「贊助」的廣告，那是另一回事。</p></div>
+    <div class="card"><h2 style="margin-top:0">加到桌面</h2>${st ? `<p class="muted">已經從桌面圖示開啟。</p>` : deferredInstall ? `<button class="primary" data-act="install">加到桌面</button>` : `<p>${ios ? "iPhone：用 Safari 開，按「分享」→「加入主畫面」。" : and ? "Android：瀏覽器右上角「⋮」→「加到主畫面」。" : "電腦：Chrome 或 Edge 網址列右邊的「安裝」圖示。"}</p>`}</div>
+    <div class="card"><h2 style="margin-top:0">資料</h2><p class="note">健檢答案、店家資料和比較紀錄只存在這支手機的瀏覽器。</p>
+      <div class="actions"><button data-act="csv">比較紀錄 CSV</button><button data-act="demo">載入示範資料</button><button class="danger" data-act="wipe">清除全部</button></div></div>
+    <p class="small muted" style="text-align:center">AI 找得到你嗎・小軟體收藏館</p>`;
+}
+function demo(){
+  const d = blank();
+  d.ans = { 0:1, 1:.5, 2:0, 3:0, 4:.5, 5:0, 6:1, 7:0, 8:0, 9:0 };
+  d.p = Object.assign(blankProfile(), { name:"示範蔬食小館", type:"Restaurant", city:"高雄市", district:"苓雅區", street:"示範路 1 號", phone:"07-000-0000", open:"11:00", close:"20:00", days:["Mo", "Tu", "We", "Th", "Fr", "Sa"], price:"一人 120–250 元",
+    items:"招牌素食便當 120 元\n麻油猴頭菇飯 150 元\n豆腐煲 180 元", what:"全素、無五辛，每天現煮", who:"上班族午餐、全家聚餐", faq:"可以停車嗎？對面有公有停車場\n可以預約嗎？可以，用 LINE 預約\n有外送嗎？有，可在外送平台點餐" });
+  const q1 = { id:uid(), text:"高雄苓雅區 素食 午餐 推薦" }, q2 = { id:uid(), text:"苓雅區有什麼好吃的素食便當？" }, q3 = { id:uid(), text:"高雄 週日有開的素食餐廳" };
+  d.qs = [q1, q2, q3];
+  const day = n => { const x = new Date(); x.setDate(x.getDate() - n); return x.toISOString().slice(0, 10); };
+  const T = (q, ai, res, wrong, n) => d.tests.push({ id:uid(), t:Date.now() - n, q:q.id, ai, res, wrong:wrong || "", note:"", date:day(n) });
+  T(q1, "ChatGPT", "men", "", 3); T(q1, "Gemini", "miss", "", 3); T(q1, "Google AI 模式", "top", "", 3);
+  T(q2, "ChatGPT", "miss", "", 2); T(q2, "Gemini", "men", "說週日有開（其實公休）", 2); T(q2, "Google AI 模式", "men", "", 2);
+  T(q3, "ChatGPT", "miss", "", 1); T(q3, "Gemini", "miss", "", 1);
+  return d;
+}
+
+/* ---------- 事件 ---------- */
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]"); if (!el || el.closest("dialog")) return;
+  const a = el.dataset.act;
+  if (a === "ans"){ S.ans[el.dataset.i] = Number(el.dataset.v); save(); const y = scrollY; render(); scrollTo(0, y); }
+  else if (a === "go"){ tab = el.dataset.t; render(); scrollTo(0, 0); }
+  else if (a === "addq"){ const v = $("#newq").value.trim(); if (v){ S.qs.push({ id:uid(), text:v }); save(); render(); } }
+  else if (a === "suggest"){ suggestQs().forEach(t => S.qs.push({ id:uid(), text:t.replace(/\s+/g, " ").trim() })); save(); render(); }
+  else if (a === "copyq") copy((S.qs.find(q => q.id === el.dataset.id) || {}).text || "");
+  else if (a === "delq"){ if (confirm("刪除這個問題和它的紀錄？")){ S.tests = S.tests.filter(t => t.q !== el.dataset.id); S.qs = S.qs.filter(q => q.id !== el.dataset.id); save(); render(); } }
+  else if (a === "ai"){ const v = el.dataset.ai; S.ais = S.ais.includes(v) ? S.ais.filter(x => x !== v) : AIS.filter(x => S.ais.includes(x) || x === v); save(); render(); }
+  else if (a === "test") dlgTest(el.dataset.q, el.dataset.ai);
+  else if (a === "install"){ deferredInstall.prompt(); deferredInstall.userChoice.finally(() => { deferredInstall = null; render(); }); }
+  else if (a === "demo"){ if (confirm("示範資料會取代目前的所有資料，確定？")){ S = demo(); save(); tab = "check"; render(); toast("已載入示範資料"); } }
+  else if (a === "wipe"){ if (confirm("清除健檢、店家資料和比較紀錄？")){ S = blank(); save(); render(); } }
+  else if (a === "csv"){ const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`; const rows = [["日期", "AI", "問題", "結果", "講錯", "備註"]];
+    S.tests.slice().sort((x, y) => x.date.localeCompare(y.date)).forEach(t => rows.push([t.date, t.ai, (S.qs.find(x => x.id === t.q) || {}).text, RES[t.res][0], t.wrong, t.note]));
+    const l = document.createElement("a"); l.href = URL.createObjectURL(new Blob(["﻿" + rows.map(r => r.map(q).join(",")).join("\r\n")], { type:"text/csv" })); l.download = `AI比較-${today()}.csv`; document.body.appendChild(l); l.click(); setTimeout(() => l.remove(), 500); }
+});
+document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "newq"){ e.preventDefault(); document.querySelector('[data-act="addq"]').click(); } });
+render();
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
