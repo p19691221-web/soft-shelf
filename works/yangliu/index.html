@@ -1,0 +1,160 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>洋流推薦館</title><meta property="og:title" content="洋流推薦館"><meta property="og:description" content="選戰結束了，洋流還在流。支持者自發整理的店家、設計師推薦。"><meta property="og:image" content="https://p19691221-web.github.io/soft-shelf/works/yangliu/og.png">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+body{margin:0}
+/* Layout: a deep-sea hero with drifting current lines, then a filter rail and a card grid of recommendations; the submit form sits at the bottom. */
+:root{
+  --bg:#fbf4ec;--surface:#ffffff;--ink:#2b1a0f;--muted:#6e5444;--line:#ecd8c4;
+  --sea:#e2601a;--current:#d9570f;--foam:#fde3cc;--coral:#a8400c;
+  --display:"Noto Serif TC","Songti TC",serif;--body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  --r:14px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b110b;--surface:#2a1a10;--ink:#f7e9dc;--muted:#c9a88f;--line:#4a2f1e;--sea:#8f3a0c;--current:#f08a3c;--foam:#4a2914;--coral:#ff9a55;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1b110b;--surface:#2a1a10;--ink:#f7e9dc;--muted:#c9a88f;--line:#4a2f1e;--sea:#8f3a0c;--current:#f08a3c;--foam:#4a2914;--coral:#ff9a55;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.65}
+.hero{position:relative;overflow:hidden;background:linear-gradient(160deg,var(--sea),#f3923a);color:#fff8f0;margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 3rem);padding-bottom:3rem}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.55}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.hero .wrap{position:relative}
+.eyebrow{font-size:13px;letter-spacing:.18em;color:#ffe6cc}
+h1{font-family:var(--display);font-weight:900;font-size:clamp(40px,8vw,72px);line-height:1.1;margin:.2em 0 .3em;text-wrap:balance}
+.lede{max-width:34em;color:#fff1e2;margin:0}
+.notice{margin-top:1.2rem;display:inline-block;font-size:13px;color:#fff1e2;border:1px solid rgba(255,241,226,.5);border-radius:999px;padding:.3rem .9rem}
+main .wrap{padding-block:2rem 4rem;display:grid;gap:1.6rem}
+.rail{display:grid;gap:.8rem}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem}
+.chip{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:.35rem .95rem;font:inherit;font-size:14px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--current);border-color:var(--current);color:#fff}
+.chip:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.tools{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.tools input,.tools select{font:inherit;padding:.5rem .8rem;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);min-width:0}
+.tools input{flex:1 1 220px}
+.count{color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:1.1rem 1.1rem 1rem;display:grid;gap:.45rem;align-content:start;min-width:0}
+.card .top{display:flex;justify-content:space-between;gap:.5rem;align-items:baseline}
+.kind{font-size:12px;letter-spacing:.08em;color:var(--current);font-weight:700}
+.area{font-size:12px;color:var(--muted)}
+.card h3{font-family:var(--display);font-size:20px;margin:0;line-height:1.3;overflow-wrap:anywhere}
+.card p{margin:0;color:var(--muted);overflow-wrap:anywhere}
+.tags{display:flex;flex-wrap:wrap;gap:.35rem}
+.tag{font-size:12px;background:var(--foam);color:var(--ink);border-radius:6px;padding:.1rem .5rem}
+.badge{font-size:12px;color:var(--coral);font-weight:700}
+.card .foot{display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-top:.3rem}
+.card a{color:var(--current);font-weight:700;text-decoration:none;overflow-wrap:anywhere}
+.card a:hover{text-decoration:underline}
+.del{background:none;border:0;color:var(--muted);font:inherit;font-size:13px;cursor:pointer;padding:.2rem}
+.del:hover{color:var(--coral)}
+.empty{border:1.5px dashed var(--line);border-radius:var(--r);padding:2rem 1.2rem;text-align:center;color:var(--muted)}
+.empty strong{display:block;font-family:var(--display);color:var(--ink);font-size:20px;margin-bottom:.3rem}
+section.submit{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:1.4rem}
+section.submit h2{font-family:var(--display);font-size:26px;margin:0 0 .3rem}
+section.submit .sub{color:var(--muted);margin:0 0 1rem}
+form{display:grid;gap:.9rem;grid-template-columns:1fr 1fr}
+form .full{grid-column:1/-1}
+@media (max-width:620px){form{grid-template-columns:1fr}}
+label{display:grid;gap:.3rem;font-size:14px;font-weight:500;min-width:0}
+form input,form select,form textarea{font:inherit;padding:.55rem .75rem;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+textarea{resize:vertical;min-height:4.5em}
+.check{display:flex;gap:.55rem;align-items:flex-start;font-weight:400;color:var(--muted)}
+.check input{width:auto;margin-top:.35rem}
+.btn{font:inherit;font-weight:700;background:var(--coral);color:#fff;border:0;border-radius:10px;padding:.65rem 1.4rem;cursor:pointer;justify-self:start}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.msg{font-size:14px;color:var(--muted);min-height:1.4em;margin:0}
+.msg.err{color:var(--coral)}
+footer{color:var(--muted);font-size:13px;text-align:center;padding-block:0 3rem}
+@media (prefers-reduced-motion:reduce){.hero canvas{display:none}}
+</style>
+
+</head><body>
+<header class="hero">
+  <canvas id="sea" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div class="eyebrow">2026 台北・洋流延伸</div>
+    <h1>洋流推薦館</h1>
+    <p class="lede">選戰結束了，洋流還在流。這裡收集跟著這股洋流一起出力的店家、設計師、品牌和空間，由大家一則一則推薦進來。</p>
+    <span class="notice">支持者自發整理・非官方，不代表任何候選人或競選團隊</span>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="rail">
+      <div class="chips" id="cats" role="group" aria-label="分類"></div>
+      <div class="tools">
+        <input id="q" type="search" placeholder="搜尋名稱、類型、標籤" aria-label="搜尋">
+        <select id="areaFilter" aria-label="地區"></select>
+        <span class="count" id="count"></span>
+      </div>
+    </div>
+
+    <div id="list" class="grid" aria-live="polite"></div>
+    <div id="empty" class="empty"><strong>還沒有人推薦</strong>知道哪家店、哪位設計師跟著洋流一起出力？用下面的表單推薦第一個。</div>
+    <p class="msg" id="loadMsg"></p>
+
+    <section class="submit" aria-labelledby="subTitle">
+      <h2 id="subTitle">推薦一個</h2>
+      <p class="sub">只推薦公開表態過、或你就是本人的店家與創作者。不要替沒有公開表態的人貼標籤。推薦送出後由館主確認，再出現在上面的列表。</p>
+      <div style="display:flex;flex-wrap:wrap;gap:.8rem;align-items:center"><a class="btn" id="post" target="_blank" rel="noopener" style="text-decoration:none">＋ 送出推薦</a><span class="msg">需要免費的 GitHub 帳號；每則推薦的留言區就是它的 GitHub issue。</span></div>
+    </section>
+  </div>
+</main>
+<footer><div class="wrap">洋流推薦館・內容由推薦者提供，館主保留整理與移除的權利</div></footer>
+
+<script>
+"use strict";
+const OWNER="p19691221-web",REPO="soft-shelf",LABEL="yangliu-listed",KEY="yangliu-v1";
+const CATS=['店家','設計師','品牌作品','空間活動'];
+const AREAS=['中正區','大同區','中山區','松山區','大安區','萬華區','信義區','士林區','北投區','內湖區','南港區','文山區','新北市','其他縣市','線上'];
+const $=id=>document.getElementById(id);
+const state={all:[],cat:'全部',q:'',area:'全部'};
+$('post').href=`https://github.com/${OWNER}/${REPO}/issues/new?template=yangliu.yml`;
+function opt(sel,vals,first){sel.textContent='';const o=document.createElement('option');o.value='全部';o.textContent=first;sel.append(o);for(const v of vals){const x=document.createElement('option');x.value=v;x.textContent=v;sel.append(x);}}
+opt($('areaFilter'),AREAS,'全部地區');
+function chips(){const box=$('cats');box.textContent='';for(const c of ['全部',...CATS]){const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=c;b.setAttribute('aria-pressed',String(state.cat===c));b.onclick=()=>{state.cat=c;chips();render();};box.append(b);}}
+chips();
+$('q').addEventListener('input',e=>{state.q=e.target.value.trim();render();});
+$('areaFilter').addEventListener('change',e=>{state.area=e.target.value;render();});
+function parseForm(body){const out={};for(const p of (body||'').split(/^###\s+/m).slice(1)){const i=p.indexOf('\n');const k=p.slice(0,i).trim();let v=p.slice(i+1).trim();if(v==='_No response_')v='';out[k]=v;}return out;}
+const safeUrl=u=>{try{const x=new URL(String(u||'').trim());return x.protocol==='https:'?x.href:null;}catch{return null;}};
+function toItem(is){const f=parseForm(is.body);return{id:is.number,url:is.html_url,comments:is.comments,at:is.created_at,name:f['名稱']||is.title.replace(/^\[洋流\]\s*/,''),cat:f['分類']||'店家',type:f['類型']||'',area:f['地區']||'',why:f['為什麼推薦']||'',link:safeUrl(f['連結']),tags:(f['標籤']||'').split(/[\s,，、]+/).filter(Boolean).slice(0,5)};}
+function render(){
+  const q=state.q.toLowerCase();
+  const rows=state.all.filter(r=>(state.cat==='全部'||r.cat===state.cat)&&(state.area==='全部'||r.area===state.area)&&(!q||[r.name,r.type,r.why,r.tags.join(' ')].join(' ').toLowerCase().includes(q))).sort((a,b)=>(b.at||'').localeCompare(a.at||''));
+  const list=$('list');list.textContent='';
+  for(const r of rows){
+    const card=document.createElement('article');card.className='card';
+    const top=document.createElement('div');top.className='top';
+    const k=document.createElement('span');k.className='kind';k.textContent=r.cat+(r.type?'・'+r.type:'');
+    const a=document.createElement('span');a.className='area';a.textContent=r.area;top.append(k,a);
+    const h=document.createElement('h3');h.textContent=r.name;card.append(top,h);
+    if(r.why){const p=document.createElement('p');p.textContent=r.why;card.append(p);}
+    if(r.tags.length){const t=document.createElement('div');t.className='tags';for(const g of r.tags){const sp=document.createElement('span');sp.className='tag';sp.textContent=g;t.append(sp);}card.append(t);}
+    const foot=document.createElement('div');foot.className='foot';
+    if(r.link){const l=document.createElement('a');l.href=r.link;l.target='_blank';l.rel='noopener nofollow';l.textContent='前往看看 →';foot.append(l);}else foot.append(document.createElement('span'));
+    const c=document.createElement('a');c.href=r.url;c.target='_blank';c.rel='noopener';c.className='del';c.textContent='留言'+(r.comments?' '+r.comments:'');foot.append(c);
+    card.append(foot);list.append(card);
+  }
+  $('count').textContent=state.all.length?`共 ${rows.length} 則`:'';
+  $('empty').hidden=state.all.length>0;
+  if(state.all.length&&!rows.length){const e=document.createElement('div');e.className='empty';e.style.gridColumn='1/-1';e.textContent='這個條件下沒有推薦，換個分類或地區看看。';list.append(e);}
+}
+async function load(){
+  try{const c=JSON.parse(localStorage.getItem(KEY)||'null');if(c&&Date.now()-c.t<5*60*1000){state.all=c.items;render();return;}}catch(e){}
+  $('loadMsg').textContent='載入中…';
+  try{const data=[];for(let page=1;page<=10;page++){const r=await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/issues?labels=${encodeURIComponent(LABEL)}&state=open&per_page=100&page=${page}`,{headers:{Accept:'application/vnd.github+json'}});if(!r.ok)throw new Error(r.status===403?'rate':'http');const b=await r.json();data.push(...b);if(b.length<100)break;}
+    state.all=data.filter(i=>!i.pull_request).map(toItem);$('loadMsg').textContent='';
+    try{localStorage.setItem(KEY,JSON.stringify({t:Date.now(),items:state.all}));}catch(e){}
+  }catch(e){$('loadMsg').textContent=e.message==='rate'?'讀取次數超過上限，請一小時後再試。':'暫時讀不到推薦資料。';}
+  render();
+}
+render();load();
+/* drifting current lines */
+(()=>{const cv=$('sea');if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const c=cv.getContext('2d');let w,h,t=0;
+function size(){const r=cv.getBoundingClientRect();w=cv.width=r.width*devicePixelRatio;h=cv.height=r.height*devicePixelRatio;}size();addEventListener('resize',size);
+(function draw(){t+=.004;c.clearRect(0,0,w,h);for(let i=0;i<9;i++){c.beginPath();const y0=h*(i+1)/10;c.strokeStyle=`rgba(255,${235-i*6},${210-i*10},${.2+i*.03})`;c.lineWidth=1.5*devicePixelRatio;
+  for(let x=0;x<=w;x+=12){const y=y0+Math.sin(x/w*6.3+t*3+i)*h*.04+Math.sin(x/w*2.1-t*2+i*.7)*h*.03;x?c.lineTo(x,y):c.moveTo(x,y);}c.stroke();}requestAnimationFrame(draw);})();})();
+</script>
+</body></html>

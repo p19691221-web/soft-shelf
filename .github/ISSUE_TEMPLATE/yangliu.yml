@@ -1,0 +1,61 @@
+name: 洋流推薦館投稿
+description: 推薦一個跟著洋流一起出力的店家、設計師、品牌或空間
+title: "[洋流] "
+labels: ["yangliu"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        審核通過後會出現在「洋流推薦館」，這則 issue 底下就是它的留言區。
+        **只推薦公開表態過、或你就是本人的店家與創作者**，不要替沒有公開表態的人貼標籤。不要填私人電話、私人地址。
+  - type: input
+    id: name
+    attributes:
+      label: 名稱
+      placeholder: 店名、設計師名、品牌名
+    validations:
+      required: true
+  - type: dropdown
+    id: cat
+    attributes:
+      label: 分類
+      options: [店家, 設計師, 品牌作品, 空間活動]
+    validations:
+      required: true
+  - type: input
+    id: type
+    attributes:
+      label: 類型
+      placeholder: 例如：咖啡、插畫、選物、服裝
+  - type: dropdown
+    id: area
+    attributes:
+      label: 地區
+      options: [中正區, 大同區, 中山區, 松山區, 大安區, 萬華區, 信義區, 士林區, 北投區, 內湖區, 南港區, 文山區, 新北市, 其他縣市, 線上]
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: 為什麼推薦
+      description: 一兩句就好：他們做了什麼、你喜歡什麼
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: 連結
+      description: 粉專、官網或作品頁（選填），以 https:// 開頭
+      placeholder: https://
+  - type: input
+    id: tags
+    attributes:
+      label: 標籤
+      description: 選填，用空格或逗號分開
+  - type: checkboxes
+    id: ok
+    attributes:
+      label: 確認
+      options:
+        - label: 這個店家或創作者曾公開支持、參與洋流，或者我就是本人
+          required: true
