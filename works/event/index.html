@@ -183,10 +183,10 @@ function pageHtml(ev, isPreview){
       <button data-a="line">用 LINE 分享</button>
       <button data-a="copylink">複製連結</button>
       <button data-a="poster">下載宣傳圖</button>
-      ${isPreview ? "" : `<a class="btn" href="${esc(baseUrl())}">我也要做一頁</a>`}
+      ${isPreview ? "" : `<a class="btn" href="${esc(baseUrl())}board.html">更多活動</a>`}
     </div>
   </div>
-  <p class="foot">活動內容由主辦者提供，報名與付款前請自行確認主辦單位。<br>活動宣傳頁・小軟體收藏館</p>
+  ${isPreview ? "" : `<p class="foot"><a href="${esc(baseUrl())}">我也要做一頁</a></p>`}<p class="foot">活動內容由主辦者提供，報名與付款前請自行確認主辦單位。<br>活動宣傳頁・小軟體收藏館</p>
   </div>`;
 }
 let countTimer = null;
@@ -200,6 +200,11 @@ function startCount(ev){
     let s = Math.floor((st - now) / 1000); const v = [Math.floor(s / 86400), Math.floor(s % 86400 / 3600), Math.floor(s % 3600 / 60), s % 60];
     el.querySelectorAll("b").forEach((b, i) => b.textContent = i ? String(v[i]).padStart(2, "0") : v[i]); };
   tick(); countTimer = setInterval(tick, 1000);
+}
+function boardUrl(ev, url){
+  const q = new URLSearchParams({ template:"event.yml", title:`[活動] ${ev.title}`, name:ev.title, when:(ev.start || "").replace("T", " "),
+    area:ev.place || (ev.online ? "線上" : ""), price:ev.price, org:ev.org, desc:ev.sub || ev.hl.split("\n")[0] || "", link:url });
+  return "https://github.com/p19691221-web/soft-shelf/issues/new?" + q.toString();
 }
 function shareText(ev, url){
   return [`【${ev.title}】`, ev.sub, ev.start ? `🗓 ${fmtWhen(ev)}` : "", ev.place ? `📍 ${ev.place}` : (ev.online ? "💻 線上活動" : ""), ev.price ? `💰 ${ev.price}` : "",
@@ -284,7 +289,7 @@ function showEditor(){
     <label>配色</label><div class="themes">${Object.entries(THEMES).map(([k, [n, a, b]]) => `<button type="button" data-t="${k}"><i style="background:linear-gradient(135deg,${a} 50%,${b} 50%)"></i>${n}</button>`).join("")}</div>
     <p class="small muted" style="margin:12px 0 0">時區：${esc(tz)}。草稿只存在這支手機。</p>
   </form>
-  <div class="actions"><button data-e="demo">填入示範內容</button><button data-e="clear">清空</button></div>
+  <div class="actions"><button data-e="demo">填入示範內容</button><button data-e="clear">清空</button><a class="btn" href="board.html">看活動看板</a></div>
   <h2 style="font-size:18px;margin:24px 0 0">預覽</h2><div class="preview" id="pv"></div>
   <p class="note">連結很長是正常的，活動內容都在裡面。改了內容要重新產生連結，舊連結不會跟著變。宣傳頁上的報名連結由你提供，請確認正確。</p>
   </div>
@@ -306,6 +311,8 @@ function showEditor(){
       $("#dlgIn").innerHTML = `<h3 style="margin:0 0 8px">分享連結做好了</h3><p class="small muted" style="margin:0 0 8px">連結長度 ${url.length} 字元。</p>
         <div class="actions" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><a class="btn primary" href="${esc(url)}" target="_blank" rel="noopener">打開宣傳頁</a><button data-c>複製連結</button>
         <a class="btn" href="https://line.me/R/share?text=${encodeURIComponent(shareText(ev, url))}" target="_blank" rel="noopener">用 LINE 傳</a><a class="btn" href="https://www.threads.net/intent/post?text=${encodeURIComponent(shareText(ev, url))}" target="_blank" rel="noopener">發到脆</a></div>
+        <div class="actions"><a class="btn" style="width:100%" href="${esc(boardUrl(ev, url))}" target="_blank" rel="noopener">放上公開的活動看板</a></div>
+        <p class="small muted" style="margin:6px 0 0">放上看板後，沒收到連結的人也看得到。需要 GitHub 帳號，審核後上架。</p>
         <div class="actions"><button data-x>關閉</button></div>`;
       $("#dlgIn [data-c]").onclick = () => copy(url); $("#dlgIn [data-x]").onclick = () => $("#dlg").close(); $("#dlg").showModal();
     } else if (b.dataset.e === "poster") onAction("poster", ev, url);

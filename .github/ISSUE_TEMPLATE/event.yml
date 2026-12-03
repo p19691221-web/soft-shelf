@@ -1,0 +1,63 @@
+name: 活動看板刊登
+description: 把活動放上公開的活動看板，讓沒有收到連結的人也看得到
+title: "[活動] "
+labels: ["event"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        審核通過後會出現在「活動看板」，這則 issue 底下就是活動的留言區。
+        **請不要填身分證字號、個人帳戶或私人地址**。收費活動請附可查證的主辦單位資訊。
+  - type: input
+    id: name
+    attributes:
+      label: 活動名稱
+    validations:
+      required: true
+  - type: input
+    id: when
+    attributes:
+      label: 開始時間
+      description: 格式 YYYY-MM-DD HH:MM，例如 2026-12-13 10:00
+      placeholder: 2026-12-13 10:00
+    validations:
+      required: true
+  - type: input
+    id: area
+    attributes:
+      label: 地點或地區
+      placeholder: 例如：高雄苓雅區・○○公園／線上
+    validations:
+      required: true
+  - type: input
+    id: price
+    attributes:
+      label: 費用
+      placeholder: 例如：免費、300 元
+  - type: input
+    id: org
+    attributes:
+      label: 主辦單位
+    validations:
+      required: true
+  - type: textarea
+    id: desc
+    attributes:
+      label: 一句話介紹
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: 活動宣傳頁連結
+      description: 用「活動宣傳頁」產生的連結，或你自己的活動網頁、報名頁，以 https:// 開頭
+      placeholder: https://
+    validations:
+      required: true
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: 確認
+      options:
+        - label: 我是主辦者或經主辦者同意刊登
+          required: true
