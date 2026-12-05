@@ -123,7 +123,7 @@ function speak(who,text,done){if(!TTS||!voiceOn||!text||!VO[who]){done&&done();r
 /* ---------- script ---------- */
 const BEATS=[
  {s:0,who:'旁白',t:'南清宮，主神是三品夫人江順珠。',cam:[540,1000,1],act:'open',hold:2.8},
- {s:0,who:'旁白',t:'兩旁陪祀的，是夫人七姐妹。',cam:[540,760,1.3],hold:2.6},
+ {s:0,who:'旁白',t:'她是七位夫人裡的三品夫人。',cam:[540,760,1.3],hold:2.6},
  {s:0,who:'旁白',t:'這間廟辦事的，是一組機器人。',cam:[540,1000,1],sfx:'sparkle',act:'team',hold:2.8},
  {s:0,who:'廟婆',t:'早喔！今天有人要來辦事喔。',cam:[540,1000,1],sfx:'brush',hold:2.4},
  {s:1,who:'旁白',t:'一位阿伯扶著腰，走了進來。',cam:[540,1000,1],sfx:'steps',act:'enter',hold:2.6},
@@ -228,7 +228,7 @@ function deity(x,y,k,robe,main){c.save();c.translate(x,y);c.scale(k,k);
   for(const dx of [-40,0,40])ell(dx,-360,7,7,'#c8322a');
   c.strokeStyle='#e0b030';c.lineWidth=3;for(const dx of [-64,64]){c.beginPath();c.moveTo(dx,-336);c.lineTo(dx,-290);c.stroke();ell(dx,-286,5,5,'#fff2c0');}
   c.restore();}
-const SIS=['#d86a7a','#e0a040','#6aa86a','#4a8ac8','#8a6ac0','#c86aa8','#40a0a0'];
+const SIS=['#d86a7a','#e0a040','#4a8ac8','#8a6ac0','#c86aa8','#40a0a0'];const SISN=['一品','二品','四品','五品','六品','七品'];
 function lantern(x,y){const sw=Math.sin(T*1.6+x)*.06;c.save();c.translate(x,y);c.rotate(sw);c.strokeStyle='#2a1a10';c.lineWidth=4;c.beginPath();c.moveTo(0,-80);c.lineTo(0,-40);c.stroke();
   rell(0,20,70,62,'#d8322a');c.fillStyle='#e8c050';c.fillRect(-46,-46,92,12);c.fillRect(-46,74,92,12);c.fillStyle='rgba(255,220,120,.25)';c.beginPath();c.arc(0,20,96,0,7);c.fill();
   c.strokeStyle='#e8c050';c.lineWidth=4;for(let i=-2;i<=2;i++){c.beginPath();c.moveTo(i*8,86);c.lineTo(i*9,130);c.stroke();}c.restore();}
@@ -250,7 +250,7 @@ function temple(){const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#2a0
   c.fillStyle='#e8c050';c.font='700 30px '+SERIF;c.fillText('三品夫人',540,445);
   // step with seven sisters
   rbox(150,890,780,80,6,'#6a2a14');
-  SIS.forEach((col,i)=>deity(210+i*110,965,.34,col,0));
+  SIS.forEach((col,i)=>{const x=i<3?200+i*105:670+(i-3)*105;deity(x,965,.34,col,0);});
   // altar table
   shape([[130,970],[950,970],[950,1000],[130,1000]],'#4a1e0e');
   shape([[150,1000],[930,1000],[915,1180],[165,1180]],'#c8322a');
@@ -331,7 +331,7 @@ function scene0(){temple();const tm=actT.team!=null?ease(clamp((T-actT.team)*2.2
   botPo(790,1560,.62,{sweep:1,talk:bi===3&&!speechDone});
   if(tm>0){botFuluan(170,1540,.6*tm,{});botZhuo(380,1540,.58*tm,{});botVol(590,1550,.62*tm,{});
     if(T-actT.team<1.4)for(let i=0;i<10;i++){const a=i*.63+T*3;star(380+Math.cos(a)*(320+i*12),1300+Math.sin(a)*160,12,'#ffd84d');}}
-  if(bi===1){c.fillStyle='#ffe680';c.font='700 34px '+SERIF;c.textAlign='center';c.fillText('夫 人 七 姐 妹',540,1005);}}
+  if(bi===1){c.fillStyle='#ffe680';c.font='700 26px '+SERIF;c.textAlign='center';SISN.forEach((n,i)=>c.fillText(n,i<3?200+i*105:670+(i-3)*105,1003));c.fillText('三品',540,1003);}}
 function scene1(){temple();const ent=actT.enter!=null?clamp((T-actT.enter)*.55,0,1):1,hold=actT.hold!=null;
   botZhuo(650,1262,.5,{scr:actT.invite!=null?'孫天醫':''});
   trayTable();
