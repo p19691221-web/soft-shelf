@@ -95,7 +95,17 @@ button,input,select{font:inherit;color:inherit}
 .cmt p{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .sheet footer{border-top:1px solid var(--line);padding:12px 18px;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:12px;color:var(--muted)}
 @media (prefers-reduced-motion:no-preference){.sheet{animation:slide .2s ease-out}@keyframes slide{from{transform:translateX(24px);opacity:.6}}}
-.pair{display:inline-flex;gap:inherit;flex-wrap:nowrap}
+.ext{display:contents}
+.ext summary{list-style:none}
+.ext summary::-webkit-details-marker{display:none}
+.ext[open] summary span{display:inline-block;transform:rotate(180deg)}
+.ext-list{flex-basis:100%;width:100%;box-sizing:border-box;list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden}
+.ext-list li{display:flex;align-items:center;gap:8px;padding:10px 14px;border-top:1px solid var(--line)}
+.ext-list li:first-child{border-top:0}
+.ext-list a{color:var(--fg);text-decoration:none}
+.ext-list li>a:first-child{flex:1;min-width:0}
+.ext-note{font-size:12px;opacity:.7;border:1px solid var(--line);border-radius:999px;padding:1px 8px}
+.ext-en{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:2px 10px}
 </style>
 </head>
 <body>
@@ -132,15 +142,17 @@ button,input,select{font:inherit;color:inherit}
     </select>
     <a class="btn primary" id="submit-link" target="_blank" rel="noopener">＋ 投稿軟體</a>
     <a class="btn primary" id="creative-submit" target="_blank" rel="noopener">＋ 投稿 AI 創作</a>
-    <a class="btn" href="https://shortscene-drama.p19691221.chatgpt.site/" target="_blank" rel="noopener">🎬 創作影片・幕間</a>
-    <span class="pair"><a class="btn" href="https://next-order-finder.p19691221.chatgpt.site/" target="_blank" rel="noopener">🧭 NEXT ORDER・AI 找單工作台</a>
-      <a class="btn" href="https://next-order-finder.p19691221.chatgpt.site/?lang=en" target="_blank" rel="noopener" lang="en" aria-label="NEXT ORDER in English">EN</a></span>
-    <a class="btn" href="https://next-order-finder.p19691221.chatgpt.site/?view=deals" target="_blank" rel="noopener">🔎 找訂單（會員）</a>
-    <a class="btn" href="https://family-shelter-tw.p19691221.chatgpt.site/" target="_blank" rel="noopener">🏠 家人避難卡</a>
-    <span class="pair"><a class="btn" href="https://schedule-change-check-tw.p19691221.chatgpt.site/" target="_blank" rel="noopener">📅 行程變更核對</a>
-      <a class="btn" href="https://schedule-change-check-tw.p19691221.chatgpt.site/en/" target="_blank" rel="noopener" lang="en" aria-label="Schedule Change Check in English">EN</a></span>
-    <span class="pair"><a class="btn" href="https://market-interview-desk-tw.p19691221.chatgpt.site/" target="_blank" rel="noopener">🎙️ 市調訪談工作台</a>
-      <a class="btn" href="https://market-interview-desk-tw.p19691221.chatgpt.site/en/" target="_blank" rel="noopener" lang="en" aria-label="Market interview desk in English">EN</a></span>
+    <details class="ext" id="ext">
+      <summary class="btn">🔗 站外作品 6 <span aria-hidden="true">▾</span></summary>
+      <ul class="ext-list">
+        <li><a href="https://shortscene-drama.p19691221.chatgpt.site/" target="_blank" rel="noopener">🎬 創作影片・幕間</a></li>
+        <li><a href="https://next-order-finder.p19691221.chatgpt.site/" target="_blank" rel="noopener">🧭 NEXT ORDER・AI 找單工作台</a><a class="ext-en" href="https://next-order-finder.p19691221.chatgpt.site/?lang=en" target="_blank" rel="noopener" lang="en" aria-label="NEXT ORDER・AI 找單工作台 in English">EN</a></li>
+        <li><a href="https://next-order-finder.p19691221.chatgpt.site/?view=deals" target="_blank" rel="noopener">🔎 找訂單</a><span class="ext-note">會員</span></li>
+        <li><a href="https://family-shelter-tw.p19691221.chatgpt.site/" target="_blank" rel="noopener">🏠 家人避難卡</a></li>
+        <li><a href="https://schedule-change-check-tw.p19691221.chatgpt.site/" target="_blank" rel="noopener">📅 行程變更核對</a><a class="ext-en" href="https://schedule-change-check-tw.p19691221.chatgpt.site/en/" target="_blank" rel="noopener" lang="en" aria-label="行程變更核對 in English">EN</a></li>
+        <li><a href="https://market-interview-desk-tw.p19691221.chatgpt.site/" target="_blank" rel="noopener">🎙️ 市調訪談工作台</a><a class="ext-en" href="https://market-interview-desk-tw.p19691221.chatgpt.site/en/" target="_blank" rel="noopener" lang="en" aria-label="市調訪談工作台 in English">EN</a></li>
+      </ul>
+    </details>
   </div>
 
   <div class="tags" id="tagbar"></div>
