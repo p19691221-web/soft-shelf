@@ -27,6 +27,17 @@
   --bg:#11181c; --panel:#18222a; --fg:#e4ecee; --muted:#93a3aa; --line:#2b3a42;
   --ink:#8cc3dd; --ink-soft:#1e3340; --tag:#e0b83e; --tag-fg:#241b00;
   --ok:#6cc79a; --warn:#e3a54a; --proto:#a99bea; color-scheme:dark}}
+.paths{margin:18px 0 6px}
+.paths h2{font-family:var(--display);font-size:18px;margin:0 0 10px}
+.paths-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.path{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.path-k{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.path-q{margin:0;font-weight:700;overflow-wrap:anywhere}
+.path .btn.primary{align-self:flex-start}
+.path-next{margin:0;padding-left:0;list-style:none;font-size:13px;color:var(--muted);display:grid;gap:4px}
+.path-next li::before{content:"接著 → ";font-family:var(--mono);font-size:11px}
+.path-next a{color:var(--fg);font-weight:700;margin-right:6px}
+.paths-note{font-size:12px;color:var(--muted);margin:8px 0 0}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.6}
@@ -121,6 +132,30 @@ button,input,select{font:inherit;color:inherit}
       <div><b id="st-cmts">–</b>則留言</div>
     </div>
   </header>
+  <section class="paths" aria-labelledby="paths-h">
+    <h2 id="paths-h">今天想完成什麼？</h2>
+    <div class="paths-grid">
+      <div class="path">
+        <div class="path-k">路標 1・找客戶</div>
+        <p class="path-q">「誰在找我能做的東西？」</p>
+        <a class="btn primary" href="https://next-order-finder.p19691221.chatgpt.site/" target="_blank" rel="noopener">🧭 NEXT ORDER 找需求</a>
+        <ol class="path-next"><li><a href="https://market-interview-desk-tw.p19691221.chatgpt.site/" target="_blank" rel="noopener">市調訪談工作台</a><span>整理訪談原話與下一句追問</span></li><li><a href="works/catch/">客人接住了嗎</a><span>檢查詢問到成交哪裡掉單</span></li></ol>
+      </div>
+      <div class="path">
+        <div class="path-k">路標 2・做採購</div>
+        <p class="path-q">「收到三份報價，哪家總成本最低？」</p>
+        <a class="btn primary" href="https://buywise-procurement.p19691221.chatgpt.site/" target="_blank" rel="noopener">🛒 BUYWISE 比報價</a>
+        <ol class="path-next"><li><a href="works/errand/">代辦追蹤本</a><span>交辦後，記下談好的範圍和實際做的</span></li></ol>
+      </div>
+      <div class="path">
+        <div class="path-k">路標 3・評估設備</div>
+        <p class="path-q">「現有機房夠不夠放 GPU？」</p>
+        <a class="btn primary" href="https://ai-site-assessment.p19691221.chatgpt.site/" target="_blank" rel="noopener">🖥️ 算力場址評估台</a>
+        <ol class="path-next"><li><a href="https://buywise-procurement.p19691221.chatgpt.site/" target="_blank" rel="noopener">BUYWISE</a><span>拿到設備報價後比總成本</span></li></ol>
+      </div>
+    </div>
+    <p class="paths-note">工具之間不會自動傳資料；下一步要帶哪些資料過去，由你決定。</p>
+  </section>
 
   <div class="bar">
     <div class="seg" role="group" aria-label="範圍">
