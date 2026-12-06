@@ -317,6 +317,7 @@ function toApp(issue){
     /* 舊投稿沒有「平台」欄，視為網頁工具 */
     plats: (()=>{ const p=(f["平台"]||"").split(/[,，、]/).map(t=>t.trim()).filter(t=>PLATFORMS.includes(t)); return f["作品類型"]?[]:(p.length?p:["網頁"]); })(),
     desc: f["一句話介紹"]||"",
+    descEn: f["英文介紹"]||"",
     maker: f["製作者"]||"",
     status: f["狀態"]||"可用",
     tags, own: /- \[x\]/i.test(f["作者"]||""),
@@ -396,7 +397,7 @@ function render(){
         el("div",{style:"min-width:0"}, el("h3",{},title, (a.en && LANG!=="en") ? el("a",{class:"en-chip",href:a.en,target:"_blank",rel:"noopener noreferrer",lang:"en",text:"EN"}) : null),
           el("div",{class:"maker",text:a.maker?"by "+a.maker:""}, a.own?el("span",{class:"mine-badge",text:T("作者自薦","By the maker")}):null)),
         el("span",{class:"status "+st[1],text:st[0]})),
-      el("p",{class:"desc",text:a.desc}),
+      el("p",{class:"desc",text:(LANG==="en"&&a.descEn)||a.desc}),
       el("div",{class:"plats"}, el("span",{class:"plat",text:kindLabel(a.kind)}), ...a.plats.map(p=>el("span",{class:"plat",text:platLabel(p)}))),
       a.tags.length? el("div",{class:"tags"}, ...a.tags.map(t=>el("span",{class:"chip",text:"#"+t}))) : null,
       el("div",{class:"foot"},
@@ -416,7 +417,7 @@ async function openSheet(id){
   $("#sh-title").textContent=a.title; $("#sh-maker").textContent=a.maker?"by "+a.maker:"";
   $("#sh-gh").href=a.html;
   const b=$("#sh-body"); const st=STATUS[a.status]||STATUS["可用"];
-  b.replaceChildren(el("p",{class:"desc",text:a.desc}),
+  b.replaceChildren(el("p",{class:"desc",text:(LANG==="en"&&a.descEn)||a.desc}),
     el("div",{class:"meta"}, el("span",{class:"status "+st[1],text:st[0]}),
       a.url?el("a",{class:"go",href:a.url,target:"_blank",rel:"noopener noreferrer",text:isWeb(a)?T("開啟作品 ↗","Open ↗"):T("下載頁 ↗","Download page ↗")}):null,
       a.en?el("a",{class:"go",href:a.en,target:"_blank",rel:"noopener noreferrer",text:T("英文版 ↗","English version ↗")}):null,
