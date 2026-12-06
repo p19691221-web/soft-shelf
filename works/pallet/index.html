@@ -405,7 +405,7 @@ function demo(){
   const d = blank();
   const G = { id:uid(), name:t("綠色租賃板", "Green rental pallet"), color:"#2e8c5a", rental:true, opening:900, price:609, rent:0.47 };
   const R = { id:uid(), name:t("紅色租賃板", "Red rental pallet"), color:"#c4463a", rental:true, opening:500, price:609, rent:0.47 };
-  const B = { id:uid(), name:t("藍色自有塑膠板", "Blue own plastic pallet"), color:"#3468b4", rental:false, opening:300, price:500, rent:"" };
+  const B = { id:uid(), name:t("藍色自有塑膠板", "Blue own plastic pallet"), color:"#3468b4", rental:false, opening:300, price:2000, rent:"" };
   d.pools = [G, R, B];
   const P = (name, type) => { const p = { id:uid(), name, type, note:"" }; d.parties.push(p); return p; };
   const sup1 = P(t("甲食品廠", "Food Plant A"), "供應商"), sup2 = P(t("乙飲料廠", "Beverage Plant B"), "供應商");
