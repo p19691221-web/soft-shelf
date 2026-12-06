@@ -188,6 +188,7 @@ button,input,select{font:inherit;color:inherit}
     <details class="ext" id="ext">
       <summary class="btn"><span data-i18n="ext">🔗 站外作品</span> <span id="ext-n"></span> <span class="arw" aria-hidden="true">▾</span></summary>
       <ul class="ext-list">
+        <li><a href="https://carbon-inventory-practice.p19691221.chatgpt.site/" target="_blank" rel="noopener" data-i18n="x_carbon">🌿 碳盤查練習室</a><span class="ext-note" data-i18n="note_practice">練習用</span></li>
         <li><a href="https://community-service-desk.p19691221.chatgpt.site/" target="_blank" rel="noopener" data-i18n="x_cs" data-en="https://community-service-desk.p19691221.chatgpt.site/en.html">🏘️ 社區勞務工作台</a><a class="ext-en" href="https://community-service-desk.p19691221.chatgpt.site/en.html" target="_blank" rel="noopener" lang="en" aria-label="社區勞務工作台 in English">EN</a></li>
         <li><a href="https://past-life-oracle.p19691221.chatgpt.site/" target="_blank" rel="noopener" data-i18n="x_pl" data-en="https://past-life-oracle.p19691221.chatgpt.site/en/index.html">🌙 前世拾憶</a><span class="ext-note" data-i18n="note_astro">占星解讀</span><a class="ext-en" href="https://past-life-oracle.p19691221.chatgpt.site/en/index.html" target="_blank" rel="noopener" lang="en" aria-label="前世拾憶 in English">EN</a></li>
         <li><a href="https://hr-policy-desk.p19691221.chatgpt.site/" target="_blank" rel="noopener" data-i18n="x_hr" data-en="https://hr-policy-desk.p19691221.chatgpt.site/en.html">📘 人資制度查詢</a><a class="ext-en" href="https://hr-policy-desk.p19691221.chatgpt.site/en.html" target="_blank" rel="noopener" lang="en" aria-label="人資制度查詢 in English">EN</a></li>
@@ -257,13 +258,13 @@ const EN = {
   ext:"🔗 Off-site works",
   x_ss:"🎬 SHORTSCENE short films", x_no:"🧭 NEXT ORDER · AI lead finder", x_deals:"🔎 Find orders",
   x_fs:"🏠 Family Shelter Card", x_sc:"📅 Schedule Change Check", x_mi:"🎙️ Market Interview Desk",
-  x_bw:"🛒 BUYWISE procurement assistant", x_rp:"🤖 Reception Robot Pilot", x_shift:"🧑‍🔧 Shift Cover Desk", x_hr:"📘 HR Policy Desk", x_pl:"🌙 Past-Life Reading", x_cs:"🏘️ Community Service Desk", x_5k:"🌅 Ordinary Days of a 5,000-Year-Old",
-  note_member:"Members", note_story:"Interactive story", note_astro:"Astrology",
+  x_bw:"🛒 BUYWISE procurement assistant", x_rp:"🤖 Reception Robot Pilot", x_shift:"🧑‍🔧 Shift Cover Desk", x_hr:"📘 HR Policy Desk", x_pl:"🌙 Past-Life Reading", x_cs:"🏘️ Community Service Desk", x_carbon:"🌿 Carbon Inventory Practice", x_5k:"🌅 Ordinary Days of a 5,000-Year-Old",
+  note_member:"Members", note_story:"Interactive story", note_astro:"Astrology", note_practice:"Practice",
   loading:"Loading the shelf…", loading_d:"The list comes from GitHub and takes a second or two the first time.",
   note:"Submissions and comments happen on GitHub and need a free GitHub account. A submission becomes a public issue right away, so don't include private information. Being listed doesn't guarantee rights or quality. Submission forms are in Chinese. “Saved” lives only in this device's browser.",
   close:"Close", sh_foot:"Comments and 👍 live on GitHub", sh_gh:"Comment on GitHub"
 };
-const ZH_ONLY = new Set(["x_ss","x_deals","x_fs","x_5k","n_catch","p3b"]);
+const ZH_ONLY = new Set(["x_carbon","x_ss","x_deals","x_fs","x_5k","n_catch","p3b"]);
 let LANG = (()=>{ try{ const q=new URLSearchParams(location.search).get("lang"); if(q==="en"||q==="zh") return q; }catch{}
   try{ const v=localStorage.getItem("shelf-lang"); if(v==="en"||v==="zh") return v; }catch{}
   return /^zh/i.test(navigator.language||"") ? "zh" : "en"; })();
