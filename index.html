@@ -29,6 +29,7 @@
   --ok:#6cc79a; --warn:#e3a54a; --proto:#a99bea; color-scheme:dark}}
 .lang-btn{font-size:13px;padding:5px 12px}
 .en-note{font-size:13px;color:var(--muted);margin:6px 0 0}
+.en-chip{display:inline-block;margin-left:8px;font-size:12px;font-weight:600;padding:1px 8px;border:1px solid var(--line);border-radius:999px;color:var(--muted);text-decoration:none;vertical-align:middle}
 .paths{margin:18px 0 6px}
 .paths h2{font-family:var(--display);font-size:18px;margin:0 0 10px}
 .paths-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
@@ -187,24 +188,6 @@ button,input,select{font:inherit;color:inherit}
     </select>
     <a class="btn primary" id="submit-link" target="_blank" rel="noopener" data-i18n="sub_sw">＋ 投稿軟體</a>
     <a class="btn primary" id="creative-submit" target="_blank" rel="noopener" data-i18n="sub_ai">＋ 投稿 AI 創作</a>
-    <details class="ext" id="ext">
-      <summary class="btn"><span data-i18n="ext">🔗 站外作品</span> <span id="ext-n"></span> <span class="arw" aria-hidden="true">▾</span></summary>
-      <ul class="ext-list">
-        <li><a href="https://community-service-desk.p19691221.chatgpt.site/" target="_blank" rel="noopener" data-i18n="x_cs" data-en="https://community-service-desk.p19691221.chatgpt.site/en.html">🏘️ 社區勞務工作台</a><a class="ext-en" href="https://community-service-desk.p19691221.chatgpt.site/en.html" target="_blank" rel="noopener" lang="en" aria-label="社區勞務工作台 in English">EN</a></li>
-        <li><a href="https://past-life-oracle.p19691221.chatgpt.site/" target="_blank" rel="noopener" data-i18n="x_pl" data-en="https://past-life-oracle.p19691221.chatgpt.site/en/index.html">🌙 前世拾憶</a><span class="ext-note" data-i18n="note_astro">占星解讀</span><a class="ext-en" href="https://past-life-oracle.p19691221.chatgpt.site/en/index.html" target="_blank" rel="noopener" lang="en" aria-label="前世拾憶 in English">EN</a></li>
-        <li><a href="https://hr-policy-desk.p19691221.chatgpt.site/" target="_blank" rel="noopener" data-i18n="x_hr" data-en="https://hr-policy-desk.p19691221.chatgpt.site/en.html">📘 人資制度查詢</a><a class="ext-en" href="https://hr-policy-desk.p19691221.chatgpt.site/en.html" target="_blank" rel="noopener" lang="en" aria-label="人資制度查詢 in English">EN</a></li>
-        <li><a href="https://shift-cover-desk.p19691221.chatgpt.site/" target="_blank" rel="noopener" data-i18n="x_shift" data-en="https://shift-cover-desk.p19691221.chatgpt.site/en.html">🧑‍🔧 臨時補班工作台</a><a class="ext-en" href="https://shift-cover-desk.p19691221.chatgpt.site/en.html" target="_blank" rel="noopener" lang="en" aria-label="臨時補班工作台 in English">EN</a></li>
-        <li><a href="https://five-thousand-mornings.p19691221.chatgpt.site/" target="_blank" rel="noopener" data-i18n="x_5k">🌅 五千歲的平凡日子</a><span class="ext-note" data-i18n="note_story">互動故事</span></li>
-        <li><a href="https://robot-pilot-tw.p19691221.chatgpt.site/" target="_blank" rel="noopener" data-i18n="x_rp" data-en="https://robot-pilot-tw.p19691221.chatgpt.site/en/">🤖 機器人接待試點</a><a class="ext-en" href="https://robot-pilot-tw.p19691221.chatgpt.site/en/" target="_blank" rel="noopener" lang="en" aria-label="機器人接待試點 in English">EN</a></li>
-        <li><a href="https://buywise-procurement.p19691221.chatgpt.site/" target="_blank" rel="noopener" data-i18n="x_bw" data-en="https://buywise-procurement.p19691221.chatgpt.site/?lang=en">🛒 BUYWISE 採購助理</a><a class="ext-en" href="https://buywise-procurement.p19691221.chatgpt.site/?lang=en" target="_blank" rel="noopener" lang="en" aria-label="BUYWISE 採購助理 in English">EN</a></li>
-        <li><a href="https://market-interview-desk-tw.p19691221.chatgpt.site/" target="_blank" rel="noopener" data-i18n="x_mi" data-en="https://market-interview-desk-tw.p19691221.chatgpt.site/en/">🎙️ 市調訪談工作台</a><a class="ext-en" href="https://market-interview-desk-tw.p19691221.chatgpt.site/en/" target="_blank" rel="noopener" lang="en" aria-label="市調訪談工作台 in English">EN</a></li>
-        <li><a href="https://schedule-change-check-tw.p19691221.chatgpt.site/" target="_blank" rel="noopener" data-i18n="x_sc" data-en="https://schedule-change-check-tw.p19691221.chatgpt.site/en/">📅 行程變更核對</a><a class="ext-en" href="https://schedule-change-check-tw.p19691221.chatgpt.site/en/" target="_blank" rel="noopener" lang="en" aria-label="行程變更核對 in English">EN</a></li>
-        <li><a href="https://family-shelter-tw.p19691221.chatgpt.site/" target="_blank" rel="noopener" data-i18n="x_fs">🏠 家人避難卡</a></li>
-        <li><a href="https://next-order-finder.p19691221.chatgpt.site/?view=deals" target="_blank" rel="noopener" data-i18n="x_deals">🔎 找訂單</a><span class="ext-note" data-i18n="note_member">會員</span></li>
-        <li><a href="https://next-order-finder.p19691221.chatgpt.site/" target="_blank" rel="noopener" data-i18n="x_no" data-en="https://next-order-finder.p19691221.chatgpt.site/?lang=en">🧭 NEXT ORDER・AI 找單工作台</a><a class="ext-en" href="https://next-order-finder.p19691221.chatgpt.site/?lang=en" target="_blank" rel="noopener" lang="en" aria-label="NEXT ORDER・AI 找單工作台 in English">EN</a></li>
-        <li><a href="https://shortscene-drama.p19691221.chatgpt.site/" target="_blank" rel="noopener" data-i18n="x_ss">🎬 創作影片・幕間</a></li>
-      </ul>
-    </details>
   </div>
 
   <div class="tags" id="tagbar"></div>
@@ -283,7 +266,6 @@ function applyLang(){
   document.querySelectorAll("[data-i18n-ph]").forEach(e=>{ const k="ph:"+e.dataset.i18nPh; if(!(k in ZH)) ZH[k]=e.placeholder; e.placeholder = LANG==="en"?EN[e.dataset.i18nPh]:ZH[k]; });
   document.querySelectorAll("[data-i18n-aria]").forEach(e=>{ const k="ar:"+e.dataset.i18nAria; if(!(k in ZH)) ZH[k]=e.getAttribute("aria-label"); e.setAttribute("aria-label", LANG==="en"?EN[e.dataset.i18nAria]:ZH[k]); });
   document.querySelectorAll(".ext-list .ext-en").forEach(e=>{ e.hidden = LANG==="en"; });
-  $("#ext-n").textContent = document.querySelectorAll(".ext-list li").length;
   $("#lang-btn").textContent = LANG==="en" ? "中文" : "English";
   $("#lang-btn").lang = LANG==="en" ? "zh-Hant" : "en";
   let n=$("#en-note");
@@ -330,6 +312,7 @@ function toApp(issue){
     kind: ["文字","圖片","音樂","影片"].includes(f["作品類型"])?f["作品類型"]:"軟體",
     content: f["作品內容"]||"", tools:f["AI 工具"]||"", process:f["創作過程"]||"",
     url: safeUrl(f["網址"]||""),
+    en: safeUrl(f["英文版"]||""),
     source: safeUrl(f["原始碼"]||""),
     /* 舊投稿沒有「平台」欄，視為網頁工具 */
     plats: (()=>{ const p=(f["平台"]||"").split(/[,，、]/).map(t=>t.trim()).filter(t=>PLATFORMS.includes(t)); return f["作品類型"]?[]:(p.length?p:["網頁"]); })(),
@@ -345,7 +328,7 @@ function toApp(issue){
 }
 
 async function load(){
-  const KEY="shelf-cache-v4";
+  const KEY="shelf-cache-v5";
   try{ const c=JSON.parse(sessionStorage.getItem(KEY)||"null"); if(c && Date.now()-c.t<5*60*1000){ S.apps=c.apps; render(); return; } }catch{}
   try{
     const data=[];
@@ -397,7 +380,7 @@ function render(){
   for(const a of list){
     const st=STATUS[a.status]||STATUS["可用"], saved=S.saved.has(a.id);
     const title = el("a", {
-  href: a.url || `#work-${a.id}`,
+  href: (LANG==="en" && a.en) || a.url || `#work-${a.id}`,
   text: a.title,
   ...(a.url
     ? { target: "_blank", rel: "noopener noreferrer" }
@@ -410,7 +393,7 @@ function render(){
 });
     g.append(el("article",{class:"card"},
       el("div",{class:"head"},
-        el("div",{style:"min-width:0"}, el("h3",{},title),
+        el("div",{style:"min-width:0"}, el("h3",{},title, (a.en && LANG!=="en") ? el("a",{class:"en-chip",href:a.en,target:"_blank",rel:"noopener noreferrer",lang:"en",text:"EN"}) : null),
           el("div",{class:"maker",text:a.maker?"by "+a.maker:""}, a.own?el("span",{class:"mine-badge",text:T("作者自薦","By the maker")}):null)),
         el("span",{class:"status "+st[1],text:st[0]})),
       el("p",{class:"desc",text:a.desc}),
@@ -436,6 +419,7 @@ async function openSheet(id){
   b.replaceChildren(el("p",{class:"desc",text:a.desc}),
     el("div",{class:"meta"}, el("span",{class:"status "+st[1],text:st[0]}),
       a.url?el("a",{class:"go",href:a.url,target:"_blank",rel:"noopener noreferrer",text:isWeb(a)?T("開啟作品 ↗","Open ↗"):T("下載頁 ↗","Download page ↗")}):null,
+      a.en?el("a",{class:"go",href:a.en,target:"_blank",rel:"noopener noreferrer",text:T("英文版 ↗","English version ↗")}):null,
       a.source?el("a",{class:"go",href:a.source,target:"_blank",rel:"noopener noreferrer",text:T("原始碼 ↗","Source ↗")}):null,
       el("span",{text:`👍 ${a.likes}`})),
     el("div",{class:"plats"}, el("span",{class:"plat",text:kindLabel(a.kind)}), ...a.plats.map(p=>el("span",{class:"plat",text:platLabel(p)}))),
