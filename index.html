@@ -27,6 +27,8 @@
   --bg:#11181c; --panel:#18222a; --fg:#e4ecee; --muted:#93a3aa; --line:#2b3a42;
   --ink:#8cc3dd; --ink-soft:#1e3340; --tag:#e0b83e; --tag-fg:#241b00;
   --ok:#6cc79a; --warn:#e3a54a; --proto:#a99bea; color-scheme:dark}}
+.lang-btn{font-size:13px;padding:5px 12px}
+.en-note{font-size:13px;color:var(--muted);margin:6px 0 0}
 .paths{margin:18px 0 6px}
 .paths h2{font-family:var(--display);font-size:18px;margin:0 0 10px}
 .paths-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
@@ -36,6 +38,7 @@
 .path .btn.primary{align-self:flex-start}
 .path-next{margin:0;padding-left:0;list-style:none;font-size:13px;color:var(--muted);display:grid;gap:4px}
 .path-next li::before{content:"接著 → ";font-family:var(--mono);font-size:11px}
+:root[lang="en"] .path-next li::before{content:"Next → "}
 .path-next a{color:var(--fg);font-weight:700;margin-right:6px}
 .paths-find{margin:10px 0 0;font-size:14px}
 .paths-find a{color:var(--fg);font-weight:700}
@@ -111,7 +114,7 @@ button,input,select{font:inherit;color:inherit}
 .ext{display:contents}
 .ext summary{list-style:none}
 .ext summary::-webkit-details-marker{display:none}
-.ext[open] summary span{display:inline-block;transform:rotate(180deg)}
+.ext[open] summary .arw{display:inline-block;transform:rotate(180deg)}
 .ext-list{flex-basis:100%;width:100%;box-sizing:border-box;list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden}
 .ext-list li{display:flex;align-items:center;gap:8px;padding:10px 14px;border-top:1px solid var(--line)}
 .ext-list li:first-child{border-top:0}
@@ -125,73 +128,74 @@ button,input,select{font:inherit;color:inherit}
 <div class="wrap">
   <header class="top">
     <div>
-      <h1><small>INDIE&nbsp;BUILDS · 個人開發</small>小軟體收藏館</h1>
-      <p class="sub">收集個人開發的工具，也歡迎 AI 輔助創作的文字、圖片、音樂與影片。投稿、收藏、留言交流。</p>
+      <h1><small data-i18n="kicker">INDIE&nbsp;BUILDS · 個人開發</small><span data-i18n="title">小軟體收藏館</span></h1>
+      <p class="sub" data-i18n="sub">收集個人開發的工具，也歡迎 AI 輔助創作的文字、圖片、音樂與影片。投稿、收藏、留言交流。</p>
     </div>
     <div class="stats">
-      <div><b id="st-apps">–</b>件作品</div>
-      <div><b id="st-makers">–</b>位投稿者</div>
-      <div><b id="st-cmts">–</b>則留言</div>
+      <div><b id="st-apps">–</b><span data-i18n="st_apps">件作品</span></div>
+      <div><b id="st-makers">–</b><span data-i18n="st_makers">位投稿者</span></div>
+      <div><b id="st-cmts">–</b><span data-i18n="st_cmts">則留言</span></div>
+      <div><button class="btn lang-btn" id="lang-btn" type="button" lang="en">English</button></div>
     </div>
   </header>
   <section class="paths" aria-labelledby="paths-h">
-    <h2 id="paths-h">今天想完成什麼？</h2>
+    <h2 id="paths-h" data-i18n="paths_h">今天想完成什麼？</h2>
     <div class="paths-grid">
       <div class="path">
-        <div class="path-k">路標 1・找客戶</div>
-        <p class="path-q">「誰在找我能做的東西？」</p>
-        <a class="btn primary" href="https://next-order-finder.p19691221.chatgpt.site/" target="_blank" rel="noopener">🧭 NEXT ORDER 找需求</a>
-        <ol class="path-next"><li><a href="https://market-interview-desk-tw.p19691221.chatgpt.site/" target="_blank" rel="noopener">市調訪談工作台</a><span>整理訪談原話與下一句追問</span></li><li><a href="https://robot-pilot-tw.p19691221.chatgpt.site/" target="_blank" rel="noopener">機器人接待試點</a><span>先算一場展會值不值得做</span></li><li><a href="works/catch/">客人接住了嗎</a><span>檢查詢問到成交哪裡掉單</span></li></ol>
+        <div class="path-k" data-i18n="p1k">路標 1・找客戶</div>
+        <p class="path-q" data-i18n="p1q">「誰在找我能做的東西？」</p>
+        <a class="btn primary" href="https://next-order-finder.p19691221.chatgpt.site/" target="_blank" rel="noopener" data-i18n="p1b" data-en="https://next-order-finder.p19691221.chatgpt.site/?lang=en">🧭 NEXT ORDER 找需求</a>
+        <ol class="path-next"><li><a href="https://market-interview-desk-tw.p19691221.chatgpt.site/" target="_blank" rel="noopener" data-i18n="n_mi" data-en="https://market-interview-desk-tw.p19691221.chatgpt.site/en/">市調訪談工作台</a><span data-i18n="n_mi_d">整理訪談原話與下一句追問</span></li><li><a href="https://robot-pilot-tw.p19691221.chatgpt.site/" target="_blank" rel="noopener" data-i18n="n_rp" data-en="https://robot-pilot-tw.p19691221.chatgpt.site/en/">機器人接待試點</a><span data-i18n="n_rp_d">先算一場展會值不值得做</span></li><li><a href="works/catch/" data-i18n="n_catch">客人接住了嗎</a><span data-i18n="n_catch_d">檢查詢問到成交哪裡掉單</span></li></ol>
       </div>
       <div class="path">
-        <div class="path-k">路標 2・做採購</div>
-        <p class="path-q">「收到三份報價，哪家總成本最低？」</p>
-        <a class="btn primary" href="https://buywise-procurement.p19691221.chatgpt.site/" target="_blank" rel="noopener">🛒 BUYWISE 比報價</a>
-        <ol class="path-next"><li><a href="works/errand/">代辦追蹤本</a><span>交辦後，記下談好的範圍和實際做的</span></li></ol>
+        <div class="path-k" data-i18n="p2k">路標 2・做採購</div>
+        <p class="path-q" data-i18n="p2q">「收到三份報價，哪家總成本最低？」</p>
+        <a class="btn primary" href="https://buywise-procurement.p19691221.chatgpt.site/" target="_blank" rel="noopener" data-i18n="p2b" data-en="https://buywise-procurement.p19691221.chatgpt.site/?lang=en">🛒 BUYWISE 比報價</a>
+        <ol class="path-next"><li><a href="works/errand/" data-i18n="n_errand" data-en="works/errand/?lang=en">代辦追蹤本</a><span data-i18n="n_errand_d">交辦後，記下談好的範圍和實際做的</span></li></ol>
       </div>
       <div class="path">
-        <div class="path-k">路標 3・評估設備</div>
-        <p class="path-q">「現有機房夠不夠放 GPU？」</p>
-        <a class="btn primary" href="https://ai-site-assessment.p19691221.chatgpt.site/" target="_blank" rel="noopener">🖥️ 算力場址評估台</a>
-        <ol class="path-next"><li><a href="https://buywise-procurement.p19691221.chatgpt.site/" target="_blank" rel="noopener">BUYWISE</a><span>拿到設備報價後比總成本</span></li></ol>
+        <div class="path-k" data-i18n="p3k">路標 3・評估設備</div>
+        <p class="path-q" data-i18n="p3q">「現有機房夠不夠放 GPU？」</p>
+        <a class="btn primary" href="https://ai-site-assessment.p19691221.chatgpt.site/" target="_blank" rel="noopener" data-i18n="p3b">🖥️ 算力場址評估台</a>
+        <ol class="path-next"><li><a href="https://buywise-procurement.p19691221.chatgpt.site/" target="_blank" rel="noopener" data-i18n="n_bw" data-en="https://buywise-procurement.p19691221.chatgpt.site/?lang=en">BUYWISE</a><span data-i18n="n_bw_d">拿到設備報價後比總成本</span></li></ol>
       </div>
     </div>
-    <p class="paths-find">找不到你要的？<a href="https://soft-shelf-tool-finder.p19691221.chatgpt.site/" target="_blank" rel="noopener">🔍 找軟體神器：直接輸入想做的事</a></p>
-    <p class="paths-note">工具之間不會自動傳資料；下一步要帶哪些資料過去，由你決定。</p>
+    <p class="paths-find"><span data-i18n="find_q">找不到你要的？</span><a href="https://soft-shelf-tool-finder.p19691221.chatgpt.site/" target="_blank" rel="noopener" data-i18n="find_a">🔍 找軟體神器：直接輸入想做的事</a></p>
+    <p class="paths-note" data-i18n="paths_note">工具之間不會自動傳資料；下一步要帶哪些資料過去，由你決定。</p>
   </section>
 
   <div class="bar">
-    <div class="seg" role="group" aria-label="範圍">
-      <button id="v-all" aria-pressed="true">全部</button>
-      <button id="v-saved" aria-pressed="false">我的收藏</button>
+    <div class="seg" role="group" aria-label="範圍" data-i18n-aria="aria_scope">
+      <button id="v-all" aria-pressed="true" data-i18n="v_all">全部</button>
+      <button id="v-saved" aria-pressed="false" data-i18n="v_saved">我的收藏</button>
     </div>
-    <input id="q" type="search" placeholder="搜尋名稱、介紹、作者、平台…" aria-label="搜尋">
-    <select id="kind" aria-label="作品類型"><option value="">所有作品類型</option><option value="軟體">軟體工具</option><option value="文字">AI 創作 · 文字</option><option value="圖片">AI 創作 · 圖片</option><option value="音樂">AI 創作 · 音樂</option><option value="影片">AI 創作 · 影片</option></select>
+    <input id="q" type="search" placeholder="搜尋名稱、介紹、作者、平台…" aria-label="搜尋" data-i18n-ph="q_ph" data-i18n-aria="aria_search">
+    <select id="kind" aria-label="作品類型"><option value="" data-i18n="k_all">所有作品類型</option><option value="軟體" data-i18n="k_sw">軟體工具</option><option value="文字" data-i18n="k_text">AI 創作 · 文字</option><option value="圖片" data-i18n="k_img">AI 創作 · 圖片</option><option value="音樂" data-i18n="k_music">AI 創作 · 音樂</option><option value="影片" data-i18n="k_video">AI 創作 · 影片</option></select>
     <select id="plat" aria-label="平台">
-      <option value="">所有平台</option>
-      <option value="網頁">網頁</option>
-      <option value="桌機">桌機（Windows／macOS／Linux）</option>
-      <option value="手機">手機（Android／iOS）</option>
+      <option value="" data-i18n="pl_all">所有平台</option>
+      <option value="網頁" data-i18n="pl_web">網頁</option>
+      <option value="桌機" data-i18n="pl_desk">桌機（Windows／macOS／Linux）</option>
+      <option value="手機" data-i18n="pl_mobile">手機（Android／iOS）</option>
     </select>
     <select id="sort" aria-label="排序">
-      <option value="new">最新</option>
-      <option value="likes">最多 👍</option>
-      <option value="talk">最多討論</option>
+      <option value="new" data-i18n="s_new">最新</option>
+      <option value="likes" data-i18n="s_likes">最多 👍</option>
+      <option value="talk" data-i18n="s_talk">最多討論</option>
     </select>
-    <a class="btn primary" id="submit-link" target="_blank" rel="noopener">＋ 投稿軟體</a>
-    <a class="btn primary" id="creative-submit" target="_blank" rel="noopener">＋ 投稿 AI 創作</a>
+    <a class="btn primary" id="submit-link" target="_blank" rel="noopener" data-i18n="sub_sw">＋ 投稿軟體</a>
+    <a class="btn primary" id="creative-submit" target="_blank" rel="noopener" data-i18n="sub_ai">＋ 投稿 AI 創作</a>
     <details class="ext" id="ext">
-      <summary class="btn">🔗 站外作品 9 <span aria-hidden="true">▾</span></summary>
+      <summary class="btn"><span data-i18n="ext">🔗 站外作品</span> <span id="ext-n"></span> <span class="arw" aria-hidden="true">▾</span></summary>
       <ul class="ext-list">
-        <li><a href="https://shortscene-drama.p19691221.chatgpt.site/" target="_blank" rel="noopener">🎬 創作影片・幕間</a></li>
-        <li><a href="https://next-order-finder.p19691221.chatgpt.site/" target="_blank" rel="noopener">🧭 NEXT ORDER・AI 找單工作台</a><a class="ext-en" href="https://next-order-finder.p19691221.chatgpt.site/?lang=en" target="_blank" rel="noopener" lang="en" aria-label="NEXT ORDER・AI 找單工作台 in English">EN</a></li>
-        <li><a href="https://next-order-finder.p19691221.chatgpt.site/?view=deals" target="_blank" rel="noopener">🔎 找訂單</a><span class="ext-note">會員</span></li>
-        <li><a href="https://family-shelter-tw.p19691221.chatgpt.site/" target="_blank" rel="noopener">🏠 家人避難卡</a></li>
-        <li><a href="https://schedule-change-check-tw.p19691221.chatgpt.site/" target="_blank" rel="noopener">📅 行程變更核對</a><a class="ext-en" href="https://schedule-change-check-tw.p19691221.chatgpt.site/en/" target="_blank" rel="noopener" lang="en" aria-label="行程變更核對 in English">EN</a></li>
-        <li><a href="https://market-interview-desk-tw.p19691221.chatgpt.site/" target="_blank" rel="noopener">🎙️ 市調訪談工作台</a><a class="ext-en" href="https://market-interview-desk-tw.p19691221.chatgpt.site/en/" target="_blank" rel="noopener" lang="en" aria-label="市調訪談工作台 in English">EN</a></li>
-        <li><a href="https://buywise-procurement.p19691221.chatgpt.site/" target="_blank" rel="noopener">🛒 BUYWISE 採購助理</a><a class="ext-en" href="https://buywise-procurement.p19691221.chatgpt.site/?lang=en" target="_blank" rel="noopener" lang="en" aria-label="BUYWISE 採購助理 in English">EN</a></li>
-        <li><a href="https://robot-pilot-tw.p19691221.chatgpt.site/" target="_blank" rel="noopener">🤖 機器人接待試點</a><a class="ext-en" href="https://robot-pilot-tw.p19691221.chatgpt.site/en/" target="_blank" rel="noopener" lang="en" aria-label="機器人接待試點 in English">EN</a></li>
-              <li><a href="https://five-thousand-mornings.p19691221.chatgpt.site/" target="_blank" rel="noopener">🌅 五千歲的平凡日子</a><span class="ext-note">互動故事</span></li>
+        <li><a href="https://shortscene-drama.p19691221.chatgpt.site/" target="_blank" rel="noopener" data-i18n="x_ss">🎬 創作影片・幕間</a></li>
+        <li><a href="https://next-order-finder.p19691221.chatgpt.site/" target="_blank" rel="noopener" data-i18n="x_no" data-en="https://next-order-finder.p19691221.chatgpt.site/?lang=en">🧭 NEXT ORDER・AI 找單工作台</a><a class="ext-en" href="https://next-order-finder.p19691221.chatgpt.site/?lang=en" target="_blank" rel="noopener" lang="en" aria-label="NEXT ORDER・AI 找單工作台 in English">EN</a></li>
+        <li><a href="https://next-order-finder.p19691221.chatgpt.site/?view=deals" target="_blank" rel="noopener" data-i18n="x_deals">🔎 找訂單</a><span class="ext-note" data-i18n="note_member">會員</span></li>
+        <li><a href="https://family-shelter-tw.p19691221.chatgpt.site/" target="_blank" rel="noopener" data-i18n="x_fs">🏠 家人避難卡</a></li>
+        <li><a href="https://schedule-change-check-tw.p19691221.chatgpt.site/" target="_blank" rel="noopener" data-i18n="x_sc" data-en="https://schedule-change-check-tw.p19691221.chatgpt.site/en/">📅 行程變更核對</a><a class="ext-en" href="https://schedule-change-check-tw.p19691221.chatgpt.site/en/" target="_blank" rel="noopener" lang="en" aria-label="行程變更核對 in English">EN</a></li>
+        <li><a href="https://market-interview-desk-tw.p19691221.chatgpt.site/" target="_blank" rel="noopener" data-i18n="x_mi" data-en="https://market-interview-desk-tw.p19691221.chatgpt.site/en/">🎙️ 市調訪談工作台</a><a class="ext-en" href="https://market-interview-desk-tw.p19691221.chatgpt.site/en/" target="_blank" rel="noopener" lang="en" aria-label="市調訪談工作台 in English">EN</a></li>
+        <li><a href="https://buywise-procurement.p19691221.chatgpt.site/" target="_blank" rel="noopener" data-i18n="x_bw" data-en="https://buywise-procurement.p19691221.chatgpt.site/?lang=en">🛒 BUYWISE 採購助理</a><a class="ext-en" href="https://buywise-procurement.p19691221.chatgpt.site/?lang=en" target="_blank" rel="noopener" lang="en" aria-label="BUYWISE 採購助理 in English">EN</a></li>
+        <li><a href="https://robot-pilot-tw.p19691221.chatgpt.site/" target="_blank" rel="noopener" data-i18n="x_rp" data-en="https://robot-pilot-tw.p19691221.chatgpt.site/en/">🤖 機器人接待試點</a><a class="ext-en" href="https://robot-pilot-tw.p19691221.chatgpt.site/en/" target="_blank" rel="noopener" lang="en" aria-label="機器人接待試點 in English">EN</a></li>
+              <li><a href="https://five-thousand-mornings.p19691221.chatgpt.site/" target="_blank" rel="noopener" data-i18n="x_5k">🌅 五千歲的平凡日子</a><span class="ext-note" data-i18n="note_story">互動故事</span></li>
       </ul>
     </details>
   </div>
@@ -199,20 +203,20 @@ button,input,select{font:inherit;color:inherit}
   <div class="tags" id="tagbar"></div>
 
   <div class="grid" id="grid">
-    <div class="empty"><strong>正在載入收藏…</strong>作品清單來自 GitHub，第一次開啟要等一兩秒。</div>
+    <div class="empty"><strong data-i18n="loading">正在載入收藏…</strong><span data-i18n="loading_d">作品清單來自 GitHub，第一次開啟要等一兩秒。</span></div>
   </div>
 
-  <p class="note">投稿和留言都在 GitHub 上進行，需要一個免費的 GitHub 帳號。投稿內容會立即成為公開 Issue，請勿填入私人資料；審核上架不等於保證作品權利或品質。AI 創作請附作品連結，文字也可貼在表單內。投稿經整理後上架；每件作品的留言區就是它的 GitHub issue。「我的收藏」只存在你這台裝置的瀏覽器。</p>
+  <p class="note" data-i18n="note">投稿和留言都在 GitHub 上進行，需要一個免費的 GitHub 帳號。投稿內容會立即成為公開 Issue，請勿填入私人資料；審核上架不等於保證作品權利或品質。AI 創作請附作品連結，文字也可貼在表單內。投稿經整理後上架；每件作品的留言區就是它的 GitHub issue。「我的收藏」只存在你這台裝置的瀏覽器。</p>
 </div>
 
 <div class="scrim" id="scrim" hidden></div>
 <aside class="sheet" id="sheet" hidden role="dialog" aria-labelledby="sh-title">
   <header>
     <div style="min-width:0"><h2 id="sh-title"></h2><div class="maker" id="sh-maker"></div></div>
-    <button class="btn" id="sh-close">關閉</button>
+    <button class="btn" id="sh-close" data-i18n="close">關閉</button>
   </header>
   <div class="body" id="sh-body"></div>
-  <footer><span>留言、按 👍 都在 GitHub 上</span><a class="btn primary" id="sh-gh" target="_blank" rel="noopener">到 GitHub 留言</a></footer>
+  <footer><span data-i18n="sh_foot">留言、按 👍 都在 GitHub 上</span><a class="btn primary" id="sh-gh" target="_blank" rel="noopener" data-i18n="sh_gh">到 GitHub 留言</a></footer>
 </aside>
 
 <script>
@@ -223,10 +227,73 @@ const LISTED_LABEL = "listed";
 /* ================================================ */
 
 const $ = s => document.querySelector(s);
+
+/* ===== 語言 zh / en ===== */
+const EN = {
+  kicker:"INDIE BUILDS", title:"Soft Shelf",
+  sub:"A shelf of independently built tools, plus AI-assisted writing, images, music and video. Submit, save and discuss.",
+  st_apps:"works", st_makers:"makers", st_cmts:"comments",
+  paths_h:"What do you need to get done today?",
+  p1k:"Path 1 · Find customers", p2k:"Path 2 · Buy smarter", p3k:"Path 3 · Assess equipment",
+  p1q:"“Who is looking for what I offer?”", p2q:"“Three quotes in hand. Which costs least overall?”", p3q:"“Can my server room take GPUs?”",
+  p1b:"🧭 NEXT ORDER · find demand", p2b:"🛒 BUYWISE · compare quotes", p3b:"🖥️ AI Site Assessment",
+  n_mi:"Market Interview Desk", n_mi_d:"Turn interview notes into quotes and next questions",
+  n_rp:"Reception Robot Pilot", n_rp_d:"Check whether one event is worth a robot",
+  n_catch:"Did You Catch the Customer?", n_catch_d:"Find where inquiries drop before the sale",
+  n_errand:"Errand Tracker", n_errand_d:"Record agreed scope vs what was actually done",
+  n_bw:"BUYWISE", n_bw_d:"Compare total cost once equipment quotes arrive",
+  find_q:"Not here? ", find_a:"🔍 Tool Finder: type what you want to do",
+  paths_note:"Tools don't pass data to each other. You decide what to bring to the next step.",
+  aria_scope:"Scope", v_all:"All", v_saved:"Saved", q_ph:"Search name, description, maker, platform…", aria_search:"Search",
+  k_all:"All types", k_sw:"Software", k_text:"AI work · Text", k_img:"AI work · Images", k_music:"AI work · Music", k_video:"AI work · Video",
+  pl_all:"All platforms", pl_web:"Web", pl_desk:"Desktop (Windows / macOS / Linux)", pl_mobile:"Mobile (Android / iOS)",
+  s_new:"Newest", s_likes:"Most 👍", s_talk:"Most discussed",
+  sub_sw:"+ Submit software", sub_ai:"+ Submit AI work",
+  ext:"🔗 Off-site works",
+  x_ss:"🎬 SHORTSCENE short films", x_no:"🧭 NEXT ORDER · AI lead finder", x_deals:"🔎 Find orders",
+  x_fs:"🏠 Family Shelter Card", x_sc:"📅 Schedule Change Check", x_mi:"🎙️ Market Interview Desk",
+  x_bw:"🛒 BUYWISE procurement assistant", x_rp:"🤖 Reception Robot Pilot", x_5k:"🌅 Ordinary Days of a 5,000-Year-Old",
+  note_member:"Members", note_story:"Interactive story",
+  loading:"Loading the shelf…", loading_d:"The list comes from GitHub and takes a second or two the first time.",
+  note:"Submissions and comments happen on GitHub and need a free GitHub account. A submission becomes a public issue right away, so don't include private information. Being listed doesn't guarantee rights or quality. Submission forms are in Chinese. “Saved” lives only in this device's browser.",
+  close:"Close", sh_foot:"Comments and 👍 live on GitHub", sh_gh:"Comment on GitHub"
+};
+const ZH_ONLY = new Set(["x_ss","x_deals","x_fs","x_5k","n_catch","p3b"]);
+let LANG = (()=>{ try{ const q=new URLSearchParams(location.search).get("lang"); if(q==="en"||q==="zh") return q; }catch{}
+  try{ const v=localStorage.getItem("shelf-lang"); if(v==="en"||v==="zh") return v; }catch{}
+  return /^zh/i.test(navigator.language||"") ? "zh" : "en"; })();
+const T = (zh, en) => LANG==="en" ? en : zh;
+const ZH = {};
+function applyLang(){
+  document.documentElement.lang = LANG==="en" ? "en" : "zh-Hant";
+  document.title = T("小軟體收藏館","Soft Shelf");
+  document.querySelectorAll("[data-i18n]").forEach(e=>{
+    const k=e.dataset.i18n; if(!(k in ZH)) ZH[k]=e.textContent;
+    e.textContent = LANG==="en" && EN[k] ? EN[k] : ZH[k];
+    if(e.dataset.en){ if(!e.dataset.zh) e.dataset.zh=e.getAttribute("href"); e.setAttribute("href", LANG==="en"?e.dataset.en:e.dataset.zh); }
+    if(e.tagName==="A" && ZH_ONLY.has(k)) e.title = LANG==="en" ? "Chinese only" : "";
+  });
+  document.querySelectorAll("[data-i18n-ph]").forEach(e=>{ const k="ph:"+e.dataset.i18nPh; if(!(k in ZH)) ZH[k]=e.placeholder; e.placeholder = LANG==="en"?EN[e.dataset.i18nPh]:ZH[k]; });
+  document.querySelectorAll("[data-i18n-aria]").forEach(e=>{ const k="ar:"+e.dataset.i18nAria; if(!(k in ZH)) ZH[k]=e.getAttribute("aria-label"); e.setAttribute("aria-label", LANG==="en"?EN[e.dataset.i18nAria]:ZH[k]); });
+  document.querySelectorAll(".ext-list .ext-en").forEach(e=>{ e.hidden = LANG==="en"; });
+  $("#ext-n").textContent = document.querySelectorAll(".ext-list li").length;
+  $("#lang-btn").textContent = LANG==="en" ? "中文" : "English";
+  $("#lang-btn").lang = LANG==="en" ? "zh-Hant" : "en";
+  let n=$("#en-note");
+  if(LANG==="en" && !n){ n=el("p",{id:"en-note",class:"en-note",text:"Listings are written by their makers, mostly in Traditional Chinese. Tools marked with an English version open in English."}); $(".paths").after(n); }
+  if(n) n.hidden = LANG!=="en";
+}
+
 const API = `https://api.github.com/repos/${OWNER}/${REPO}`;
 const PLATFORMS = ["網頁","Windows","macOS","Linux","Android","iOS"];
 const GROUP = {"網頁":"網頁", "Windows":"桌機", "macOS":"桌機", "Linux":"桌機", "Android":"手機", "iOS":"手機"};
-const STATUS = {"原型":["原型","s-proto"], "可用":["可用","s-live"], "停更":["停更","s-paused"]};
+const STATUS_ZH = {"原型":["原型","s-proto"], "可用":["可用","s-live"], "停更":["停更","s-paused"]};
+const STATUS_EN = {"原型":"Prototype","可用":"Live","停更":"Paused"};
+const STATUS = new Proxy(STATUS_ZH,{get:(o,k)=>o[k]?[LANG==="en"?STATUS_EN[k]:o[k][0],o[k][1]]:undefined});
+const KIND_EN = {"文字":"Text","圖片":"Images","音樂":"Music","影片":"Video"};
+const PLAT_EN = {"網頁":"Web"};
+const kindLabel = k => k==="軟體" ? T("軟體工具","Software") : T("AI 創作 · "+k, "AI work · "+(KIND_EN[k]||k));
+const platLabel = p => LANG==="en" ? (PLAT_EN[p]||p) : p;
 const S = { apps:[], view:"all", q:"", sort:"new", tag:null, plat:"", kind:"", saved:new Set(), openId:null };
 
 $("#submit-link").href = `https://github.com/${OWNER}/${REPO}/issues/new?template=submit.yml`;
@@ -238,7 +305,7 @@ function persistSaved(){ try{ localStorage.setItem("shelf-saved", JSON.stringify
 
 function el(tag, props={}, ...kids){ const e=document.createElement(tag); for(const[k,v] of Object.entries(props)){ if(k==="text") e.textContent=v; else if(k.startsWith("on")) e.addEventListener(k.slice(2),v); else if(v!==undefined&&v!==null&&v!==false) e.setAttribute(k,v);} for(const k of kids) if(k) e.append(k); return e; }
 function safeUrl(u){ try{ const x=new URL(u); return /^https?:$/.test(x.protocol)?x.href:null; }catch{ return null; } }
-function ago(iso){ const t=Date.parse(iso); if(!t) return ""; const s=(Date.now()-t)/1000; if(s<3600) return Math.max(1,Math.floor(s/60))+" 分鐘前"; if(s<86400) return Math.floor(s/3600)+" 小時前"; if(s<86400*30) return Math.floor(s/86400)+" 天前"; return new Date(t).toLocaleDateString("zh-TW"); }
+function ago(iso){ const t=Date.parse(iso); if(!t) return ""; const s=(Date.now()-t)/1000; if(s<3600){const n=Math.max(1,Math.floor(s/60));return T(n+" 分鐘前",n+" min ago");} if(s<86400){const n=Math.floor(s/3600);return T(n+" 小時前",n+"h ago");} if(s<86400*30){const n=Math.floor(s/86400);return T(n+" 天前",n+"d ago");} return new Date(t).toLocaleDateString(LANG==="en"?"en-US":"zh-TW"); }
 
 /* 解析 GitHub issue form 產生的內文：### 標題\n\n內容 */
 function parseForm(body){
@@ -286,8 +353,8 @@ async function load(){
     try{ sessionStorage.setItem(KEY, JSON.stringify({t:Date.now(),apps:S.apps})); }catch{}
     render();
   }catch(e){
-    $("#grid").replaceChildren(el("div",{class:"empty"}, el("strong",{text: e.message==="rate"?"GitHub 暫時限流":"載入失敗"}),
-      document.createTextNode(e.message==="rate"?"同一網路一小時內讀取次數到上限，請稍後再開。":"無法從 GitHub 讀取作品清單，請稍後重新整理。")));
+    $("#grid").replaceChildren(el("div",{class:"empty"}, el("strong",{text: e.message==="rate"?T("GitHub 暫時限流","GitHub rate limit reached"):T("載入失敗","Couldn't load")}),
+      document.createTextNode(e.message==="rate"?T("同一網路一小時內讀取次數到上限，請稍後再開。","This network hit GitHub's hourly limit. Please try again later."):T("無法從 GitHub 讀取作品清單，請稍後重新整理。","Couldn't read the list from GitHub. Please refresh later."))));
   }
 }
 
@@ -315,9 +382,9 @@ function render(){
   const g=$("#grid"); g.replaceChildren();
   const list=filtered();
   if(!list.length){
-    const msg = S.apps.length===0 ? ["收藏館還是空的","按「＋ 投稿作品」推薦第一件。"]
-      : S.view==="saved" ? ["還沒有收藏","在作品卡片按 ☆，就會收進這台裝置的收藏。"]
-      : ["沒有符合的作品","換個關鍵字或取消標籤篩選試試。"];
+    const msg = S.apps.length===0 ? [T("收藏館還是空的","The shelf is empty"),T("按「＋ 投稿作品」推薦第一件。","Submit the first work.")]
+      : S.view==="saved" ? [T("還沒有收藏","Nothing saved yet"),T("在作品卡片按 ☆，就會收進這台裝置的收藏。","Tap ☆ on a card to save it on this device.")]
+      : [T("沒有符合的作品","No matches"),T("換個關鍵字或取消標籤篩選試試。","Try another keyword or clear the tag filter.")];
     g.append(el("div",{class:"empty"}, el("strong",{text:msg[0]}), document.createTextNode(msg[1])));
   }
   for(const a of list){
@@ -337,17 +404,17 @@ function render(){
     g.append(el("article",{class:"card"},
       el("div",{class:"head"},
         el("div",{style:"min-width:0"}, el("h3",{},title),
-          el("div",{class:"maker",text:a.maker?"by "+a.maker:""}, a.own?el("span",{class:"mine-badge",text:"作者自薦"}):null)),
+          el("div",{class:"maker",text:a.maker?"by "+a.maker:""}, a.own?el("span",{class:"mine-badge",text:T("作者自薦","By the maker")}):null)),
         el("span",{class:"status "+st[1],text:st[0]})),
       el("p",{class:"desc",text:a.desc}),
-      el("div",{class:"plats"}, el("span",{class:"plat",text:a.kind==="軟體"?"軟體工具":"AI 創作 · "+a.kind}), ...a.plats.map(p=>el("span",{class:"plat",text:p}))),
+      el("div",{class:"plats"}, el("span",{class:"plat",text:kindLabel(a.kind)}), ...a.plats.map(p=>el("span",{class:"plat",text:platLabel(p)}))),
       a.tags.length? el("div",{class:"tags"}, ...a.tags.map(t=>el("span",{class:"chip",text:"#"+t}))) : null,
       el("div",{class:"foot"},
         el("div",{class:"who"}, a.avatar?el("img",{src:a.avatar+"&s=40",alt:""}):null, el("span",{text:"@"+a.by+" · "+ago(a.at)})),
         el("div",{class:"acts"},
-          el("button",{class:"icon-btn","aria-pressed":String(saved),title:saved?"取消收藏":"收藏到這台裝置",onclick:()=>{saved?S.saved.delete(a.id):S.saved.add(a.id);persistSaved();render();}, text:saved?"★":"☆"}),
-          el("button",{class:"icon-btn",title:"👍 數",onclick:()=>openSheet(a.id),text:"👍 "+a.likes}),
-          el("button",{class:"icon-btn",title:"看留言",onclick:()=>openSheet(a.id),text:"💬 "+a.comments})))));
+          el("button",{class:"icon-btn","aria-pressed":String(saved),title:saved?T("取消收藏","Unsave"):T("收藏到這台裝置","Save on this device"),onclick:()=>{saved?S.saved.delete(a.id):S.saved.add(a.id);persistSaved();render();}, text:saved?"★":"☆"}),
+          el("button",{class:"icon-btn",title:T("👍 數","👍 count"),onclick:()=>openSheet(a.id),text:"👍 "+a.likes}),
+          el("button",{class:"icon-btn",title:T("看留言","View comments"),onclick:()=>openSheet(a.id),text:"💬 "+a.comments})))));
   }
 }
 
@@ -361,25 +428,25 @@ async function openSheet(id){
   const b=$("#sh-body"); const st=STATUS[a.status]||STATUS["可用"];
   b.replaceChildren(el("p",{class:"desc",text:a.desc}),
     el("div",{class:"meta"}, el("span",{class:"status "+st[1],text:st[0]}),
-      a.url?el("a",{class:"go",href:a.url,target:"_blank",rel:"noopener noreferrer",text:isWeb(a)?"開啟作品 ↗":"下載頁 ↗"}):null,
-      a.source?el("a",{class:"go",href:a.source,target:"_blank",rel:"noopener noreferrer",text:"原始碼 ↗"}):null,
+      a.url?el("a",{class:"go",href:a.url,target:"_blank",rel:"noopener noreferrer",text:isWeb(a)?T("開啟作品 ↗","Open ↗"):T("下載頁 ↗","Download page ↗")}):null,
+      a.source?el("a",{class:"go",href:a.source,target:"_blank",rel:"noopener noreferrer",text:T("原始碼 ↗","Source ↗")}):null,
       el("span",{text:`👍 ${a.likes}`})),
-    el("div",{class:"plats"}, el("span",{class:"plat",text:a.kind==="軟體"?"軟體工具":"AI 創作 · "+a.kind}), ...a.plats.map(p=>el("span",{class:"plat",text:p}))),
-    isWeb(a)?null:el("p",{class:"dl-note",text:"需要下載安裝。上架只代表整理者看過介紹與連結，不代表檢查過安裝檔；請從官方下載頁取得，執行前自行確認來源。"}));
+    el("div",{class:"plats"}, el("span",{class:"plat",text:kindLabel(a.kind)}), ...a.plats.map(p=>el("span",{class:"plat",text:platLabel(p)}))),
+    isWeb(a)?null:el("p",{class:"dl-note",text:T("需要下載安裝。上架只代表整理者看過介紹與連結，不代表檢查過安裝檔；請從官方下載頁取得，執行前自行確認來源。","Requires download. Listing means the curator read the description and link, not that the installer was checked. Get it from the official page and verify the source before running it.")}));
   if(a.kind!=="軟體"){
-    if(a.content)b.append(el("h3",{text:"作品內容"}),el("p",{style:"white-space:pre-wrap;overflow-wrap:anywhere",text:a.content}));
-    b.append(el("h3",{text:"創作說明"}),el("p",{text:"AI 工具："+(a.tools||"未填寫")}),el("p",{style:"white-space:pre-wrap",text:a.process||"未填寫"}),el("p",{class:"note",text:"作品連結與投稿說明由投稿者提供；外部音樂與影片不會自動嵌入。"}));
+    if(a.content)b.append(el("h3",{text:T("作品內容","Content")}),el("p",{style:"white-space:pre-wrap;overflow-wrap:anywhere",text:a.content}));
+    b.append(el("h3",{text:T("創作說明","How it was made")}),el("p",{text:T("AI 工具：","AI tools: ")+(a.tools||T("未填寫","Not given"))}),el("p",{style:"white-space:pre-wrap",text:a.process||T("未填寫","Not given")}),el("p",{class:"note",text:T("作品連結與投稿說明由投稿者提供；外部音樂與影片不會自動嵌入。","Links and notes come from the submitter. External music and video are not embedded.")}));
   }
-  const box=el("div",{class:"maker",text:a.comments?"載入留言中…":"還沒有留言。到 GitHub 說說你的使用心得或建議。"}); b.append(box);
+  const box=el("div",{class:"maker",text:a.comments?T("載入留言中…","Loading comments…"):T("還沒有留言。到 GitHub 說說你的使用心得或建議。","No comments yet. Share your thoughts on GitHub.")}); b.append(box);
   if(!a.comments) return;
   try{
     const r=await fetch(`${API}/issues/${id}/comments?per_page=100`,{headers:{Accept:"application/vnd.github+json"}});
     if(!r.ok) throw 0;
     const cs=await r.json(); if(S.openId!==id) return;
-    box.textContent=`留言 ${cs.length}`;
+    box.textContent=T(`留言 ${cs.length}`,`${cs.length} comments`);
     for(const c of cs) b.append(el("div",{class:"cmt"}, el("img",{src:c.user.avatar_url+"&s=56",alt:""}),
       el("div",{class:"c"}, el("div",{class:"n"}, el("span",{text:"@"+c.user.login}), el("span",{text:ago(c.created_at)})), el("p",{text:c.body}))));
-  }catch{ box.textContent="留言暫時載入不了，可以直接到 GitHub 看。"; }
+  }catch{ box.textContent=T("留言暫時載入不了，可以直接到 GitHub 看。","Comments couldn't load. View them on GitHub."); }
 }
 function closeSheet(){ S.openId=null; $("#sheet").hidden=true; $("#scrim").hidden=true; }
 $("#sh-close").onclick=closeSheet; $("#scrim").onclick=closeSheet;
@@ -389,6 +456,8 @@ $("#q").oninput=e=>{S.q=e.target.value;render();};
 $("#sort").onchange=e=>{S.sort=e.target.value;render();};
 $("#kind").onchange=e=>{S.kind=e.target.value;render();};
 $("#plat").onchange=e=>{S.plat=e.target.value;render();};
+$("#lang-btn").onclick=()=>{ LANG = LANG==="en"?"zh":"en"; try{localStorage.setItem("shelf-lang",LANG);}catch{} try{const u=new URL(location.href); u.searchParams.delete("lang"); history.replaceState(null,"",u);}catch{} applyLang(); if(S.apps.length) render(); };
+applyLang();
 load();
 </script>
 </body>
