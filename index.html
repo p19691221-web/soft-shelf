@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>小軟體收藏館</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f4b63">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="收藏館">
 <meta name="description" content="收集個人開發的工具，以及 AI 輔助創作的文字、圖片、音樂與影片。投稿、收藏、留言交流。">
 <meta property="og:title" content="小軟體收藏館">
 <meta property="og:description" content="收集個人開發的工具，以及 AI 輔助創作的文字、圖片、音樂與影片。投稿、收藏、留言交流。">
@@ -27,6 +32,8 @@
   --bg:#11181c; --panel:#18222a; --fg:#e4ecee; --muted:#93a3aa; --line:#2b3a42;
   --ink:#8cc3dd; --ink-soft:#1e3340; --tag:#e0b83e; --tag-fg:#241b00;
   --ok:#6cc79a; --warn:#e3a54a; --proto:#a99bea; color-scheme:dark}}
+.top-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.top-acts .btn{white-space:nowrap}
 .lang-btn{font-size:13px;padding:5px 12px}
 .en-note{font-size:13px;color:var(--muted);margin:6px 0 0}
 .en-chip{display:inline-block;margin-left:8px;font-size:12px;font-weight:600;padding:1px 8px;border:1px solid var(--line);border-radius:999px;color:var(--muted);text-decoration:none;vertical-align:middle}
@@ -139,8 +146,8 @@ button,input,select{font:inherit;color:inherit}
       <div><b id="st-apps">–</b><span data-i18n="st_apps">件作品</span></div>
       <div><b id="st-makers">–</b><span data-i18n="st_makers">位投稿者</span></div>
       <div><b id="st-cmts">–</b><span data-i18n="st_cmts">則留言</span></div>
-      <div><button class="btn lang-btn" id="lang-btn" type="button" lang="en">English</button></div>
     </div>
+    <div class="top-acts"><button class="btn lang-btn" id="lang-btn" type="button" lang="en">English</button><button class="btn lang-btn" id="install-btn" type="button" data-i18n="install">📲 加到桌面</button></div>
   </header>
   <section class="paths" aria-labelledby="paths-h">
     <h2 id="paths-h" data-i18n="paths_h">今天想完成什麼？</h2>
@@ -246,7 +253,7 @@ const EN = {
   note_member:"Members", note_story:"Interactive story", note_astro:"Astrology", note_practice:"Practice",
   loading:"Loading the shelf…", loading_d:"The list comes from GitHub and takes a second or two the first time.",
   note:"Submissions and comments happen on GitHub and need a free GitHub account. A submission becomes a public issue right away, so don't include private information. Being listed doesn't guarantee rights or quality. Submission forms are in Chinese. “Saved” lives only in this device's browser.",
-  close:"Close", sh_foot:"Comments and 👍 live on GitHub", sh_gh:"Comment on GitHub"
+  install:"📲 Add to home screen", close:"Close", sh_foot:"Comments and 👍 live on GitHub", sh_gh:"Comment on GitHub"
 };
 const ZH_ONLY = new Set(["x_ss","x_deals","x_fs","x_5k","n_catch","p3b"]);
 let LANG = (()=>{ try{ const q=new URLSearchParams(location.search).get("lang"); if(q==="en"||q==="zh") return q; }catch{}
@@ -451,6 +458,20 @@ $("#plat").onchange=e=>{S.plat=e.target.value;render();};
 $("#lang-btn").onclick=()=>{ LANG = LANG==="en"?"zh":"en"; try{localStorage.setItem("shelf-lang",LANG);}catch{} try{const u=new URL(location.href); u.searchParams.delete("lang"); history.replaceState(null,"",u);}catch{} applyLang(); if(S.apps.length) render(); };
 applyLang();
 load();
+/* ===== 加到手機桌面 ===== */
+let deferredInstall=null;
+const standalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;});
+addEventListener("appinstalled",()=>{$("#install-btn").hidden=true;});
+if(standalone()) $("#install-btn").hidden=true;
+$("#install-btn").onclick=async()=>{
+  if(deferredInstall){ deferredInstall.prompt(); try{await deferredInstall.userChoice;}catch{} deferredInstall=null; return; }
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent), inApp=/Instagram|Threads|FBAN|FBAV|Line\//i.test(navigator.userAgent);
+  alert(inApp ? T("請先點右上角「⋯」，選「用瀏覽器開啟」（Chrome 或 Safari），再按一次「加到桌面」。","Open this page in Chrome or Safari first (menu ⋯ → Open in browser), then tap Add to home screen again.")
+    : ios ? T("iPhone：用 Safari 開啟，點下方「分享」→「加入主畫面」。","iPhone: in Safari, tap Share → Add to Home Screen.")
+    : T("Android：點瀏覽器右上角「⋮」→「加到主畫面」或「安裝應用程式」。","Android: tap the browser menu ⋮ → Add to Home screen / Install app."));
+};
+if("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>
 </html>
