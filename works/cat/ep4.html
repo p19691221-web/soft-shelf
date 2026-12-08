@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>我是一隻貓・小鬼</title>
-<meta property="og:title" content="我是一隻貓 第4集〈小鬼〉">
+<title>我是一隻貓・立仁</title>
+<meta property="og:title" content="我是一隻貓 第4集〈立仁〉">
 <meta property="og:description" content="阿嬤的孫子回來了。他脖子上的識別證，和電視上那棟樓，是同一個標誌。">
 <style>
 :root{--bg:#14110c;--ink:#fff;--muted:#e0d4bc;--accent:#e08a2a}
@@ -40,21 +40,21 @@ canvas{display:block;width:100%;height:100%}
 <div id="wrap"><div id="stage">
   <canvas id="cv" width="1080" height="1920" aria-label="我是一隻貓畫面"></canvas>
   <div id="bars"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
-  <div id="top"><span class="ep">我是一隻貓 4</span><span class="t">小鬼</span></div>
+  <div id="top"><span class="ep">我是一隻貓 4</span><span class="t">立仁</span></div>
   <div id="ctl">
     <button id="bPause" type="button" aria-label="暫停">暫停</button>
     <button id="bVoice" type="button" aria-pressed="true" aria-label="配音">配音</button>
     <button id="bShare" type="button" aria-label="分享">分享</button>
   </div>
   <div id="start">
-    <h1>我是一隻貓<br>第4集〈小鬼〉</h1>
+    <h1>我是一隻貓<br>第4集〈立仁〉</h1>
     <p>阿嬤的孫子回來了。<br>他身上，有咖啡的味道。</p>
     <button class="big" id="bStart" type="button">▶ 開始看</button>
     <p style="font-size:13px">有配音和音效，建議開聲音</p>
       </div>
   <div id="end" hidden>
     <h2>第4集・完</h2>
-    <p><a class="ghost" style="padding:4px 12px" href="ep3.html">上一集：加班</a></p><p>下一集，製作中</p>
+    <p><a class="ghost" style="padding:4px 12px" href="ep3.html">上一集：加班</a></p><p><a class="ghost" style="padding:4px 12px" href="ep4.html">下一集：小鬼</a></p>
         <div class="row"><button class="big" id="bAgain" type="button">再看一次</button><button class="ghost" id="bShare2" type="button">分享</button></div>
   </div>
   <div class="toast" id="toast"></div>
@@ -130,10 +130,10 @@ const BEATS=[
  {s:2,who:'孫子',t:'桌上永遠一杯冷掉的咖啡。',cam:[540,1000,1],act:'mug',hold:2.8},
  {s:2,who:'阿嬤',t:'後來呢？',cam:[540,1000,1],hold:1.8},
  {s:2,who:'孫子',t:'去年……他走了。',cam:[620,1000,1.2],sfx:'dun',act:'gone',hold:2.8},
- {s:3,who:'孫子',t:'他都叫我「小鬼」。',cam:[540,1000,1],hold:2.4},
+ {s:3,who:'孫子',t:'他都叫我「立仁」。',cam:[540,1000,1],hold:2.4},
  {s:3,who:'小貓',t:'喵。',cam:[420,1180,1.4],sfx:'pop',act:'meow',hold:1.6},
  {s:3,who:'孫子',t:'……欸，牠是不是在回我？',cam:[540,1000,1],act:'turn',hold:2.6},
- {s:3,who:'我',t:'小鬼……長大了。',cam:[420,1180,1.5],act:'end',hold:3.6}
+ {s:3,who:'我',t:'立仁……長大了。',cam:[420,1180,1.5],act:'end',hold:3.6}
 ];
 
 /* ---------- state ---------- */
@@ -411,8 +411,8 @@ $('bPause').onclick=()=>{if(!playing)return;paused=!paused;$('bPause').textConte
 $('bVoice').onclick=()=>{voiceOn=!voiceOn;$('bVoice').setAttribute('aria-pressed',String(voiceOn));if(!voiceOn){try{TTS&&TTS.cancel();}catch(e){}speechDone=true;}};
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2200);}
 const URL_PUB='https://p19691221-web.github.io/soft-shelf/works/cat/ep4.html';
-async function share(){const text='我是一隻貓 第4集〈小鬼〉：他說，那個前輩都叫他「小鬼」。';
-  if(navigator.share&&window.top===window.self){try{await navigator.share({title:'我是一隻貓〈小鬼〉',text,url:URL_PUB});return;}catch(e){if(e&&e.name==='AbortError')return;}}
+async function share(){const text='我是一隻貓 第4集〈立仁〉：他說，那個前輩都叫他「立仁」。';
+  if(navigator.share&&window.top===window.self){try{await navigator.share({title:'我是一隻貓〈立仁〉',text,url:URL_PUB});return;}catch(e){if(e&&e.name==='AbortError')return;}}
   try{await navigator.clipboard.writeText(URL_PUB);toast('連結已複製');}catch(e){toast(URL_PUB);}}
 $('bShare').onclick=share;$('bShare2').onclick=share;
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing&&!paused)$('bPause').click();});
