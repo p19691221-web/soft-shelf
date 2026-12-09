@@ -12,7 +12,7 @@ header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;
 h1{font-family:"Noto Serif TC",serif;font-weight:900;font-size:clamp(30px,6vw,46px);margin:0;letter-spacing:.06em}
 header p{margin:6px 0 0;color:var(--muted);font-size:14px}
 .back{font-size:13px;color:var(--muted);text-decoration:none;border:1px solid var(--line);padding:6px 12px;border-radius:999px}
-.stage{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:28px;margin-top:24px;align-items:start}
+.stage{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:28px;margin-top:24px;align-items:start}.stage.one{grid-template-columns:1fr}
 @media(max-width:820px){.stage{grid-template-columns:1fr}}
 .screen{position:sticky;top:12px}
 .frame{position:relative;width:100%;aspect-ratio:9/16;max-height:78vh;margin:0 auto;background:#000;border-radius:22px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.5)}
@@ -34,9 +34,9 @@ header p{margin:6px 0 0;color:var(--muted);font-size:14px}
 .ep:hover{border-color:var(--muted)}.ep.on{background:var(--seat);border-color:var(--seat)}
 .count{margin-left:auto;font-family:"Noto Sans TC",sans-serif;font-size:12px;color:var(--muted);font-weight:400}
 </style></head><body><div class="wrap">
-<header><div><h1>連載劇場</h1><p>一集一集看。配音和音效都在，記得開聲音。</p></div><a class="back" href="../../">← 小軟體收藏館</a></header>
-<div class="stage">
- <div class="screen"><div class="frame" id="frame"><div class="idle" id="idle"><b>選一集開演</b>從右邊（手機在下面）挑一部連載</div></div>
+<header><div><h1>連載劇場</h1><p>點一集就開演。配音和音效都在，記得開聲音；手機請關掉靜音模式。看完按瀏覽器「上一頁」回來。</p></div><a class="back" href="../../">← 小軟體收藏館</a></header>
+<div class="stage one">
+ <div class="screen" hidden><div class="frame" id="frame"><div class="idle" id="idle"><b>選一集開演</b>從右邊（手機在下面）挑一部連載</div></div>
   <div class="now"><div class="t" id="now">還沒開演</div><div class="nav"><button id="prev" disabled>上一集</button> <button id="next" disabled>下一集</button></div></div>
   <div class="tip">畫面出現後點「開始」才會有聲音，這是瀏覽器的規定。看完可以按片尾的「下一集」，或上面的按鈕。</div></div>
  <div id="list"></div>
@@ -48,8 +48,9 @@ let cur=null;
 DATA.forEach(s=>{const box=document.createElement('section');box.className='series';
   const h=document.createElement('h2');const dot=document.createElement('i');dot.style.background=s.col;h.append(dot,document.createTextNode(s.name));const ct=document.createElement('span');ct.className='count';ct.textContent=s.eps.length+' 集';h.append(ct);
   const d=document.createElement('div');d.className='d';d.textContent=s.desc;const eps=document.createElement('div');eps.className='eps';
-  s.eps.forEach(([f,t],i)=>{const b=document.createElement('button');b.className='ep';b.dataset.k=s.id+'-'+(i+1);const n=document.createElement('span');n.textContent=i+1;b.append(n,document.createTextNode(t));b.onclick=()=>play(s.id,i,true);eps.append(b);});
+  s.eps.forEach(([f,t],i)=>{const b=document.createElement('button');b.className='ep';b.dataset.k=s.id+'-'+(i+1);const n=document.createElement('span');n.textContent=i+1;b.append(n,document.createTextNode(t));b.onclick=()=>go(s.id,i);eps.append(b);});
   box.append(h,d,eps);list.append(box);});
+function go(id,i){const s=DATA.find(x=>x.id===id);if(!s||!s.eps[i])return;try{history.replaceState(null,'','#'+id+'-'+(i+1));}catch(e){}location.href='../'+s.id+'/'+s.eps[i][0];}
 function play(id,i,scroll){const s=DATA.find(x=>x.id===id);if(!s||!s.eps[i])return;cur={s,i};
   let ifr=frame.querySelector('iframe');if(!ifr){ifr=document.createElement('iframe');ifr.allow='autoplay; fullscreen';ifr.title='劇場播放器';frame.innerHTML='';frame.append(ifr);}
   ifr.src='../'+s.id+'/'+s.eps[i][0];
@@ -59,5 +60,5 @@ function play(id,i,scroll){const s=DATA.find(x=>x.id===id);if(!s||!s.eps[i])retu
   try{history.replaceState(null,'','#'+id+'-'+(i+1));}catch(e){}
   if(scroll&&window.innerWidth<=820)frame.scrollIntoView({behavior:'smooth',block:'start'});}
 prev.onclick=()=>cur&&play(cur.s.id,cur.i-1,false);next.onclick=()=>cur&&play(cur.s.id,cur.i+1,false);
-const m=location.hash.match(/^#([a-z]+)-(\d+)$/);if(m)play(m[1],+m[2]-1,false);
+const m=location.hash.match(/^#([a-z]+)-(\d+)$/);if(m){const b=document.querySelector('.ep[data-k="'+m[1]+'-'+m[2]+'"]');if(b){b.classList.add('on');b.scrollIntoView({block:'center'});}}
 </script></body></html>
