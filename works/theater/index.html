@@ -34,7 +34,7 @@ header p{margin:6px 0 0;color:var(--muted);font-size:14px}
 .ep:hover{border-color:var(--muted)}.ep.on{background:var(--seat);border-color:var(--seat)}
 .count{margin-left:auto;font-family:"Noto Sans TC",sans-serif;font-size:12px;color:var(--muted);font-weight:400}
 </style></head><body><div class="wrap">
-<header><div><h1>連載劇場</h1><p>點一集就開演。配音和音效都在，記得開聲音；手機請關掉靜音模式。看完按瀏覽器「上一頁」回來。</p></div><a class="back" href="../../">← 小軟體收藏館</a></header>
+<header><div><h1>連載劇場</h1><p>點一集就開演。配音和音效都在，記得開聲音；手機請關掉靜音模式，並用 Safari 或 Chrome 開啟（LINE、Threads、FB 裡的內建瀏覽器常常沒有配音）。看完按瀏覽器「上一頁」回來。</p></div><a class="back" href="../../">← 小軟體收藏館</a></header>
 <div class="stage one">
  <div class="screen" hidden><div class="frame" id="frame"><div class="idle" id="idle"><b>選一集開演</b>從右邊（手機在下面）挑一部連載</div></div>
   <div class="now"><div class="t" id="now">還沒開演</div><div class="nav"><button id="prev" disabled>上一集</button> <button id="next" disabled>下一集</button></div></div>
@@ -61,4 +61,4 @@ function play(id,i,scroll){const s=DATA.find(x=>x.id===id);if(!s||!s.eps[i])retu
   if(scroll&&window.innerWidth<=820)frame.scrollIntoView({behavior:'smooth',block:'start'});}
 prev.onclick=()=>cur&&play(cur.s.id,cur.i-1,false);next.onclick=()=>cur&&play(cur.s.id,cur.i+1,false);
 const m=location.hash.match(/^#([a-z]+)-(\d+)$/);if(m){const b=document.querySelector('.ep[data-k="'+m[1]+'-'+m[2]+'"]');if(b){b.classList.add('on');b.scrollIntoView({block:'center'});}}
-</script></body></html>
+</script><script>/*inapp*/(function(){var u=navigator.userAgent||"";if(/Line\/|FBAN|FBAV|Instagram|Barcelona|Threads|MicroMessenger/i.test(u)){var d=document.createElement("div");d.textContent="你在 App 內建瀏覽器裡，可能聽不到配音。請點右上角「⋯」，選「用瀏覽器開啟」（Safari 或 Chrome）。";d.style.cssText="position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:99;background:#fff3c4;color:#3a2a00;border-radius:12px;padding:10px 14px;font:600 14px/1.5 system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.35)";document.body.appendChild(d);}})();</script></body></html>

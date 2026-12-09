@@ -50,7 +50,7 @@ canvas{display:block;width:100%;height:100%}
     <h1>阿粒的想像<br>第13集〈對策〉</h1>
     <p>會議桌上吵成一團，<br>月光長老舉起了手杖。</p>
     <button class="big" id="bStart" type="button">▶ 開始看</button>
-    <p style="font-size:13px">有配音和音效，建議開聲音</p>
+    <p style="font-size:13px">有配音和音效，建議開聲音<br>請用 Safari 或 Chrome 開啟</p>
   </div>
   <div id="end" hidden>
     <h2>第13集・完</h2>
@@ -689,5 +689,5 @@ requestAnimationFrame(t=>{last=t;requestAnimationFrame(frame);});
 window.__seek=(i,extra)=>{ac;$('start').hidden=true;playing=true;voiceOn=false;startBeat(i);for(let k=0;k<(extra||60);k++){T+=.033;bt+=.033;camT+=.033/.8;stepParts(.033);}render();};
 })();
 </script>
-</body>
+<script>/*inapp*/(function(){var u=navigator.userAgent||"";if(/Line\/|FBAN|FBAV|Instagram|Barcelona|Threads|MicroMessenger/i.test(u)){var d=document.createElement("div");d.textContent="你在 App 內建瀏覽器裡，可能聽不到配音。請點右上角「⋯」，選「用瀏覽器開啟」（Safari 或 Chrome）。";d.style.cssText="position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:99;background:#fff3c4;color:#3a2a00;border-radius:12px;padding:10px 14px;font:600 14px/1.5 system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.35)";document.body.appendChild(d);}})();</script></body>
 </html>
