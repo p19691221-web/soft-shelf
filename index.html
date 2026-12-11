@@ -177,6 +177,7 @@ button,input,select{font:inherit;color:inherit}
       </div>
     </div>
     <p class="paths-find"><span data-i18n="find_q">找不到你要的？</span><a href="https://soft-shelf-tool-finder.p19691221.chatgpt.site/" target="_blank" rel="noopener" data-i18n="find_a">🔍 找軟體神器：直接輸入想做的事</a></p>
+    <p class="paths-find"><span data-i18n="svc_q">想找人幫忙，或想開副業？</span><a href="#" id="svc-link" data-i18n="svc_a">🧰 看創業者服務</a> · <a href="https://ai-venture-desk.p19691221.chatgpt.site/" target="_blank" rel="noopener" data-i18n="svc_b">用起步包開始</a></p>
     <p class="paths-note" data-i18n="paths_note">工具之間不會自動傳資料；下一步要帶哪些資料過去，由你決定。</p>
   </section>
 
@@ -186,7 +187,7 @@ button,input,select{font:inherit;color:inherit}
       <button id="v-saved" aria-pressed="false" data-i18n="v_saved">我的收藏</button>
     </div>
     <input id="q" type="search" placeholder="搜尋名稱、介紹、作者、平台…" aria-label="搜尋" data-i18n-ph="q_ph" data-i18n-aria="aria_search">
-    <select id="kind" aria-label="作品類型"><option value="" data-i18n="k_all">所有作品類型</option><option value="軟體" data-i18n="k_sw">軟體工具</option><option value="文字" data-i18n="k_text">AI 創作 · 文字</option><option value="圖片" data-i18n="k_img">AI 創作 · 圖片</option><option value="音樂" data-i18n="k_music">AI 創作 · 音樂</option><option value="影片" data-i18n="k_video">AI 創作 · 影片</option></select>
+    <select id="kind" aria-label="作品類型"><option value="" data-i18n="k_all">所有作品類型</option><option value="軟體" data-i18n="k_sw">軟體工具</option><option value="文字" data-i18n="k_text">AI 創作 · 文字</option><option value="圖片" data-i18n="k_img">AI 創作 · 圖片</option><option value="音樂" data-i18n="k_music">AI 創作 · 音樂</option><option value="影片" data-i18n="k_video">AI 創作 · 影片</option><option value="服務" data-i18n="k_svc">創業者服務</option></select>
     <select id="plat" aria-label="平台">
       <option value="" data-i18n="pl_all">所有平台</option>
       <option value="網頁" data-i18n="pl_web">網頁</option>
@@ -248,7 +249,7 @@ const EN = {
   find_q:"Not here? ", find_a:"🔍 Tool Finder: type what you want to do",
   paths_note:"Tools don't pass data to each other. You decide what to bring to the next step.",
   aria_scope:"Scope", v_all:"All", v_saved:"Saved", q_ph:"Search name, description, maker, platform…", aria_search:"Search",
-  k_all:"All types", k_sw:"Software", k_text:"AI work · Text", k_img:"AI work · Images", k_music:"AI work · Music", k_video:"AI work · Video",
+  k_all:"All types", k_sw:"Software", k_text:"AI work · Text", k_img:"AI work · Images", k_music:"AI work · Music", k_video:"AI work · Video", k_svc:"Founder services", svc_q:"Need help, or want a side business? ", svc_a:"🧰 Founder services", svc_b:"Start with a starter pack",
   pl_all:"All platforms", pl_web:"Web", pl_desk:"Desktop (Windows / macOS / Linux)", pl_mobile:"Mobile (Android / iOS)",
   s_new:"Newest", s_likes:"Most 👍", s_talk:"Most discussed",
   sub_sw:"+ Submit software", sub_ai:"+ Submit AI work",
@@ -294,7 +295,7 @@ const STATUS_EN = {"原型":"Prototype","可用":"Live","停更":"Paused"};
 const STATUS = new Proxy(STATUS_ZH,{get:(o,k)=>o[k]?[LANG==="en"?STATUS_EN[k]:o[k][0],o[k][1]]:undefined});
 const KIND_EN = {"文字":"Text","圖片":"Images","音樂":"Music","影片":"Video"};
 const PLAT_EN = {"網頁":"Web"};
-const kindLabel = k => k==="軟體" ? T("軟體工具","Software") : T("AI 創作 · "+k, "AI work · "+(KIND_EN[k]||k));
+const kindLabel = k => k==="軟體" ? T("軟體工具","Software") : k==="服務" ? T("創業者服務","Founder service") : T("AI 創作 · "+k, "AI work · "+(KIND_EN[k]||k));
 const platLabel = p => LANG==="en" ? (PLAT_EN[p]||p) : p;
 const S = { apps:[], view:"all", q:"", sort:"new", tag:null, plat:"", kind:"", saved:new Set(), openId:null };
 
@@ -322,7 +323,8 @@ function toApp(issue){
   return {
     id: issue.number,
     title: f["名稱"] || issue.title.replace(/^\[(?:投稿|AI創作)\]\s*/,""),
-    kind: ["文字","圖片","音樂","影片"].includes(f["作品類型"])?f["作品類型"]:"軟體",
+    kind: ["文字","圖片","音樂","影片","服務"].includes(f["作品類型"])?f["作品類型"]:"軟體",
+    area: f["服務地區"]||"", price: f["價格範圍"]||"", contact: f["聯絡方式"]||"", pack: f["起步包"]||"",
     content: f["作品內容"]||"", tools:f["AI 工具"]||"", process:f["創作過程"]||"",
     url: safeUrl(f["網址"]||""),
     en: safeUrl(f["英文版"]||""),
@@ -438,7 +440,13 @@ async function openSheet(id){
       el("span",{text:`👍 ${a.likes}`})),
     el("div",{class:"plats"}, el("span",{class:"plat",text:kindLabel(a.kind)}), ...a.plats.map(p=>el("span",{class:"plat",text:platLabel(p)}))),
     isWeb(a)?null:el("p",{class:"dl-note",text:T("需要下載安裝。上架只代表整理者看過介紹與連結，不代表檢查過安裝檔；請從官方下載頁取得，執行前自行確認來源。","Requires download. Listing means the curator read the description and link, not that the installer was checked. Get it from the official page and verify the source before running it.")}));
-  if(a.kind!=="軟體"){
+  if(a.kind==="服務"){
+    const row=(k,v)=>v?el("p",{},el("b",{text:k+"："}),document.createTextNode(v)):null;
+    b.append(el("h3",{text:T("服務資訊","Service details")}),
+      row(T("服務地區","Area"),a.area), row(T("價格範圍","Price range"),a.price),
+      row(T("聯絡方式","Contact"),a.contact), row(T("使用的起步包","Starter pack"),a.pack),
+      el("p",{class:"note",text:T("服務由創業者自行提供，價格與聯絡方式由對方填寫。收藏館只做整理和審核刊登，不經手交易、不保證服務成果；請自行確認後再付款。","Services are provided by the founders themselves, who supply the price and contact details. The shelf reviews listings but does not handle payment or guarantee results. Check before you pay.")}));
+  } else if(a.kind!=="軟體"){
     if(a.content)b.append(el("h3",{text:T("作品內容","Content")}),el("p",{style:"white-space:pre-wrap;overflow-wrap:anywhere",text:a.content}));
     b.append(el("h3",{text:T("創作說明","How it was made")}),el("p",{text:T("AI 工具：","AI tools: ")+(a.tools||T("未填寫","Not given"))}),el("p",{style:"white-space:pre-wrap",text:a.process||T("未填寫","Not given")}),el("p",{class:"note",text:T("作品連結與投稿說明由投稿者提供；外部音樂與影片不會自動嵌入。","Links and notes come from the submitter. External music and video are not embedded.")}));
   }
@@ -460,6 +468,7 @@ for(const v of ["all","saved"]) $("#v-"+v).onclick=()=>{S.view=v;render();};
 $("#q").oninput=e=>{S.q=e.target.value;render();};
 $("#sort").onchange=e=>{S.sort=e.target.value;render();};
 $("#kind").onchange=e=>{S.kind=e.target.value;render();};
+$("#svc-link").onclick=e=>{e.preventDefault();S.kind="服務";$("#kind").value="服務";render();$("#kind").scrollIntoView({behavior:"smooth",block:"center"});};
 $("#plat").onchange=e=>{S.plat=e.target.value;render();};
 $("#lang-btn").onclick=()=>{ LANG = LANG==="en"?"zh":"en"; try{localStorage.setItem("shelf-lang",LANG);}catch{} try{const u=new URL(location.href); u.searchParams.delete("lang"); history.replaceState(null,"",u);}catch{} applyLang(); if(S.apps.length) render(); };
 applyLang();
