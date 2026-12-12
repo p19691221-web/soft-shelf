@@ -131,6 +131,7 @@ const BEATS=[
  {s:2,who:'主人',t:'好羨慕喔……',cam:[540,1000,1],sfx:'sigh',hold:2.2},
  {s:3,who:'主人',t:'啾——抱抱～',cam:[450,1000,1.2],act:'hug',sfx:'pop',hold:2.4},
  {s:3,who:'鬼女友',t:'……咦？',cam:[450,1000,1.2],sfx:'huh',hold:1.8},
+ {s:3,who:'主人',t:'嗯？抱起來怎麼涼涼的？',cam:[450,1000,1.2],act:'cold',hold:2.6},
  {s:3,who:'鬼',t:'喂！那是我女朋友！',cam:[450,1000,1.2],act:'yell',sfx:'scream',hold:2.4},
  {s:3,who:'鬼',t:'明明就是我先住的……',cam:[450,1000,1.2],hold:2.6},
  {s:3,who:'鬼',t:'為什麼要受這個鳥氣？',cam:[450,1000,1.2],sfx:'stamp',hold:2.8},
@@ -331,11 +332,11 @@ function scene2(){c.fillStyle='#10141f';c.fillRect(0,0,W,H);rbox(80,420,920,620,
   if(bi===8){c.fillStyle='#fff';c.strokeStyle=OL;c.lineWidth=6;c.font='900 54px "PingFang TC",sans-serif';c.textAlign='center';c.strokeText('好羨慕…',780,1160);c.fillText('好羨慕…',780,1160);}}
 function scene3(){c.fillStyle='#1e2438';c.fillRect(0,0,W,H);c.fillStyle='#262e46';c.fillRect(0,0,W,1200);c.fillStyle='#4a3a2e';c.fillRect(0,1200,W,H-1200);
   const h=actT.hug!=null?ease(clamp((T-actT.hug)*1.4,0,1)):0,y=actT.yell!=null;
-  sofaBack();ghost(200,1180-(y?40:0),.7,{a:.9,face:1,expr:y?'shock':'flat',talk:bi>=11&&bi<=13&&speechDone===false});
+  sofaBack();ghost(200,1180-(y?40:0),.7,{a:.9,face:1,expr:y?'shock':'flat',talk:bi>=12&&bi<=14&&speechDone===false});
   gfGhost(420,1180,.68,{a:.85,blush:h>0,expr:bi>=10?'shock':undefined});
-  person({x:lerp(640,600,h),y:1180,s:1.1,top:'#7a9ad0',bot:'#4a5a8a',expr:h>0?'whistle':'smile',pose:h>0?'none':'down'});if(h>0)hugArms(h);
+  person({x:lerp(640,600,h),y:1180,s:1.1,top:'#7a9ad0',bot:'#4a5a8a',expr:h>0?(actT.cold!=null&&bi===11?'huh':'whistle'):'smile',pose:h>0?'none':'down'});if(h>0)hugArms(h);if(bi===11){c.strokeStyle='rgba(160,200,255,.9)';c.lineWidth=6;for(const d of [0,1,2]){c.beginPath();c.moveTo(700+d*30,880-d*20);c.lineTo(720+d*30,860-d*20);c.lineTo(705+d*30,840-d*20);c.stroke();}}
   sofaFront();tvGlow(.1+Math.sin(T*7)*.03);
-  if(h>0&&bi<=10){heart(520,900,1.4,'rgba(255,110,150,.9)');}
+  if(h>0&&bi<=9){heart(520,900,1.4,'rgba(255,110,150,.9)');}
   if(y){anger(130,880,1.4);anger(280,840,1);c.fillStyle='rgba(230,60,60,.08)';c.fillRect(0,0,W,H);}
   dog(130,1390,.75,{face:1,cover:actT.end!=null,sad:actT.end!=null});}
 const SCENES=[scene0,scene1,scene2,scene3];
