@@ -136,6 +136,8 @@ const BEATS=[
  {s:3,who:'鬼',t:'我還沒尿完耶。',cam:[540,1000,1],hold:2.4},
  {s:3,who:'主人',t:'今天廁所，怎麼特別冷？',cam:[540,1000,1],act:'shiver',hold:2.6},
  {s:3,who:'狗',t:'（我有提醒你了。）',cam:[540,1000,1],act:'cover',hold:2.6},
+ {s:3,who:'鬼',t:'明明就是我先住的……',cam:[540,1000,1],hold:2.6},
+ {s:3,who:'鬼',t:'為什麼要受這個鳥氣？',cam:[540,1000,1],sfx:'stamp',hold:2.8},
  {s:3,who:'旁白',t:'倒楣的，是鬼。',cam:[540,1000,1],act:'end',sfx:'sigh',hold:3.6}
 ];
 
@@ -289,7 +291,7 @@ function scene2(){c.fillStyle='#202638';c.fillRect(0,0,W,H);c.fillStyle='#2a3248
   dog(700,1470,.85,{face:-1,bark:actT.bark!=null&&bi<=9,wag:actT.pat!=null});
   if(actT.pat!=null){const p=clamp((T-actT.pat)*1.5,0,1);line([[440,1290],[lerp(470,560,p),lerp(1300,1250,p)]],18,'#7a9ad0');ell(lerp(470,570,p),lerp(1300,1250,p),12,12,'#f6d2b4');}}
 function scene3(){bathroom();toiletBack(540,1440);const sp=actT.spray!=null?clamp((T-actT.spray)*.5,0,1):0,tu=actT.turn!=null;
-  ghost(540,1420,1.3,{back:!tu,a:.85,wet:sp,expr:actT.end!=null?'flat':(bi===12?'shock':'flat'),talk:bi===13&&speechDone===false,face:1});
+  ghost(540,1420,1.3,{back:!tu,a:.85,wet:sp,expr:actT.end!=null?'flat':(bi===12?'shock':'flat'),talk:(bi===13||bi===16||bi===17)&&speechDone===false,face:1});
   manBack(560,1520,1.1,{shiver:actT.shiver!=null});
   if(actT.spray!=null){for(let i=0;i<10;i++){const ph=(T*3+i*.1)%1;ell(540+Math.cos(i*2.1)*110*ph,1250-Math.sin(i*1.7)*30-ph*40,7,7,'rgba(240,210,60,'+(1-ph)*.9+')');}}
   if(actT.shiver!=null){c.strokeStyle='rgba(160,200,255,.8)';c.lineWidth=6;for(const sd of [-1,1]){c.beginPath();c.moveTo(560+sd*90,1300);c.lineTo(560+sd*110,1280);c.lineTo(560+sd*95,1260);c.stroke();}}
