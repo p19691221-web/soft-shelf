@@ -1,0 +1,86 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>你有什麼東西灑出來・珍奶</title><link rel="icon" href="../../icon-192.png">
+<meta name="description" content="你有什麼東西灑出來？幫女朋友的珍奶插吸管，插太用力，直接噴到她臉上。">
+<meta property="og:title" content="你有什麼東西灑出來・珍奶"><meta property="og:description" content="你有什麼東西灑出來？幫女朋友的珍奶插吸管，插太用力，直接噴到她臉上。">
+<style>
+html,body{margin:0;background:#f3ead8;color:#3a2a1a;font-family:"PingFang TC","Noto Sans TC",system-ui,sans-serif}
+.wrap{max-width:560px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right)) 28px max(16px,env(safe-area-inset-left))}
+canvas{width:100%;height:auto;display:block;border-radius:18px;box-shadow:0 10px 30px rgba(80,50,20,.18);background:#fbf4e6}
+.row{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:10px}
+.tag{font-size:13px;color:#8a6a4a;letter-spacing:.08em}
+button{font:inherit;font-size:14px;border:1px solid #c8a878;background:#fff8ec;color:#3a2a1a;border-radius:999px;padding:8px 16px;cursor:pointer}
+a{color:#8a6a4a;font-size:13px}
+.start[hidden]{display:none}
+.start{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(251,244,230,.82);border-radius:18px;cursor:pointer}
+.start b{font-size:22px;background:#3a2a1a;color:#fff8ec;border-radius:999px;padding:12px 26px}
+.start small{color:#8a6a4a;font-size:13px}
+.stage{position:relative}
+</style></head><body><div class="wrap">
+<div class="stage"><canvas id="c" width="1080" height="1350" aria-label="單格動畫：珍奶插吸管插太用力，噴到女友臉上"></canvas><div class="start" id="start"><b>▶ 播放</b><small>有配音和音效，請開聲音・建議用 Safari 或 Chrome</small></div></div>
+<div class="row"><span class="tag">單格動畫 · 你有什麼東西灑出來・珍奶</span><button id="again">再看一次</button></div>
+<p><a href="qian.html">← 上一則：求籤</a>　<a href="../../">小軟體收藏館</a></p>
+</div>
+<script>
+const cv=document.getElementById('c'),c=cv.getContext('2d'),W=1080,H=1350,TABLE=1060;
+let t0=performance.now(),drops=[],fired={},voiceOn=false,AC=null,splats=[];
+function rnd(a,b){return a+Math.random()*(b-a);}
+function reset(){fired={};drops=[];splats=[];t0=performance.now();}
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC;}
+function noise(dur,f,q,vol,type){const a=ac();if(!a)return;const n=a.sampleRate*dur,b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);const src=a.createBufferSource();src.buffer=b;const fl=a.createBiquadFilter();fl.type=type||'bandpass';fl.frequency.value=f;fl.Q.value=q;const g=a.createGain();g.gain.value=vol;src.connect(fl).connect(g).connect(a.destination);src.start();}
+function tone(f0,f1,dur,vol,type){const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f0,a.currentTime);o.frequency.exponentialRampToValueAtTime(f1,a.currentTime+dur);g.gain.setValueAtTime(vol,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+dur);o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+dur);}
+function say(txt,pitch){try{const sy=window.speechSynthesis;if(!sy)return;sy.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang='zh-TW';const v=sy.getVoices().find(v=>/zh[-_]TW/i.test(v.lang))||sy.getVoices().find(v=>/^zh/i.test(v.lang));if(v)u.voice=v;u.pitch=pitch||1;sy.speak(u);}catch(e){}}
+const STAB=1.55;
+function cue(t){if(!voiceOn)return;const at=(k,time,fn)=>{if(t>=time&&!fired[k]){fired[k]=1;fn();}};
+  at('q',.25,()=>say('你有什麼東西灑出來？'));
+  at('aim',1.0,()=>tone(300,900,.4,.12,'sine'));
+  at('stab',STAB,()=>{tone(220,90,.12,.5,'square');noise(.08,1800,2,.4);});
+  at('splash',STAB+.05,()=>{noise(.6,1200,.7,.6);});
+  at('ah',STAB+.35,()=>say('啊！',1.8));
+  at('a',3.7,()=>say('幫女朋友的珍奶插吸管，插太用力，直接噴到她臉上。'));}
+function bg(){c.fillStyle='#f6ead6';c.fillRect(0,0,W,H);c.fillStyle='#e8d4b4';for(let i=0;i<7;i++)c.fillRect(0,180+i*120,W,3);
+  c.fillStyle='#cfe4d8';c.beginPath();c.roundRect(640,220,340,250,14);c.fill();c.fillStyle='#4a6a5a';c.font='900 44px "PingFang TC","Noto Sans TC",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('珍珠奶茶',810,300);c.font='700 32px "PingFang TC",sans-serif';c.fillText('大杯 $60',810,370);
+  c.fillStyle='#9a6a3a';c.fillRect(0,TABLE,W,H-TABLE);c.fillStyle='#7a4a24';c.fillRect(0,TABLE,W,14);}
+function girl(x,y,hit,t){c.save();c.translate(x,y);
+  c.fillStyle='#3a2418';c.beginPath();c.ellipse(0,-10,150,170,0,Math.PI,0);c.fill();c.fillRect(-150,-10,60,260);c.fillRect(90,-10,60,260);
+  c.fillStyle='#f6d2b4';c.beginPath();c.ellipse(0,40,118,140,0,0,7);c.fill();c.strokeStyle='#a8785a';c.lineWidth=4;c.stroke();
+  c.fillStyle='#3a2418';c.beginPath();c.ellipse(0,-70,124,60,0,Math.PI,0);c.fill();
+  c.strokeStyle='#2a1a10';c.lineWidth=7;c.lineCap='round';
+  if(hit){for(const sd of [-1,1]){c.beginPath();c.moveTo(sd*45-22,20);c.lineTo(sd*45+22,30);c.moveTo(sd*45-22,40);c.lineTo(sd*45+22,30);c.stroke();}c.fillStyle='#7a2a2a';c.beginPath();c.ellipse(0,110,26,30,0,0,7);c.fill();}
+  else{for(const sd of [-1,1]){c.fillStyle='#2a1a10';c.beginPath();c.ellipse(sd*45,30,10,14,0,0,7);c.fill();}c.beginPath();c.arc(0,95,26,.2,Math.PI-.2);c.stroke();ell2(-70,75,'rgba(255,120,140,.35)');ell2(70,75,'rgba(255,120,140,.35)');}
+  c.fillStyle='#e86a8a';c.beginPath();c.moveTo(-150,250);c.lineTo(150,250);c.lineTo(190,420);c.lineTo(-190,420);c.fill();
+  for(const s of splats){c.fillStyle=s.boba?'#2a1810':'rgba(196,150,100,.92)';c.beginPath();c.ellipse(s.x,s.y+(s.boba?0:Math.min(40,(t-s.t)*30)),s.r,s.r*(s.boba?1:1.2),0,0,7);c.fill();if(!s.boba){c.fillRect(s.x-s.r*.35,s.y,s.r*.7,Math.min(60,(t-s.t)*50));}}
+  c.restore();}
+function ell2(x,y,col){c.fillStyle=col;c.beginPath();c.ellipse(x,y,22,12,0,0,7);c.fill();}
+function cup(x,y,popped){c.save();c.translate(x,y);
+  c.fillStyle='rgba(220,240,250,.55)';c.strokeStyle='#8aa8b8';c.lineWidth=5;c.beginPath();c.moveTo(-95,-340);c.lineTo(95,-340);c.lineTo(75,0);c.lineTo(-75,0);c.closePath();c.fill();c.stroke();
+  c.save();c.clip();c.fillStyle='#c8966a';c.fillRect(-100,popped?-260:-300,200,320);for(let i=0;i<22;i++){c.fillStyle='#2a1810';c.beginPath();c.arc(-60+(i*29)%120,-20-Math.floor(i/5)*24,12,0,7);c.fill();}c.restore();
+  c.fillStyle=popped?'rgba(255,255,255,.4)':'rgba(255,255,255,.85)';c.fillRect(-100,-350,200,14);if(!popped){c.fillStyle='#e86a3a';c.font='900 28px "PingFang TC",sans-serif';c.textAlign='center';c.fillText('封膜',0,-370);}
+  c.restore();}
+function straw(x,y,ang){c.save();c.translate(x,y);c.rotate(ang);c.fillStyle='#e85a8a';c.strokeStyle='#a83a5a';c.lineWidth=4;c.beginPath();c.roundRect(-13,-330,26,330,6);c.fill();c.stroke();c.beginPath();c.moveTo(-13,0);c.lineTo(13,0);c.lineTo(0,26);c.closePath();c.fill();c.stroke();
+  c.fillStyle='#f0c8a0';c.strokeStyle='#a8784a';c.beginPath();c.ellipse(0,-250,60,54,0,0,7);c.fill();c.stroke();for(let i=0;i<4;i++){c.beginPath();c.ellipse(-46,-290+i*24,28,12,0,0,7);c.fill();c.stroke();}
+  c.fillStyle='#3a5a8a';c.beginPath();c.moveTo(20,-300);c.lineTo(W,-560);c.lineTo(W,-420);c.lineTo(40,-200);c.fill();c.restore();}
+function caption(txt,y,a,big){if(a<=0)return;c.globalAlpha=Math.min(1,a);c.font=(big?'900 64px':'700 50px')+' "PingFang TC","Noto Sans TC",sans-serif';c.textAlign='center';c.textBaseline='middle';const w=c.measureText(txt).width+70;c.fillStyle='rgba(255,255,255,.94)';c.beginPath();c.roundRect(W/2-w/2,y-50,w,100,50);c.fill();c.strokeStyle='#c8a878';c.lineWidth=3;c.stroke();c.fillStyle='#3a2a1a';c.fillText(txt,W/2,y+2);c.globalAlpha=1;}
+let last=performance.now();
+function frame(now){const dt=Math.min(.033,(now-last)/1000);last=now;const t=(now-t0)/1000;cue(t);
+  const CX=690,CY=TABLE;const popped=t>=STAB;
+  // straw motion: hover, wind-up, stab
+  let sy;if(t<1.0)sy=-560+Math.sin(t*4)*8;else if(t<1.4)sy=-560-(t-1.0)*250;else if(t<STAB)sy=-660+(t-1.4)/(STAB-1.4)*440;else sy=-220;
+  const shake=t>STAB&&t<STAB+.3?Math.sin(t*80)*6:0;
+  if(popped&&!fired.spray){fired.spray=1;for(let i=0;i<60;i++){const boba=i%4===0;drops.push({x:CX+rnd(-60,40),y:CY-360,vx:rnd(-1500,-700),vy:rnd(-900,-300),r:boba?13:rnd(6,14),boba,alive:true});}}
+  const GX=250,GY=560;
+  for(const d of drops){if(!d.alive)continue;d.vy+=1500*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;
+    const fx=d.x-GX,fy=d.y-(GY+40);if(fx*fx/(130*130)+fy*fy/(160*160)<1){d.alive=false;if(splats.length<16)splats.push({x:rnd(-95,95),y:rnd(-30,140),r:d.r*1.2,boba:d.boba,t});}
+    else if(d.y>TABLE){d.alive=false;}}
+  bg();girl(GX,GY,splats.length>3,t);cup(CX+shake,CY,popped);straw(CX+shake,CY-350+sy+350,popped?-.05:0);
+  for(const d of drops)if(d.alive){c.fillStyle=d.boba?'#2a1810':'#c8966a';c.beginPath();c.arc(d.x,d.y,d.r,0,7);c.fill();}
+  if(t>1.0&&t<1.45){c.fillStyle='#3a2a1a';c.font='900 70px sans-serif';c.textAlign='center';c.fillText('嘿——',900,640);}
+  if(t>STAB&&t<STAB+1.4){c.fillStyle='#c8322a';c.font='900 130px sans-serif';c.textAlign='center';c.fillText('噗！',560,520);}
+  caption('你有什麼東西灑出來？',150,t*2,true);
+  caption('幫女朋友的珍奶插吸管，插太用力，',1180,(t-3.6)*2,false);
+  caption('直接噴到她臉上。',1285,(t-4.5)*2,false);
+  requestAnimationFrame(frame);}
+const st=document.getElementById('start');let started=false;
+function go(){voiceOn=true;ac();try{speechSynthesis.getVoices();}catch(e){}st.hidden=true;started=true;reset();}
+st.onclick=go;document.getElementById('again').onclick=()=>{if(!started)go();else{try{speechSynthesis.cancel();}catch(e){}reset();}};
+reset();t0=performance.now()+1e9;requestAnimationFrame(frame);
+</script><script>/*inapp*/(function(){var u=navigator.userAgent||"";if(/Line\/|FBAN|FBAV|Instagram|Barcelona|Threads|MicroMessenger/i.test(u)){var d=document.createElement("div");d.textContent="你在 App 內建瀏覽器裡，可能聽不到配音。請點右上角「⋯」，選「用瀏覽器開啟」（Safari 或 Chrome）。";d.style.cssText="position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:99;background:#fff3c4;color:#3a2a00;border-radius:12px;padding:10px 14px;font:600 14px/1.5 system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.35)";document.body.appendChild(d);}})();</script></body></html>
