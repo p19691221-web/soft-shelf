@@ -130,9 +130,12 @@ const BEATS=[
  {s:2,who:'刺刺',t:'哼，有蘋果樹了不起喔。',cam:[540,1000,1],act:'sour',hold:2.6},
  {s:2,who:'咩夢',t:'原來……我要當新娘了？',cam:[540,1000,1],act:'dream',sfx:'sparkle',hold:2.8},
  {s:3,who:'旁白',t:'大家，都來找大熊。',cam:[540,1120,1.2],act:'crowd',sfx:'steps',hold:2.4},
- {s:3,who:'大熊',t:'我只是……看她餓了。',cam:[540,1120,1.2],act:'bear',sfx:'sigh',hold:2.6},
- {s:3,who:'沒開',t:'……什麼蘋果？',cam:[540,1120,1.2],act:'sloth',hold:2.4},
- {s:3,who:'旁白',t:'匯錯意，每天都在森林上演。',cam:[540,1120,1.2],act:'end',sfx:'dun',hold:3.6}
+ {s:3,who:'大熊',t:'我只是……看她餓了。',cam:[540,1120,1.2],act:'bear',sfx:'huh',hold:2.6},
+ {s:3,who:'咩夢',t:'所以……婚禮取消了？',cam:[540,1120,1.2],act:'sheep',sfx:'sigh',hold:2.4},
+ {s:3,who:'沒開',t:'……什麼蘋果？',cam:[540,1120,1.2],act:'sloth',hold:2.2},
+ {s:3,who:'旁白',t:'全森林，一起跌倒。',cam:[540,1120,1.2],act:'fall',sfx:'stamp',hold:2.4},
+ {s:3,who:'添添',t:'快聽說！大熊悔婚了！',cam:[540,1120,1.2],act:'again',sfx:'cheer',hold:2.6},
+ {s:3,who:'旁白',t:'匯錯意，今天也照常上演。',cam:[540,1120,1.2],act:'end',sfx:'pop',hold:3.4}
 ];
 
 /* ---------- state ---------- */
@@ -288,13 +291,19 @@ function scene2(){forest();critter(260,1450,.85,'hedgehog',{expr:'sour',talk:bi=
   const d=actT.dream!=null;critter(700,1460,.9,'sheep',{face:-1,expr:d?'dream':undefined,talk:bi===8&&speechDone===false,veil:d,apple:1});
   if(d){bubble(420,440,560,380,640,960);c.save();c.beginPath();rr(440,460,520,340,30);c.clip();c.fillStyle='#fff0f4';c.fillRect(440,460,520,340);
     rbox(560,560,280,200,'#f8f0e8');shape([[540,570],[700,470],[860,570]],'#e87aa0');for(let i=0;i<6;i++)heart(500+i*80,520+Math.sin(T*3+i)*10,1,'rgba(255,100,140,.8)');c.restore();}}
-function scene3(){forest();const cr=actT.crowd!=null?ease(clamp((T-actT.crowd)*.8,0,1)):0;
-  critter(540,1300,1.05,'bear',{expr:bi>=10?'sad':'wide',talk:bi===10&&speechDone===false});
+function fallen(x,y,k,kind,o,f){c.save();c.translate(x,y);c.rotate(f*(o.face||1)*-1.45);critter(0,0,k,kind,o);c.restore();}
+function scene3(){forest();const cr=actT.crowd!=null?ease(clamp((T-actT.crowd)*.8,0,1)):0,fa=actT.fall!=null&&bi<=13?ease(clamp((T-actT.fall)*2,0,1)):(actT.again!=null?ease(clamp(1-(T-actT.again)*1.5,0,1)):0);
+  const ag=actT.again!=null;
+  fallen(540,1300,1.05,'bear',{expr:bi>=10?'happy':'wide',talk:bi===10&&speechDone===false},fa);
+  if(bi===10){c.fillStyle='#8ac8f0';c.beginPath();c.moveTo(640,1040);c.quadraticCurveTo(660,1080,640,1090);c.quadraticCurveTo(620,1080,640,1040);c.fill();}
+  fallen(760,1250,.6,'sheep',{face:-1,expr:bi===11?'sad':'dream',veil:1,talk:bi===11&&speechDone===false},fa);
   const R2=[['sparrow',160,1460,.55,1],['parrot',330,1500,.6,1],['owl',760,1500,.7,-1],['hedgehog',930,1470,.6,-1],['squirrel',230,1180,.55,1]];
-  for(const [k,x,y,s,f] of R2)critter(lerp(x<540?-200:1280,x,cr),y,s,k,{face:f,expr:bi>=10?'wide':'angry'});
-  // sloth hanging from branch top
-  c.fillStyle='#7a5a3a';c.fillRect(600,520,480,26);if(actT.sloth!=null){c.save();c.translate(860,560);c.rotate(Math.PI);critter(0,-10,.5,'sloth',{expr:'wide',talk:false});c.restore();}
-  if(bi>=12){c.fillStyle='rgba(0,0,0,'+clamp((T-actT.end)*.25,0,.3)+')';c.fillRect(0,0,W,H);}}
+  for(const [k,x,y,s2,f] of R2){if(k==='parrot'&&ag){critter(330,1500-Math.abs(Math.sin(T*8))*30,.6,'parrot',{face:1,arms:'up',flap:1,talk:bi===14&&speechDone===false});continue;}
+    fallen(lerp(x<540?-200:1280,x,cr),y,s2,k,{face:f,expr:bi>=10?'wide':'angry'},fa);}
+  c.fillStyle='#7a5a3a';c.fillRect(600,520,480,26);if(actT.sloth!=null){c.save();c.translate(860,560);c.rotate(Math.PI);critter(0,-10,.5,'sloth',{expr:'wide'});c.restore();}
+  if(actT.fall!=null&&bi===13&&T-actT.fall<1.2){c.fillStyle='#fff';c.strokeStyle=OL;c.lineWidth=8;c.font='900 110px "PingFang TC",sans-serif';c.textAlign='center';c.strokeText('咚！',540,860);c.fillText('咚！',540,860);}
+  if(ag){for(let i=0;i<3;i++){const a=(T*.9+i/3)%1;c.globalAlpha=1-a;c.fillStyle='#e83a3a';c.font='900 60px sans-serif';c.textAlign='center';c.fillText('!',400+i*40,1180-a*120);}c.globalAlpha=1;}
+  if(actT.end!=null){c.save();c.globalAlpha=clamp((T-actT.end)*.8,0,1);c.fillStyle='#fff';c.strokeStyle=OL;c.lineWidth=7;c.font='900 64px "PingFang TC",sans-serif';c.textAlign='center';c.strokeText('又來了……',440,900);c.fillText('又來了……',440,900);c.restore();}}
 const SCENES=[scene0,scene1,scene2,scene3];
 
 /* ---------- particles ---------- */
