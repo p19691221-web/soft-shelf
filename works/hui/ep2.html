@@ -122,8 +122,9 @@ function speak(who,text,done){if(!TTS||!voiceOn||!text||!VO[who]){done&&done();r
 const BEATS=[
  {s:0,who:'旁白',t:'一群歹徒，把一個人綁在樹上。',cam:[500,1150,1.3],act:'open',sfx:'rustle',hold:2.8},
  {s:0,who:'歹徒',t:'給我乖乖待著！',cam:[500,1150,1.3],hold:2.2},
- {s:0,who:'旁白',t:'沒想到，歹徒的老仇家殺到。',cam:[500,1150,1.3],act:'foes',sfx:'scream',hold:2.6},
- {s:0,who:'旁白',t:'一陣混戰，歹徒整組被收拾。',cam:[500,1150,1.3],act:'fight',sfx:'stamp',hold:2.8},
+ {s:0,who:'旁白',t:'綁匪一走出森林——',cam:[500,1150,1.3],act:'leave',sfx:'steps',hold:2.4},
+ {s:0,who:'旁白',t:'就被老仇家，整組收拾了。',cam:[540,1000,1],act:'fight',sfx:'stamp',hold:2.8},
+ {s:0,who:'旁白',t:'仇家不知道，林子裡還綁著人。',cam:[540,1000,1],act:'quiet',hold:2.8},
  {s:1,who:'男子',t:'喂！那我呢？救命啊！',cam:[440,1250,1.5],act:'alone',sfx:'huh',hold:2.6},
  {s:1,who:'旁白',t:'這裡是與世隔絕的原始森林。',cam:[440,1250,1.5],hold:2.6},
  {s:1,who:'旁白',t:'動物聽不懂人話。',cam:[440,1250,1.5],act:'animals',sfx:'steps',hold:2.4},
@@ -320,11 +321,12 @@ function dust(x,y,r){for(let i=0;i<9;i++){const a=i/9*Math.PI*2+T*2;ell(x+Math.c
   for(let i=0;i<5;i++){const a=T*5+i*1.3;star(x+Math.cos(a)*r*.9,y+Math.sin(a)*r*.6,16,'#f0c030');}
   c.save();c.strokeStyle=OL;c.lineWidth=10;c.lineCap='round';for(let i=0;i<4;i++){const a=T*7+i*1.6;c.beginPath();c.moveTo(x+Math.cos(a)*r*.5,y+Math.sin(a)*r*.3);c.lineTo(x+Math.cos(a)*r*.9,y+Math.sin(a)*r*.6);c.stroke();}c.restore();
   c.fillStyle='#fff';c.strokeStyle=OL;c.lineWidth=7;c.font='900 70px "PingFang TC",sans-serif';c.textAlign='center';c.strokeText('砰！',x-150,y-r*.8);c.fillText('砰！',x-150,y-r*.8);c.strokeText('碰！',x+170,y-r*.6);c.fillText('碰！',x+170,y-r*.6);}
-function scene0(){forest();tiedTree(300,1460,.9,{expr:bi>=2?'shock':'sweat'});
-  const fo=actT.foes!=null,fi=actT.fight!=null?clamp((T-actT.fight)*.3,0,1):0;
-  if(!fo){bandit(640,1470,.8,{talk:bi===1&&speechDone===false});bandit(820,1470,.75,{});}
-  else if(fi<=0){bandit(640,1470,.8,{expr:'shock'});bandit(820,1470,.75,{expr:'shock'});for(let i=0;i<3;i++)bandit(lerp(1300,900,clamp((T-actT.foes)*.8,0,1))+i*120,1460,.7,{col:'#8a2a2a'});}
-  else{const r=fi<.75?230:230*(1-(fi-.75)*4);if(r>10)dust(700,1320,r);}}
+function scene0(){forest();const lv=actT.leave!=null?clamp((T-actT.leave)*.45,0,1):0,fi=actT.fight!=null;
+  if(fi){const g=c.createLinearGradient(0,0,0,700);g.addColorStop(0,'rgba(200,230,250,.9)');g.addColorStop(1,'rgba(200,230,250,0)');c.fillStyle=g;c.fillRect(0,0,W,700);
+    if(actT.quiet==null){c.save();c.translate(820,560);c.scale(.45,.45);dust(0,0,200);c.restore();c.fillStyle='#fff';c.strokeStyle=OL;c.lineWidth=5;c.font='900 44px "PingFang TC",sans-serif';c.textAlign='center';c.strokeText('森林外',820,420);c.fillText('森林外',820,420);}}
+  tiedTree(300,1460,.9,{expr:actT.quiet!=null?'shock':(bi>=2?'happy':'sweat')});
+  if(lv<1){const dx=lv*700;bandit(640+dx,1470,.8,{talk:bi===1&&speechDone===false});bandit(820+dx,1470,.75,{});}
+  if(actT.quiet!=null){c.fillStyle='#fff';c.strokeStyle=OL;c.lineWidth=6;c.font='900 60px "PingFang TC",sans-serif';c.textAlign='center';c.strokeText('……',300,1000);c.fillText('……',300,1000);}}
 function scene1(){forest();tiedTree(420,1460,.95,{expr:'shock',talk:bi===4&&speechDone===false});
   if(actT.animals!=null){const a=ease(clamp((T-actT.animals)*.8,0,1));critter(lerp(-150,140,a),1470,.6,'sparrow',{expr:'wide'});critter(lerp(1250,640,a),1460,.7,'owl',{face:-1,expr:'wide'});critter(lerp(1250,535,a),1500,.5,'sheep',{face:-1,expr:'wide'});
     gibber(600,1000,'嗚哇啦啦？？');}}
