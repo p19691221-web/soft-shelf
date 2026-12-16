@@ -132,11 +132,11 @@ const BEATS=[
  {s:2,who:'添添',t:'不只！那棵樹還在唱歌！',cam:[440,1250,1.5],act:'sing',sfx:'sparkle',hold:2.6},
  {s:2,who:'疑疑',t:'一定是來砍樹的間諜。',cam:[440,1250,1.5],act:'sus',sfx:'dun',hold:2.4},
  {s:2,who:'咩夢',t:'他……是在跟我求婚嗎？',cam:[440,1250,1.5],act:'dream',sfx:'sparkle',hold:2.6},
- {s:3,who:'大熊',t:'不管了，我來救他！',cam:[560,1250,1.5],act:'bear',sfx:'cheer',hold:2.4},
- {s:3,who:'旁白',t:'大熊，把整棵樹拔了起來。',cam:[560,1250,1.5],act:'pull',sfx:'rip',hold:2.6},
- {s:3,who:'男子',t:'不是這樣救啦——！',cam:[560,1250,1.5],act:'carry',sfx:'scream',hold:2.4},
- {s:3,who:'沒開',t:'……樹怎麼在走？',cam:[560,1250,1.5],hold:2.2},
- {s:3,who:'添添',t:'快聽說！大熊娶了一棵樹！',cam:[560,1250,1.5],act:'again',sfx:'cheer',hold:2.6},
+ {s:3,who:'大熊',t:'不管了，我來幫他！',cam:[560,1250,1.5],act:'bear',sfx:'cheer',hold:2.4},
+ {s:3,who:'大熊',t:'綁緊一點，才不會掉下來！',cam:[560,1250,1.5],act:'pull',sfx:'stamp',hold:2.6},
+ {s:3,who:'男子',t:'不是這樣幫啦——！',cam:[560,1250,1.5],act:'carry',sfx:'scream',hold:2.4},
+ {s:3,who:'沒開',t:'……他在樹上幹嘛？',cam:[560,1250,1.5],hold:2.2},
+ {s:3,who:'添添',t:'快聽說！大熊把人綁在樹上！',cam:[560,1250,1.5],act:'again',sfx:'cheer',hold:2.6},
  {s:3,who:'旁白',t:'他聽不懂動物，動物也聽不懂他。',cam:[560,1250,1.5],act:'end',sfx:'pop',hold:3.6}
 ];
 
@@ -335,11 +335,13 @@ function scene2(){forest();tiedTree(420,1460,.95,{expr:'shock',talk:1});gibber(5
   if(actT.sing!=null){critter(180,1180,.6,'parrot',{talk:bi===8&&speechDone===false,flap:1,arms:'up'});if(bi===8){for(let i=0;i<3;i++){const a=(T*.8+i/3)%1;c.globalAlpha=1-a;c.fillStyle=['#e84a6a','#4a8ae8','#e8a02a'][i];c.font='900 60px sans-serif';c.fillText('♪',500+i*50,900-a*160);}c.globalAlpha=1;}}
   critter(640,1460,.7,'owl',{face:-1,expr:actT.sus!=null?'sus':'wide',talk:bi===9&&speechDone===false});
   if(actT.dream!=null){critter(535,1500,.55,'sheep',{face:-1,expr:'dream',veil:1,talk:bi===10&&speechDone===false});for(let i=0;i<4;i++)heart(500+i*30,1220-((T*.6+i/4)%1)*120,1,'rgba(255,100,140,.8)');}}
-function scene3(){forest();const pu=actT.pull!=null?clamp((T-actT.pull)*.8,0,1):0,ca=actT.carry!=null?clamp((T-actT.carry)*.12,0,1):0;
-  const bx=lerp(560,700,ca)+(actT.carry!=null?Math.sin(T*6)*10:0);
-  c.save();if(pu>0){c.translate(bx-560,-pu*80);}tiedTree(420,1460,.95,{expr:pu>0?'shock':'happy',talk:bi===13&&speechDone===false,roots:pu>0,tilt:actT.carry!=null?Math.sin(T*6)*.05:0});c.restore();
-  critter(bx,1470-pu*30,.95,'bear',{expr:pu>0?'happy':'angry',arms:'up',talk:bi===11&&speechDone===false,face:-1});
-  if(actT.pull!=null&&T-actT.pull<1.4){c.fillStyle='#fff';c.strokeStyle=OL;c.lineWidth=8;c.font='900 100px "PingFang TC",sans-serif';c.textAlign='center';c.strokeText('嘿咻！',600,860);c.fillText('嘿咻！',600,860);}
+function scene3(){forest();const pu=actT.pull!=null?clamp((T-actT.pull)*1.2,0,1):0;
+  tiedTree(420,1460,.95,{expr:pu>0?'shock':'happy',talk:bi===13&&speechDone===false});
+  if(pu>0){c.strokeStyle='#c8a060';c.lineWidth=12;const n=Math.floor(pu*4);for(let k=0;k<n;k++){const yy=1460-(60+k*40)*.95;c.beginPath();c.moveTo(360,yy);c.lineTo(480,yy+6);c.stroke();}
+    c.strokeStyle=OL;c.lineWidth=5;for(const sd of [-1,1]){c.beginPath();c.moveTo(420+sd*80,1250);c.lineTo(420+sd*110,1240);c.stroke();}}
+  critter(640,1470,.95,'bear',{expr:pu>0?'happy':'angry',arms:'up',talk:(bi===11||bi===12)&&speechDone===false,face:-1});
+  if(pu>0){c.strokeStyle='#c8a060';c.lineWidth=10;c.beginPath();c.moveTo(480,1300);c.lineTo(600,1300-Math.sin(T*10)*10);c.stroke();}
+  if(actT.pull!=null&&T-actT.pull<1.4){c.fillStyle='#fff';c.strokeStyle=OL;c.lineWidth=8;c.font='900 100px "PingFang TC",sans-serif';c.textAlign='center';c.strokeText('勒！',600,860);c.fillText('勒！',600,860);}
   c.fillStyle='#7a5a3a';c.fillRect(560,660,520,26);c.save();c.translate(760,700);c.rotate(Math.PI);critter(0,-10,.5,'sloth',{expr:'wide'});c.restore();
   if(actT.again!=null)critter(260,1180,.6,'parrot',{flap:1,arms:'up',talk:bi===15&&speechDone===false});
   if(actT.end!=null){c.save();c.globalAlpha=clamp((T-actT.end)*.8,0,1);c.fillStyle='#fff';c.strokeStyle=OL;c.lineWidth=7;c.font='900 60px "PingFang TC",sans-serif';c.textAlign='center';c.strokeText('？？？',420,880);c.fillText('？？？',420,880);c.restore();}}
